@@ -60,3 +60,30 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Local macOS and Xcode state
+.DS_Store
+**/.DS_Store
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+
+# Generated results, caches, exports and private image collections
+/runs/
+/cache/
+/exports/
+/results/
+/My Photos/
+/vision/private/
+*.xcresult

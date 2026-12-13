@@ -1,0 +1,54 @@
+import Foundation
+import Testing
+import SwiftData
+@testable import BenchmarkCore
+
+@Test func runStoreWritesCompleteQuestionSnapshot() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let input = try makeSet(sizes: [2, 1])
+    let model = RunModel(id: "example/model", safeID: "example_model", queried: false)
+    let provenance = QuestionSelectionProvenance(mode: "imported", sourceNames: ["fixture.json"],
+        requestedCount: 3, categoryAllocation: ["c0": 2, "c1": 1], samplingSeed: nil, samplingVersion: nil)
+    let directory = try RunStore(root: root).create(
+        questions: input, models: [model], maxTokens: 1024, provenance: provenance)
+    let saved = try JSONDecoder().decode(QuestionSet.self, from: Data(contentsOf: directory.appendingPathComponent("questions.json")))
+    let manifest = try JSONDecoder().decode(RunManifest.self, from: Data(contentsOf: directory.appendingPathComponent("manifest.json")))
+    #expect(saved.questions == input.questions)
+    #expect(manifest.questionCount == 3)
+    #expect(manifest.questionsFile == "questions.json")
+    #expect(manifest.state == "preparing")
+    #expect(manifest.questionFingerprint.count == 64)
+    #expect(manifest.questionSelection.mode == "imported")
+    let (_, restoredQuestions) = try RunStore(root: root).loadSnapshot(in: directory)
+    #expect(restoredQuestions.questions == input.questions)
+    let response = StoredResponse(questionID: input.questions[0].id, modelID: model.id,
+        text: "An answer with enough detail to pass the benchmark length check.", finishReason: "stop", elapsedSeconds: 1.5, firstOutputSeconds: 0.2,
+        promptTokens: 10, completionTokens: 5, outputTokens: 5, error: nil, cached: false)
+    try RunStore(root: root).saveResponse(response, in: directory)
+    let files = try FileManager.default.contentsOfDirectory(at: directory.appendingPathComponent("responses"),
+        includingPropertiesForKeys: nil)
+    #expect(files.count == 1)
+    let savedResponse = try JSONDecoder().decode(StoredResponse.self, from: Data(contentsOf: try #require(files.first)))
+    #expect(savedResponse.text == response.text)
+    #expect(savedResponse.firstOutputSeconds == 0.2)
+    #expect(try RunStore(root: root).loadResponses(in: directory).count == 1)
+    var updated = manifest
+    updated.state = "interrupted"
+    try RunStore(root: root).saveManifest(updated, in: directory)
+    let found = try RunStore(root: root).interruptedRuns()
+    #expect(found.count == 1)
+    #expect(found.first?.manifest.runID == manifest.runID)
+    let recovered = try JSONDecoder().decode(RunManifest.self, from: Data(contentsOf: directory.appendingPathComponent("manifest.json")))
+    #expect(recovered.state == "interrupted")
+    try RunStore(root: root).writeScoringInput(
+        question: input.questions[0], manifest: manifest, responses: [response], in: directory)
+    let markdownFiles = try FileManager.default.contentsOfDirectory(at: directory.appendingPathComponent("by_question"), includingPropertiesForKeys: nil)
+    let markdown = try String(contentsOf: try #require(markdownFiles.first), encoding: .utf8)
+    #expect(markdown.contains("### Model: example/model"))
+    #expect(markdown.contains("An answer"))
+    #expect(!markdown.contains("private scoring guidance"))
+    try Data("{}".utf8).write(to: directory.appendingPathComponent("questions.json"))
+    #expect(throws: CatalogError.self) { try RunStore(root: root).loadSnapshot(in: directory) }
+    #expect(try RunStore(root: root).interruptedRuns().isEmpty)
+}

@@ -1,0 +1,1267 @@
+{
+  "format": "bakeoff-vision-v1",
+  "items": [
+    {
+      "id": "v025",
+      "category_slug": "presence",
+      "text": "Is there a cat visible in the image? Answer only yes or no.",
+      "image": "images/fb82cff5880563ea.jpg",
+      "sha256": "6c7c78451c3c5cef55d4f98d2d51a60a01bf8915106ed7e4ee8a9c47b2681fda"
+    },
+    {
+      "id": "v026",
+      "category_slug": "presence",
+      "text": "Is there a cat visible in the image? Answer only yes or no.",
+      "image": "images/8dde4e9d7005e9b8.jpg",
+      "sha256": "16f819f055f02a57a9d4834d57d6f3692b78cf27278c96c69c53646a2570cd00"
+    },
+    {
+      "id": "v027",
+      "category_slug": "presence",
+      "text": "Is there a bird visible in the image? Answer only yes or no.",
+      "image": "images/902a6d659b1874f0.jpg",
+      "sha256": "362c77e54d2f549a2c5354585e4f5097b595d7913a167474d56e304e97bf54cb"
+    },
+    {
+      "id": "v028",
+      "category_slug": "presence",
+      "text": "Is there a bird visible in the image? Answer only yes or no.",
+      "image": "images/6970071c4f7a58e3.jpg",
+      "sha256": "446811936b3fcb31fe3bb744175a3caef922b95ffac895cc9f38eedda578412c"
+    },
+    {
+      "id": "v029",
+      "category_slug": "presence",
+      "text": "Is there a boat visible in the image? Answer only yes or no.",
+      "image": "images/1448a9ebdd99ec8e.jpg",
+      "sha256": "4aaf0acadacca99a5d5000e8d650bb3068476af14e0655b9b9a4ffefd6fe0d0d"
+    },
+    {
+      "id": "v030",
+      "category_slug": "presence",
+      "text": "Is there a boat visible in the image? Answer only yes or no.",
+      "image": "images/8fa5ad9fc2178522.jpg",
+      "sha256": "962292c42276ec363317e4cea651dfb5ac6f0e33f55fae682ec86bfe5d9bfdd4"
+    },
+    {
+      "id": "v031",
+      "category_slug": "presence",
+      "text": "Is there a truck visible in the image? Answer only yes or no.",
+      "image": "images/37ff77d13a54aac2.jpg",
+      "sha256": "1c3e09d4a503bb6592b62846705842bd9be658e9fa5282096fcee6ce58730d86"
+    },
+    {
+      "id": "v032",
+      "category_slug": "presence",
+      "text": "Is there a truck visible in the image? Answer only yes or no.",
+      "image": "images/6eff432bb99f4d54.jpg",
+      "sha256": "589127ef872ad590ffe0dc49d1b38847f3b0eafe0e6ac0f68340a90ff1d89882"
+    },
+    {
+      "id": "v033",
+      "category_slug": "presence",
+      "text": "Is there a flower visible in the image? Answer only yes or no.",
+      "image": "images/257796f717b2e40b.jpg",
+      "sha256": "f3528e63654f776b594eda46e92f567543abc45d035ad9c0eac771e121bd9a62"
+    },
+    {
+      "id": "v034",
+      "category_slug": "presence",
+      "text": "Is there a flower visible in the image? Answer only yes or no.",
+      "image": "images/d2c2b85d398fe08e.jpg",
+      "sha256": "73ef0b259f27831295309525643989f379a605e26f67339d8a984b34f6a373f6"
+    },
+    {
+      "id": "v035",
+      "category_slug": "presence",
+      "text": "Is there a car visible in the image? Answer only yes or no.",
+      "image": "images/6eeba38d344dffd7.jpg",
+      "sha256": "927ee99c1db4478a28744a5806bc589caab5291a22353a4963027e385ae6c8a8"
+    },
+    {
+      "id": "v036",
+      "category_slug": "presence",
+      "text": "Is there a car visible in the image? Answer only yes or no.",
+      "image": "images/9597cde2a86d5249.jpg",
+      "sha256": "f3e0bab97fb11ebb012a9ca332132cf364e3ce76893f5d57648c34ec7f4fc7e4"
+    },
+    {
+      "id": "v037",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — scooter, bicycle, motorcycle or unicycle? Reply with one option only.",
+      "image": "images/115bec3d6d7f09f2.jpg",
+      "sha256": "d085d6fd6f2d16a57950f143561abc9bde16fcb9d3e236d20a1863e242a80446"
+    },
+    {
+      "id": "v038",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — banana, mango, pear or papaya? Reply with one option only.",
+      "image": "images/da3235cd7afa51f7.jpg",
+      "sha256": "9ba083b7501868e63c0c0a9896c9ff47c58a02dd26de46add1609f889a20edb8"
+    },
+    {
+      "id": "v039",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — guitar, harp, banjo or violin? Reply with one option only.",
+      "image": "images/5b067552763637ea.jpg",
+      "sha256": "2845adfdfbbb66777459910d12ecceab04c02d3f71480aa7974a7f9df1f0d378"
+    },
+    {
+      "id": "v040",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — antelope, zebra, giraffe or camel? Reply with one option only.",
+      "image": "images/7fa8b4a5f88946e4.jpg",
+      "sha256": "04428cd2bc659a7e72c4b0cee824db15562f09c48e33d4595ae9acf7e9eda095"
+    },
+    {
+      "id": "v041",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — elephant, rhino, hippo or tapir? Reply with one option only.",
+      "image": "images/dba6e1b8711b5042.jpg",
+      "sha256": "0daad68cd974d09b97c2e92ea1216bf62051bc594a100eb807cfe480a5406c2a"
+    },
+    {
+      "id": "v042",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — keyboard, trumpet, accordion or drum? Reply with one option only.",
+      "image": "images/a75bd3ec4cd51c51.jpg",
+      "sha256": "d4887b73889aa809f12da186985af25d747a7ed9c9d11be6e6566136d5970c6d"
+    },
+    {
+      "id": "v043",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — puffin, penguin, pelican or gull? Reply with one option only.",
+      "image": "images/1654d220ef8dfb40.jpg",
+      "sha256": "5a1234f84765e3c82411b739c4e9201003d1cb18dbc52a532e94c52c88b401c7"
+    },
+    {
+      "id": "v044",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — artichoke, cabbage, dragonfruit or pineapple? Reply with one option only.",
+      "image": "images/9df7616db9116c1f.jpg",
+      "sha256": "481bd80148bf9b914220d28037f23b99bc669e89871dede1b1a6ea0e3ec28c2a"
+    },
+    {
+      "id": "v045",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — windmill, lighthouse, chimney or silo? Reply with one option only.",
+      "image": "images/69abafd1450b5203.jpg",
+      "sha256": "da9afb6737503b3f9b6a446732275fe68a21adc438cbb88f58c1cb222fe30540"
+    },
+    {
+      "id": "v046",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — bee, spider, butterfly or beetle? Reply with one option only.",
+      "image": "images/f4e9137d4ceb52f0.jpg",
+      "sha256": "f7aa30215dbe2149c277f0b6581fd91abf5aaaa4883a77028a262a5ff5edcad3"
+    },
+    {
+      "id": "v047",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — trumpet, flute, clarinet or saxophone? Reply with one option only.",
+      "image": "images/bf671231fd9e7070.jpg",
+      "sha256": "e1b44b8845e441ad7cf664104007cf995c3d23413c993cf3bf66bab843275d81"
+    },
+    {
+      "id": "v048",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — tiger, leopard, lion or cheetah? Reply with one option only.",
+      "image": "images/885359ec37f68e42.jpg",
+      "sha256": "8c30081ff392e8efb1bf1af1879a782faa3b70e58aea3b7b8e3bdbe49ba497b9"
+    },
+    {
+      "id": "v049",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — bus, train, truck or tram? Reply with one option only.",
+      "image": "images/feb3f8fd27b91d6e.jpg",
+      "sha256": "845b7dfd650d9ac7ec8ecb5fcfca85189e1fb376e410d9139ca27bd4ea6ff149"
+    },
+    {
+      "id": "v050",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — squirrel, rabbit, ferret or hedgehog? Reply with one option only.",
+      "image": "images/e5df0358bb1c344c.jpg",
+      "sha256": "08e0ceffc2e67a93486504b81d7e18c69c363cbe5f924ff3a778be89bc2c29f5"
+    },
+    {
+      "id": "v051",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — glider, airship, helicopter or seaplane? Reply with one option only.",
+      "image": "images/a19ba6abc6aaca21.jpg",
+      "sha256": "a85cfcf03e1a569f93a2abd01273aefa99b1cfe88059e602f7671c1da55c7c4d"
+    },
+    {
+      "id": "v052",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — snowboard, surfboard, scooter or skateboard? Reply with one option only.",
+      "image": "images/c611d12c8f5ab14d.jpg",
+      "sha256": "47bc3e16a13ac83b4a0d6e1a229cabfe7c8dba523bae3e9c6c41ad529c049716"
+    },
+    {
+      "id": "v053",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — lichen, mushroom, fern or moss? Reply with one option only.",
+      "image": "images/1b7d0a2ce8493404.jpg",
+      "sha256": "5a737fd58eb07eb38e28eaf11a31adbbc511ac904f58cf609a92a9fe1bbbd18a"
+    },
+    {
+      "id": "v054",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — frog, gecko, turtle or snake? Reply with one option only.",
+      "image": "images/e4b9ff055422e0cd.jpg",
+      "sha256": "432e08f947210b5073deca26274c4efc66004bc55891623ee59d357cf316a65f"
+    },
+    {
+      "id": "v055",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — tablet, printer, laptop or television? Reply with one option only.",
+      "image": "images/a7e5d2727af4299d.jpg",
+      "sha256": "245ca65368ad9c8816bfc32275e43a24570872a0e701dca26f569f4856a8b1f2"
+    },
+    {
+      "id": "v056",
+      "category_slug": "recognition",
+      "text": "Which of these is shown in the image — coral, crab, jellyfish or starfish? Reply with one option only.",
+      "image": "images/fdfbbec82273021f.jpg",
+      "sha256": "485e5ef863d2a7418bf043e9f552589d6c9c4f7212328333e22af8f12eb7d390"
+    },
+    {
+      "id": "v057",
+      "category_slug": "counting",
+      "text": "Count the dog appearances across all panels, including repeated views. Reply with the count in digits only.",
+      "image": "images/b3cd7618f9f85002.jpg",
+      "sha256": "0884ffcf65635f18304ba280f42fbc7ea483a56266767f500ccd6db0a062667f"
+    },
+    {
+      "id": "v058",
+      "category_slug": "counting",
+      "text": "Count all the birds in flight, including those near the bottom. Reply with the count in digits only.",
+      "image": "images/b63a5763d1a2b6c3.jpg",
+      "sha256": "07d2d5242ccdc7bfc9d6badce559b537e82f4917a0c329834b6d9fe5b89c6a2b"
+    },
+    {
+      "id": "v059",
+      "category_slug": "counting",
+      "text": "Count only the apples in the row of fruit. Reply with the count in digits only.",
+      "image": "images/41e2356b97f775c4.jpg",
+      "sha256": "800ddd09bb7f1888d501bf59558a64797d8262e528ed87c70a763eee3ca28221"
+    },
+    {
+      "id": "v060",
+      "category_slug": "counting",
+      "text": "Count all the water bottles, including those partly behind another bottle. Reply with the count in digits only.",
+      "image": "images/9fe7c70d327b0111.jpg",
+      "sha256": "5f78e8f0413ea90ac24cf887a5c58d5b19742bb78a3c1edb07da9d1f52f6e9e3"
+    },
+    {
+      "id": "v061",
+      "category_slug": "counting",
+      "text": "Count the strawberries on the cake. Reply with the count in digits only.",
+      "image": "images/599bec9b304e68f9.jpg",
+      "sha256": "6638df3d2211f1bef7dea5329286dd341e0bc2b491fd2ec7a276917d8d91a77c"
+    },
+    {
+      "id": "v062",
+      "category_slug": "counting",
+      "text": "Count the tomatoes. Reply with the count in digits only.",
+      "image": "images/b27f1918b00501fd.jpg",
+      "sha256": "d45e715bd81a45d824acc270112f85cf3c44da70bed4bafe38a0e6102d9a73f0"
+    },
+    {
+      "id": "v063",
+      "category_slug": "spatial",
+      "text": "Is the netted melon to the left or right of the smooth pale melon? Use the viewer’s perspective. Reply only left or right.",
+      "image": "images/8d410f163435580c.jpg",
+      "sha256": "184014795dab45f2eb8577c3aab21b186f0c6c4ef3727feaeea01f4e5d65d4e7"
+    },
+    {
+      "id": "v064",
+      "category_slug": "spatial",
+      "text": "Which side of the back wall has the single brown door relative to the large bank of cabinets? Use the viewer’s perspective. Reply only left or right.",
+      "image": "images/1b66ee083974f58e.jpg",
+      "sha256": "50cf21ac7071e9af685fe8033538f72a33b0b2e65002aba7b063f67f36797070"
+    },
+    {
+      "id": "v065",
+      "category_slug": "spatial",
+      "text": "Is the crab above or below the sunglasses? Use the viewer’s perspective. Reply only above or below.",
+      "image": "images/c7ed5f6c0405e620.jpg",
+      "sha256": "65c042fca64ebba868761d6566a2fdcb4062e0092a5109c6c57f8abe7f1fab06"
+    },
+    {
+      "id": "v066",
+      "category_slug": "spatial",
+      "text": "Is the center of the cake above or below the center of the white shirt? Use the viewer’s perspective. Reply only above or below.",
+      "image": "images/b431c3a858857fed.jpg",
+      "sha256": "cb65a87fa8eac1d25cb2d8288e45b326f476c0de3315f2a97ac7b58d3cbd1671"
+    },
+    {
+      "id": "v067",
+      "category_slug": "spatial",
+      "text": "Is the small fan above or below the white drawers? Use the viewer’s perspective. Reply only above or below.",
+      "image": "images/260802f47131158f.jpg",
+      "sha256": "16e046381136ab877a33b49da3eaf98ac7129c312edd2e64f4b63ef7ac72f997"
+    },
+    {
+      "id": "v068",
+      "category_slug": "spatial",
+      "text": "Is the television to the left or right of the child’s hat? Use the viewer’s perspective. Reply only left or right.",
+      "image": "images/140d247f79fc0516.jpg",
+      "sha256": "bfe47f68d18706593749f6f1f7166d707876a226c0eaf1d9a2c83a1e706d61e8"
+    },
+    {
+      "id": "v069",
+      "category_slug": "ocr",
+      "text": "What word is repeated on the switches? Reply with the requested text only.",
+      "image": "images/4dc59c7e57fa8968.jpg",
+      "sha256": "8ef3710ae8439c4b4eb91c4243e37e3966ec422835dd060a8cb7f9d74a6dd915"
+    },
+    {
+      "id": "v070",
+      "category_slug": "ocr",
+      "text": "What two-digit yard number is visible in the foreground? Reply with the requested text only.",
+      "image": "images/97b1112b17015396.jpg",
+      "sha256": "a7e073e81cedab1e56a0512b74c80e619a320fdb52d67bb39059c51e2b1cd96f"
+    },
+    {
+      "id": "v071",
+      "category_slug": "ocr",
+      "text": "Read the four-digit year on the colorful carnival poster. Reply with the requested text only.",
+      "image": "images/c67eab03428d7ec7.jpg",
+      "sha256": "ff69a82837ef4f43c1068619ade085a8b09b2172b49d24705bee4b25b98ad391"
+    },
+    {
+      "id": "v072",
+      "category_slug": "ocr",
+      "text": "Which comics publisher’s name appears on the book spines? Reply with the requested text only.",
+      "image": "images/1f69dac8cd1c4066.jpg",
+      "sha256": "5421710ba9a476080c3a7c0ba585ea7d5f2803607157ff472f6b2f765f09adf9"
+    },
+    {
+      "id": "v073",
+      "category_slug": "ocr",
+      "text": "What four-digit year is printed under the movie title? Reply with the requested text only.",
+      "image": "images/06c90482f8989324.jpg",
+      "sha256": "d51c74f5cfb236d7d746d21588226f1865e59d09179c3706bd6f902525c21b25"
+    },
+    {
+      "id": "v074",
+      "category_slug": "ocr",
+      "text": "What drink is advertised on the striped storefront above OPEN SOON? Reply with the requested text only.",
+      "image": "images/eba183bd81ae10ca.jpg",
+      "sha256": "3da82dc1752e01a23bfa0bbd8b04c38905d55a466bcb082572cd2af1cf845bc2"
+    },
+    {
+      "id": "v075",
+      "category_slug": "ocr",
+      "text": "Read the handwritten word inside the white patch near the lower left. Reply with the requested text only.",
+      "image": "images/bd63f6f2a002ee10.jpg",
+      "sha256": "e2fb700c9358ac1a869ce8234f69c6813e2a8f292172b9a6727071df76617a61"
+    },
+    {
+      "id": "v076",
+      "category_slug": "ocr",
+      "text": "Read the brand on the front of the printer. Reply with the requested text only.",
+      "image": "images/a3a0dc3be10723b3.jpg",
+      "sha256": "2e383508fbc2d3aea22b8311cc217c41d58d0f82a7b5c1a37b6c8f2100a41f20"
+    },
+    {
+      "id": "v077",
+      "category_slug": "ocr",
+      "text": "What soda brand is shown on the bottles? Omit any variety names. Reply with the requested text only.",
+      "image": "images/015fc2723bbb4488.jpg",
+      "sha256": "1733c1575c463c52a814bbd7a24ea6dbe617cc88b2f99170f6907b6873f03f2f"
+    },
+    {
+      "id": "v078",
+      "category_slug": "ocr",
+      "text": "Read the number to the right of GEICO on the wall. Reply with the requested text only.",
+      "image": "images/c2e01a58f2826ab0.jpg",
+      "sha256": "4d9a4eface8407cdba11303130d1e0f69d388f6021f11ca3dc5d7decde12aad7"
+    },
+    {
+      "id": "v079",
+      "category_slug": "ocr",
+      "text": "Read the entire English phrase beneath the Japanese lettering on the blue sign. Reply with the requested text only.",
+      "image": "images/dfa67f40988e73b5.jpg",
+      "sha256": "65db0f1355378fc148681c9b3ffc825c4ab30d0cacfff4b69a66cf0944464a69"
+    },
+    {
+      "id": "v080",
+      "category_slug": "ocr",
+      "text": "What brand appears in large blue letters on the yellow packaging? Reply with the requested text only.",
+      "image": "images/8cd5c75d45ef6d1c.jpg",
+      "sha256": "2fdd1976104237c1a28151dbb37287e5f31de1a4af26010b71830c20d762525f"
+    },
+    {
+      "id": "v081",
+      "category_slug": "ocr",
+      "text": "What single letter is directly below the clock face? Reply with the requested text only.",
+      "image": "images/43d24d5cd7aa9792.jpg",
+      "sha256": "fc341bffa983d21fe6080bf2e336d94cbd781e14ab6330974c0d9ff8557fa8a3"
+    },
+    {
+      "id": "v082",
+      "category_slug": "ocr",
+      "text": "Which two letters identify the phone brand? Reply with the requested text only.",
+      "image": "images/9be1f64953e5cef3.jpg",
+      "sha256": "8cf04d29df9c817b7f1a1ea06eae0e8907263182e3885fa5090fc2d0b90ea2ff"
+    },
+    {
+      "id": "v083",
+      "category_slug": "ocr",
+      "text": "Read the time on the phone in H:MM or HH:MM format. Omit AM or PM. Reply with the requested text only.",
+      "image": "images/78a7dc1854679c52.jpg",
+      "sha256": "d65d5495d68619e2985e02e89820dfb277714edd72137a7cb3497d71cb0aea67"
+    },
+    {
+      "id": "v084",
+      "category_slug": "ocr",
+      "text": "What is the number on the back of the green jersey? Reply with the requested text only.",
+      "image": "images/0058241de1f2e430.jpg",
+      "sha256": "0b269829d55f8e19af48e61edba152a6dcb9364ffefa2ef3f59756dfcbf823a7"
+    },
+    {
+      "id": "v085",
+      "category_slug": "ocr",
+      "text": "Read the two-word venue name above the nighttime building photo. Reply with the requested text only.",
+      "image": "images/c179a1b614a28af0.jpg",
+      "sha256": "f585db8635cdbd35d45ae4a30aea8a69e19103c5daf15d1ea2e42565990a34d3"
+    },
+    {
+      "id": "v086",
+      "category_slug": "ocr",
+      "text": "Read the brand printed at the bottom of the remote. Reply with the requested text only.",
+      "image": "images/750d2551ed5c1b66.jpg",
+      "sha256": "7a2c9c29e95a25a43eee7856d224a502eddd666720ebdf27d106be50e80e8973"
+    },
+    {
+      "id": "v087",
+      "category_slug": "ocr",
+      "text": "Read the game title in white letters. Reply with the requested text only.",
+      "image": "images/6453fd79ed1354ce.jpg",
+      "sha256": "fa6a1bb8fd719e79e6630e3391fb448ae7dad120fedf97c3277ca5278f32264f"
+    },
+    {
+      "id": "v088",
+      "category_slug": "ocr",
+      "text": "What word is painted in white on the road near the bottom right? Reply with the requested text only.",
+      "image": "images/f850dc4a39ecc58c.jpg",
+      "sha256": "7db79d0ed0fc7b7e74648f78353faa2843fd4fad32ab3ecacde61e2a6ed5f32e"
+    },
+    {
+      "id": "v089",
+      "category_slug": "ocr",
+      "text": "Read the largest word on the front of the fragrance bottle. Reply with the requested text only.",
+      "image": "images/a8b93d2b71458539.jpg",
+      "sha256": "6090f7d6bfb515784f0ff1e9346ef981f5b4d78f1c6ab3756ec446612ac733b0"
+    },
+    {
+      "id": "v090",
+      "category_slug": "charts",
+      "text": "How many horizontal bars are plotted? Reply with one digit.",
+      "image": "images/41810321001157.png",
+      "sha256": "f753bab919ed5cf525d79bad95a4d64372418a07072297ff3f731c5c81bb8e06"
+    },
+    {
+      "id": "v091",
+      "category_slug": "charts",
+      "text": "Read Slovenia’s gender parity index. Reply with a single integer.",
+      "image": "images/01499440003158.png",
+      "sha256": "fcfd9ea7425420f909e7c084c556d21115f037999840d5a025bdd56d511ddcec"
+    },
+    {
+      "id": "v092",
+      "category_slug": "charts",
+      "text": "Read the longest bar’s percentage. Reply with two decimal places and omit the percent sign.",
+      "image": "images/26027711018261.png",
+      "sha256": "74245649fed0bed79d1830c18029bc7c3031acc0213032f2b088b10178c99b75"
+    },
+    {
+      "id": "v093",
+      "category_slug": "charts",
+      "text": "Read the country label beside the middle bar. Reply with the country only.",
+      "image": "images/14354115005935.png",
+      "sha256": "72e1a7f192480a070d4f4ff3408099a496b8a8e804618af537eaaf238ff08ea1"
+    },
+    {
+      "id": "v094",
+      "category_slug": "charts",
+      "text": "Which recipient reached the highest single peak in aid during the plotted period? Reply with the name only.",
+      "image": "images/18143564004789.png",
+      "sha256": "dac731df398b599186b7dcf29ada1eaee505fbd730f900b8b96fc87bfe78ec68"
+    },
+    {
+      "id": "v095",
+      "category_slug": "charts",
+      "text": "What cereal yield is printed for India? Reply with the number only.",
+      "image": "images/08546788003698.png",
+      "sha256": "f17f8c178327a515683ec2f34c58b86d506d913a1dee1e0b23a0accfc7b3b82d"
+    },
+    {
+      "id": "v096",
+      "category_slug": "charts",
+      "text": "Which country’s line finishes just above 20% and below 30%? Reply with the country only.",
+      "image": "images/12784129003111.png",
+      "sha256": "c09486c42c3bdfd156847acb624e4f2344e69a87760cc7c19ac58a646db25aeb"
+    },
+    {
+      "id": "v097",
+      "category_slug": "charts",
+      "text": "What is the second-highest percentage? Reply with the number only.",
+      "image": "images/00339007006077.png",
+      "sha256": "8b67ff05a3b2ff79cb66bbd9c15378a39e1d0581d251bcc5cffa3eba61dcc86a"
+    },
+    {
+      "id": "v098",
+      "category_slug": "charts",
+      "text": "Which location leads the chart in daily meat consumption per person? Reply with the location only.",
+      "image": "images/01001540004402.png",
+      "sha256": "4b1eab2e84265add881d1f9c596449f205c6354280acf1700f90b8d51825f0c8"
+    },
+    {
+      "id": "v099",
+      "category_slug": "charts",
+      "text": "Which region has the largest installed capacity? Reply with its name only.",
+      "image": "images/03672594001226.png",
+      "sha256": "4ff82df0442fab85b361d08ddf2f6efc080001940a70180ed50421ae53788af0"
+    },
+    {
+      "id": "v100",
+      "category_slug": "charts",
+      "text": "How many bars have the same printed value as Gabon, counting Gabon itself? Reply with one digit.",
+      "image": "images/05114418009630.png",
+      "sha256": "2787d01cfd5e25f8404f05a847787e53bfd05bd2856db9de350689fb8fe1fccb"
+    },
+    {
+      "id": "v101",
+      "category_slug": "charts",
+      "text": "Transcribe the risk factor label on the shortest bar. Reply only with the label.",
+      "image": "images/06236926002285.png",
+      "sha256": "2a6aee80400e5b6ae61ac0221fa3369a5e25f0a2dd08928cc1716a59082caab2"
+    },
+    {
+      "id": "v102",
+      "category_slug": "charts",
+      "text": "What percentage is displayed for Mali? Reply with the number only.",
+      "image": "images/07019431002493.png",
+      "sha256": "ccffc514d51fafd5890c1e73c35be668a208dadb20cf2c51fcd6d25d7086c924"
+    },
+    {
+      "id": "v103",
+      "category_slug": "charts",
+      "text": "Read the land use for non-organic mutton and goat meat per 100 kilocalories. Reply with the number only.",
+      "image": "images/15017697005003.png",
+      "sha256": "009713bf5610bfc4bf662ca1fb600a99e6e99091ad73d112e6d9b4e4e7d2e637"
+    },
+    {
+      "id": "v104",
+      "category_slug": "charts",
+      "text": "Which country has the largest yield shown? Reply with the country only.",
+      "image": "images/23355169003897.png",
+      "sha256": "1a1f9d539677ad85d32302d133b454951d5687e87bb2af82f0ca8b0773cf9321"
+    },
+    {
+      "id": "v105",
+      "category_slug": "charts",
+      "text": "Which asset group contributes the highest value? Reply with the displayed label only.",
+      "image": "images/30922516017795.png",
+      "sha256": "01b16b9f9434368646a0175a4f576db108320ff7fe64e6a2f15a8542b2a1ccf2"
+    },
+    {
+      "id": "v106",
+      "category_slug": "documents",
+      "text": "Count the separate blocks of displayed mathematics. Treat consecutive lines without intervening prose as one block. Reply with a digit.",
+      "image": "images/3f46a70fc1b565024ac286d14b901ac2c08941e13baf5b84c92e7e6f763fdbe9.png",
+      "sha256": "be5030e6f7c19757918923649969761296eb90c8005268fe0dcde23e61a1c027"
+    },
+    {
+      "id": "v107",
+      "category_slug": "documents",
+      "text": "Does the last centered formula appear above or below the page number? Reply only above or below.",
+      "image": "images/babbf27fefb9b752bd9d5e1dd9abc74543e15bf915360e725714b6768ff66201.png",
+      "sha256": "09883ed435272c8e7b725e01bdffbef785aa8793d4861986d98349c68cf5ccb1"
+    },
+    {
+      "id": "v108",
+      "category_slug": "documents",
+      "text": "How many circular line diagrams are stacked down the page? Reply with a digit.",
+      "image": "images/73b96d99adff5666cb243d5f74b757251d58d22ebd283fb80ee94d2f80c81bff.png",
+      "sha256": "9691cd1781b93cde60b4a496a24dbd86d07944c936ef7587366cdfb474725c3b"
+    },
+    {
+      "id": "v109",
+      "category_slug": "documents",
+      "text": "Does the bold section heading starting with IV appear before or after the last displayed equation? Reply only before or after.",
+      "image": "images/c5c7b26979aa94e6e6d84b60b967241e91b17c724a969d85155dae35afceb1a5.png",
+      "sha256": "3701d3ca9ba6b0932d5b9fab8bb3edce381ede71b970964397312e42ae70c14a"
+    },
+    {
+      "id": "v110",
+      "category_slug": "documents",
+      "text": "Which column contains the plotted figures and their captions? Reply only left or right.",
+      "image": "images/78506c3ce0bb65efb270da73adca61b3bf7a4640c2d87ff97a091ea4efe1b548.png",
+      "sha256": "bb5d0ec28a6c2cf2f97e6cc191752616e897e0241ce36fc696790eb0ece77bc8"
+    },
+    {
+      "id": "v111",
+      "category_slug": "documents",
+      "text": "Does the equation above the horizontal rule span the central gutter between the two text columns? Reply only yes or no.",
+      "image": "images/5ca4ee251b5c521fb249d1ae4bb74259fa65d40b6c30b122edfd71be24e09284.png",
+      "sha256": "8b86e7a48dea6000f8699d6635672184a3fab28aa48ba1842fdc8fc277d5a770"
+    },
+    {
+      "id": "v112",
+      "category_slug": "documents",
+      "text": "How many separately captioned figures appear at the top? Count a multi-panel figure once. Reply with a digit.",
+      "image": "images/bb8bf2bafdf8f8391bff635958bb9092e397875ab14800659f9e8db6ef886152.png",
+      "sha256": "eb7a148b7c680fa67135fd82db0105bec6bde47a8a258c47663d31f0ac529f94"
+    },
+    {
+      "id": "v113",
+      "category_slug": "documents",
+      "text": "Which column contains the numbered display equations? Reply only left or right.",
+      "image": "images/7fbd3b7fe20856d520eeeae5e4ba2855c312b5e5704dbd02014465a71d53b838.png",
+      "sha256": "21a2c0aeae8b0aa06c4f9adee45ab91f03ebf5a5f59b4a7d47852fa918eeb446"
+    },
+    {
+      "id": "v114",
+      "category_slug": "documents",
+      "text": "Count the separately framed safety signs in the horizontal strip. Reply with one digit.",
+      "image": "images/182e546599e2b619e8cb47c6a756855e3abae252d8dbe22cc5bbb7fea18dfaec.png",
+      "sha256": "578d7e91546674dac477959f0fcc64e15704fe9b898856f803207ff485d14436"
+    },
+    {
+      "id": "v115",
+      "category_slug": "documents",
+      "text": "How many distinct ruled table blocks are separated by white space, including the contact and signature areas? Reply with a digit.",
+      "image": "images/fcff4bd12bd0f21b4501ce6015dfe8b6f42f5b6a100f950d801f0aaf16071b00.png",
+      "sha256": "4c054ed1e671cc1f101c748169ed1f1e8eda0d1f8c9735bb62fbe3fcbc36ba1e"
+    },
+    {
+      "id": "v116",
+      "category_slug": "documents",
+      "text": "Count the consecutively numbered clauses with bold numbers along the left margin. Ignore the footnote. Reply with a digit.",
+      "image": "images/e2618c543bec8b1e084c9dde32fcf840f670b597dcc3c4898ea7797cd95a83e2.png",
+      "sha256": "4e3ad9696ccf8f5ac3c45342c3d631385203074b39d7bf05df2f77ceb86cc351"
+    },
+    {
+      "id": "v117",
+      "category_slug": "documents",
+      "text": "Which appears first in reading order, the main title or the contents entries? Reply only title or contents.",
+      "image": "images/f0855c0c64977d2c461a4abbc949dafcebbda10a43d30c104147b3a60f94922e.png",
+      "sha256": "a698373536d310789a79a0d2f38d3f4052911e8a92e7f95b4f225f5d3805a837"
+    },
+    {
+      "id": "v118",
+      "category_slug": "documents",
+      "text": "Are the three checkboxes above or below the heading about notification of test results? Reply only above or below.",
+      "image": "images/bca86cfe346197420d739febb12f48eb105f81e3c6723aca1edc552c0a2dc39d.png",
+      "sha256": "8270829924f23b1ccd7993692063810c3658c78219ae7aa243d384bd5f2039e3"
+    },
+    {
+      "id": "v119",
+      "category_slug": "documents",
+      "text": "Is the main bold title aligned to the left edge of the body or centered across it? Reply only left or centered.",
+      "image": "images/b26e6931fa38d56dab388b54d7d2b1f54e7b582ce963b0df344d5f6b1a8c6666.png",
+      "sha256": "7dadae7faeb4326b428cec3886d716c224a13c5f9eb09bfb758fef95d078a007"
+    },
+    {
+      "id": "v120",
+      "category_slug": "documents",
+      "text": "How many numbered entries are in the list at the bottom of the page? Reply with a digit.",
+      "image": "images/a65d07ce144ba8ec5713dabc8aa3a8ef65614869d942b6554b39636976e8c0db.png",
+      "sha256": "ffed759f18987fb64e50a5cfade5b35ad0115c5cf123105364ebb7e1ff69fb65"
+    },
+    {
+      "id": "v121",
+      "category_slug": "documents",
+      "text": "Which column contains the pair of adjacent structural drawings closest to the bottom edge? Reply only left or right.",
+      "image": "images/218e664e4b03da6d684cd5898985bd4ab4e6157a51996467877ba73bbaee667f.png",
+      "sha256": "6c5c33cf4c7b311b681a18784e842b6dce83dcd495a13b78e0831fa68a44ae01"
+    },
+    {
+      "id": "v122",
+      "category_slug": "documents",
+      "text": "Where is the flow diagram relative to the abstract? Reply only above or below.",
+      "image": "images/3e00231419b48d6a9f124e6fb5be6a1da7e7cd739316975a475795960864fc10.png",
+      "sha256": "cd21745b30168da0a0819381940872b1db5fd38cbab6269115a8404d73b7bc3d"
+    },
+    {
+      "id": "v123",
+      "category_slug": "documents",
+      "text": "How many separate tables with numbered captions are visible across both columns? Reply with a digit.",
+      "image": "images/644a9be436c322a03d5c16a258dd00a3f5c020c378335d72a90c30242300ab94.png",
+      "sha256": "d3c817fdd90b656f7862097d7946b13fce4494483784020288786e0ec8cc1419"
+    },
+    {
+      "id": "v124",
+      "category_slug": "documents",
+      "text": "Are the two tall reference tables in the upper or lower half of the page? Reply only upper or lower.",
+      "image": "images/b9e84b2284e955ea83b65bb168bdb717b6e940969a241eaa12aa62887cff9d0b.png",
+      "sha256": "529afae44133433be99ba45c915ccb75920c13e65bfac9fd23649a141415a7d2"
+    },
+    {
+      "id": "v125",
+      "category_slug": "documents",
+      "text": "How many numbered claims are visible, excluding the unnumbered continuation and margin line numbers? Reply with a digit.",
+      "image": "images/5364210c6e72b562cf0dacf5e260249b20150e77dac659756d3451c99eb289c1.png",
+      "sha256": "dd8132662268f921cd7a26d43b3e52a29e5355c7aa165883dd8ce7ce822cfd8e"
+    },
+    {
+      "id": "v126",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Calculator minimize control? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_f0122b91-3f8b-4510-9a6e-f0239d84b94e.png",
+      "sha256": "16d846f982a807002e742f1db69b4918b1003b20c9af1009822a8839701c59d9"
+    },
+    {
+      "id": "v127",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Save icon? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_db6b6fa2-11cc-4b06-88cb-22c180f07a3b.png",
+      "sha256": "4f159e8ff410ccec74d025783cd8a580727e6ea176cae953211e0972bf8cd576"
+    },
+    {
+      "id": "v128",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Windows display language selector? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_2c56f301-8e71-4498-8e52-44b37ac1a298.png",
+      "sha256": "1c04c594efa5ea2e5d2a1c05cad3907a61328d951af919db23c016c1915dc297"
+    },
+    {
+      "id": "v129",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the network status icon on the taskbar? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_ad16765f-de52-4903-b406-fb5213b94db9.png",
+      "sha256": "7fba730b395787fe93f96d2a12285a3529d41c25e3f05e52d0e2e489dffa389c"
+    },
+    {
+      "id": "v130",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Undo arrow? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_1f371830-d909-41ac-a340-921a594f05b0.png",
+      "sha256": "116922df34152285fbeec60a0b419254948885df68b754e7a587685404ce3a88"
+    },
+    {
+      "id": "v131",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the bright red swatch under Standard Colors? Reply only left or right.",
+      "image": "images/pc_61beef4d-1a93-47b3-8aff-ba0f7774cb43.png",
+      "sha256": "cc5c81ceaf8cc389e83edcb99ada55437025cbaaa8af79ccc8fa97232e86b46c"
+    },
+    {
+      "id": "v132",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the Devices tile? Reply only left or right.",
+      "image": "images/pc_8ce8a3b6-c2a9-4b69-986e-34b7d96e27ef.png",
+      "sha256": "cfa69562637b7425836af17ad6f816a352a742c4688a294c2c85de76cae4526f"
+    },
+    {
+      "id": "v133",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the drop-down for the screen timeout? Reply only top or bottom.",
+      "image": "images/pc_80ab83db-da70-4a1d-b10e-a438a59b2197.png",
+      "sha256": "4538836f9f060d530d51c57d69bf1e6eb1d6e18c0b4e8e8cd23f2cb116605bae"
+    },
+    {
+      "id": "v134",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the Colour 2 button? Reply only left or right.",
+      "image": "images/pc_aae370cb-9618-497e-8877-1a862725d28e.png",
+      "sha256": "b90a8f128902407398d6f0f511dfd2faefab43d5fe94b68283995975db96c466"
+    },
+    {
+      "id": "v135",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Hourly forecast tab? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_4ba904da-bd51-42ea-a96f-c5681c630058.png",
+      "sha256": "0e597a24255a07b3990ee5a70610e08bb42738e448890dc402931af0ae873713"
+    },
+    {
+      "id": "v136",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the settings search field? Reply only top or bottom.",
+      "image": "images/pc_92e1062b-0d4a-4e14-8b25-b79e4b6c9b55.png",
+      "sha256": "267d1d875f5043340d30f0322d5a9e1beb18a419d938a197888f4a3ba11fc828"
+    },
+    {
+      "id": "v137",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the calculator key marked 5? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_cefd90d7-4af2-4370-b71e-8d4d5954c21e.png",
+      "sha256": "bd143cb35a11b5f805a1a4b00493d0ea6b717c27add141ad1354921e05cf10b2"
+    },
+    {
+      "id": "v138",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the Sound entry in the navigation list? Reply only left or right.",
+      "image": "images/pc_8fc42b3c-c8bc-4866-b787-aed98a86d614.png",
+      "sha256": "357e46cb2a4ad529054bc35dc4c451833510b395f3a167cb1a0de60b5f9bf9fb"
+    },
+    {
+      "id": "v139",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the Desktop tab next to Screen Saver? Reply only top or bottom.",
+      "image": "images/pc_66906e9c-dc3c-49e9-aaf0-0e7d5efc97db.png",
+      "sha256": "3b8f2fa1272278c0fb9f510151b5a985e38dc54e5482cd7a3f8ab6a960635114"
+    },
+    {
+      "id": "v140",
+      "category_slug": "interface",
+      "text": "Which half of the entire screenshot contains the center of the default web browser selector? Reply only top or bottom.",
+      "image": "images/pc_772a850b-eb35-4efb-9767-ef0eadeb70f0.png",
+      "sha256": "20dadec1feadfb7dae1b15ad0942bc147331e68331a701f76c8a3cb7c7c12e11"
+    },
+    {
+      "id": "v141",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the plus button for adding a preferred language? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_3ffab0d5-e99d-47b8-9684-ec9d8d063419.png",
+      "sha256": "7803b8c067fe5c01b639d40be2f75918c09e9c02521cae2acc0f189c08946021"
+    },
+    {
+      "id": "v142",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the toggle for turning off AirDrop? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_7ba3945d-3975-45f3-9145-71805a9723de.png",
+      "sha256": "36ba709b3d95d8e258de54e4e2c97b6d4313eb0f49e984db942905f4c0f36b09"
+    },
+    {
+      "id": "v143",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the Focus Preferences entry? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_e5c3f9ae-de8d-4457-8bdc-7c0aba699f38.png",
+      "sha256": "f064fc3eebc5b74a1cc9fc2f3ceee0a98d457319718f05f5a4227dec63a0b700"
+    },
+    {
+      "id": "v144",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the cloud download icon for Fantastical? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_4a9b8c51-5db6-4325-a6e0-8a0f9801e25d.png",
+      "sha256": "a9ba1ffaf02d232be46dcf2fa4f9f1f9e8da696d4fc4af65b25304ec5631bf15"
+    },
+    {
+      "id": "v145",
+      "category_slug": "interface",
+      "text": "In which quadrant of the entire screenshot is the center of the New Slide control? Reply only top left, top right, bottom left or bottom right.",
+      "image": "images/pc_vcud9k.png",
+      "sha256": "66ffd5e6ccfdf05e06e68c48235aac625fa88c1e90653b43e63db5f6c8588329"
+    },
+    {
+      "id": "v146",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00002854.jpg",
+      "sha256": "4210899a36e190fef7300a2f2068b88f381a556022571edae3f36ee2afc86cf4"
+    },
+    {
+      "id": "v147",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00006737.jpg",
+      "sha256": "664d7c37ba014448001a239b3cf86b61a170cbab1b5e7b1e3b74a1aea54354b9"
+    },
+    {
+      "id": "v148",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007686.jpg",
+      "sha256": "12900a382fb0298619ad8299a70d17dc98909edf843e064746aaebb21bf07320"
+    },
+    {
+      "id": "v149",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00005791.jpg",
+      "sha256": "a2f6ac00f4ceab82f3a815bf4dabbf16f9c2c3498dd781bcb4c0ee98c23e5b12"
+    },
+    {
+      "id": "v150",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00000230.jpg",
+      "sha256": "68b37ce32490c5ff622170aad421a83e7b9d6bb9a1329e9daec4af1da43e3819"
+    },
+    {
+      "id": "v151",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007307.jpg",
+      "sha256": "0ccfb8a224a066b441cc4045bafb68e8982c9908d6f979d51778c1b9b5a23ba7"
+    },
+    {
+      "id": "v152",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00002575.jpg",
+      "sha256": "6da7783e6216cd0087c419c483b22a089c0dddb7de014308019a2d750e450232"
+    },
+    {
+      "id": "v153",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00006648.jpg",
+      "sha256": "e8e4f889518f372c8c2a7e6cba2baf03c913bd7c412b563e7f630a83f31f8ffa"
+    },
+    {
+      "id": "v154",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007524.jpg",
+      "sha256": "4bd6746d28005c21532677bc6ab5aba4e0ce22ddd95b1f8d7969ff545e8ac56f"
+    },
+    {
+      "id": "v155",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00004270.jpg",
+      "sha256": "12fea0e9ed532cda4824ff028522c551a10ff409e9dc701e0858829c196d2442"
+    },
+    {
+      "id": "v156",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00006942.jpg",
+      "sha256": "3a6a5a91028b99d558c1b4c05a7764f8903b911464972808cd03a5c19d405533"
+    },
+    {
+      "id": "v157",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00003833.jpg",
+      "sha256": "fdb4779037bc802c89f851ccd7c34a49b419d0b2eb525ee92f8c18febb386418"
+    },
+    {
+      "id": "v158",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00005383.jpg",
+      "sha256": "e99668f6b5d5a607f550e8896c5c58bc772dca5ac3b82c1488e55d664ea2d0b6"
+    },
+    {
+      "id": "v159",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00003777.jpg",
+      "sha256": "fdd7bd88403af31031b995226aa3b8dc299d1ba7d868205cbf8774e2837d7826"
+    },
+    {
+      "id": "v160",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00000060.jpg",
+      "sha256": "e3d5143cf71d9bbcbc997f35e37086cd711b4d1987fc970e7bdb7a6a98cf73a1"
+    },
+    {
+      "id": "v161",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007338.jpg",
+      "sha256": "5ded41af97f8c5eab250f75c51aae134a2f92b76c83acfbbd72cc0d2fa8a276b"
+    },
+    {
+      "id": "v162",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007574.jpg",
+      "sha256": "6cabad6d72d8a06a890b2045a19a0275c2bbadfbeff4d4f94906620f6389940e"
+    },
+    {
+      "id": "v163",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00006571.jpg",
+      "sha256": "e1a9dc901f0ae9396ee006d573f1fcd661097065ccecbdf498b02a8ec9df8414"
+    },
+    {
+      "id": "v164",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00007124.jpg",
+      "sha256": "d006793daa2f3cdcbc299869028289a70f8e160ef3ae466087302d399531a28e"
+    },
+    {
+      "id": "v165",
+      "category_slug": "quality",
+      "text": "Which single quality issue is most apparent in this photo? Choose blur, dark (underexposed), bright (overexposed), rotation, framing (subject cut off), obstruction (lens blocked), or none. Reply with the option word only.",
+      "image": "images/VizWiz_val_00005109.jpg",
+      "sha256": "3a00dd0dc4c6be7ec2f5cc1ec9a49dac35b2998e0383f1f110254d1388e7ab07"
+    },
+    {
+      "id": "v166",
+      "category_slug": "reasoning",
+      "text": "Do the two largest percentages add up to more than the other three combined? Reply only yes or no.",
+      "image": "images/20374873014871.png",
+      "sha256": "3f582812a2c67f7a66ad0f6f3669bc46a7135434cbcf580664a9cd374fb64af0"
+    },
+    {
+      "id": "v167",
+      "category_slug": "reasoning",
+      "text": "Do Africa, Northern America and South America together exceed Europe’s population on this chart? Reply only yes or no.",
+      "image": "images/65934022004372.png",
+      "sha256": "d1cbd09413c6ba29b221d8394c2410ceebf18442ad4d706e5a7e35f26fe76ca7"
+    },
+    {
+      "id": "v168",
+      "category_slug": "reasoning",
+      "text": "Is the median of the nine displayed rates greater than 30? Reply only yes or no.",
+      "image": "images/02534409005100.png",
+      "sha256": "695d7c2f7c1c1d22106227a1daf478d46ca12ebd89df82a4a43c3a5cc48ffb65"
+    },
+    {
+      "id": "v169",
+      "category_slug": "reasoning",
+      "text": "By how many percentage points does the higher coverage exceed the lower? Reply with the number only.",
+      "image": "images/10669853002985.png",
+      "sha256": "ab1a60f2f0c3aaf03359553614584572cb729267070ac6393c98a0782962c2bb"
+    },
+    {
+      "id": "v170",
+      "category_slug": "reasoning",
+      "text": "Add the two displayed branch densities. Reply with the numeric sum only.",
+      "image": "images/11832048004655.png",
+      "sha256": "808eb8262e54c0991c67fbb9221e4a5c8c494c77598ba23b762b6534f931df51"
+    },
+    {
+      "id": "v171",
+      "category_slug": "reasoning",
+      "text": "How many percentage points separate Adverts from Agencies? Reply with the number only.",
+      "image": "images/15359798001840.png",
+      "sha256": "76bd61821f15a6aacd3248e83d4d43d95017f05b5c1192270512eb8d05dfc81e"
+    },
+    {
+      "id": "v172",
+      "category_slug": "reasoning",
+      "text": "Is the unweighted mean of the three fossil fuel shares above 90%? Reply only yes or no.",
+      "image": "images/21881727007008.png",
+      "sha256": "9a05ac1743a30ccd40abf98b8052e3b3e1941c8f27168012b86971e78805f06b"
+    },
+    {
+      "id": "v173",
+      "category_slug": "reasoning",
+      "text": "How many countries have a displayed value strictly below 80%? Reply with one digit.",
+      "image": "images/25622655023134.png",
+      "sha256": "07a076d324f009f9bd12109cc9fe5d4b07fe977220c7fe2cffb36df11e565cef"
+    },
+    {
+      "id": "v174",
+      "category_slug": "reasoning",
+      "text": "Calculate the range in percentage points using the extreme values. Reply with the number only.",
+      "image": "images/26958202006631.png",
+      "sha256": "efc42181220345f409d0765e9785fe91421e7604e3b17e4929c6cc019af401b0"
+    },
+    {
+      "id": "v175",
+      "category_slug": "reasoning",
+      "text": "Subtract the girls’ percentage from the boys’ percentage. Ignore the combined bar. Reply with the number of percentage points only.",
+      "image": "images/33156208005328.png",
+      "sha256": "2c9ba7746339eeca20793b65848aef9cd5e874de07c432eeab32fed5d7975614"
+    },
+    {
+      "id": "v176",
+      "category_slug": "reasoning",
+      "text": "If you read the tables from highest to lowest, is the structural diagram in the same column as the first table or the second? Reply only first or second.",
+      "image": "images/aecb66167d187f509c61209cfd7e1edb41863813b141138602316b382389e1d6.png",
+      "sha256": "66972b61325ad95fb563ef1379779bbf3d6b8fb7cf6bc6e7f26a481ced1bdfd0"
+    },
+    {
+      "id": "v177",
+      "category_slug": "reasoning",
+      "text": "If the top table in each column is removed, how many tables remain on the page? Reply with a digit.",
+      "image": "images/46d88c57c82eab1abd010272d56eb8744861bd754fb7e78106f83e5ce32ea0e5.png",
+      "sha256": "8d0556a154085c44be2c62cbebaad60c96f7650b5b1b29a687ae0ac43dedbd3f"
+    },
+    {
+      "id": "v178",
+      "category_slug": "reasoning",
+      "text": "Which column would lose more tables if all tables were deleted? Reply only left or right.",
+      "image": "images/3d2d568e1770a6c65b91a0d1f0978e90751e34096c6dbb707f8aeaa3210db6bf.png",
+      "sha256": "7e310ef44effd33a15c8f58afc0c1e33fbddbfddeb3e3bc9008e4d94d32809a9"
+    },
+    {
+      "id": "v179",
+      "category_slug": "reasoning",
+      "text": "Ignore the barcode. If the page were folded vertically down the center, would both structural diagrams start on the same side of the fold? Reply only yes or no.",
+      "image": "images/fd9bac70f870a7e23341f53142b823559e0224a261489280c0ed71a976a493aa.png",
+      "sha256": "af8ca7a0ae6eb4ca6cae3cebaa6c4c4f154d93a7e5e031af0df2722e2f9e2bf3"
+    },
+    {
+      "id": "v180",
+      "category_slug": "reasoning",
+      "text": "After removing the highest structural drawing on the page, which column contains all the remaining structural drawings? Reply only left or right.",
+      "image": "images/81dca06253724d08c1c223272dcfddb95d1aba5b66ddcd4492802508936104b6.png",
+      "sha256": "4a00feeb9736813e941ef05215c1306f380faa410b893065d206d1a08ecf357a"
+    },
+    {
+      "id": "v181",
+      "category_slug": "reasoning",
+      "text": "Imagine reflecting the entire page left to right. Which side would then contain the center of the lowest structural drawing? Reply only left or right.",
+      "image": "images/382d3f899cfcf1f3971d182ca9d68f21e7004cdb35790d2d922089eaba4ea249.png",
+      "sha256": "9fcefec958f462a332ba0723155f9e21ee68da70215f665a2fd1313eade965e0"
+    },
+    {
+      "id": "v182",
+      "category_slug": "reasoning",
+      "text": "If each cat needs a separate food bowl and there are three bowls, how many bowls are left over? Reply with one digit.",
+      "image": "images/9db76ab01387a961.jpg",
+      "sha256": "bea2de178254dc75ee87a956c6f40193d85b7fb11a5aae165e88915d172f9034"
+    },
+    {
+      "id": "v183",
+      "category_slug": "reasoning",
+      "text": "How many wheels would these bicycles have in total if each has two, even if some are hidden? Reply with one digit.",
+      "image": "images/d0deab5253954e96.jpg",
+      "sha256": "3c149d5039c4e483e2a203784ccf94938cf6c42d6293c52567e9717887f26331"
+    },
+    {
+      "id": "v184",
+      "category_slug": "reasoning",
+      "text": "If each panel showing a cap were printed three times, how many cap appearances would the prints contain altogether? Reply with one digit.",
+      "image": "images/c6c0065e8360711e.jpg",
+      "sha256": "6ca4a4964bc4c8ce0c255da54b88f4cb752b4148472e95814d817441180870f9"
+    },
+    {
+      "id": "v185",
+      "category_slug": "reasoning",
+      "text": "How many more birds would need to enter the frame to make a group of five? Ignore reflections. Reply with one digit.",
+      "image": "images/5f61964dbd90b6d7.jpg",
+      "sha256": "7c43d58669c4ea55f456215504554a0f32f186a2d512d7172e0cb35cf2c7dc0a"
+    },
+    {
+      "id": "v186",
+      "category_slug": "comparison",
+      "text": "Which image shows a string instrument? Reply only first or second.",
+      "image": "images/f6d9c59b756e452e.jpg",
+      "sha256": "d53b83a89ba0a417ca66a9276a240b0b47bf6d6590d570f897d04f535d74d36c",
+      "second_image": "images/b5cfa1114ce0d3b3.jpg",
+      "second_sha256": "e131d9bc6ceda68297d16a8e8d93bd647d972657cdc47b3f3468e294e4381d3d"
+    },
+    {
+      "id": "v187",
+      "category_slug": "comparison",
+      "text": "Which appliance is designed to boil water in its own jug? Reply only first or second.",
+      "image": "images/800ee74da18e4ed4.jpg",
+      "sha256": "c0f01190bfbfa903f1ee38a8a91cf4125e941fa13df7175faebdd1b26375dfc1",
+      "second_image": "images/c90603701b0371a9.jpg",
+      "second_sha256": "bb13718456dd3a4a4bf88ef304f68c632798a489b065c4689e569a710fbdb46a"
+    },
+    {
+      "id": "v188",
+      "category_slug": "comparison",
+      "text": "Which image shows something worn on the head? Reply only first or second.",
+      "image": "images/a3e30cb3277ae868.jpg",
+      "sha256": "5cb68eb1478130067b95d2753d3a2a4ac7ca6fb6e45dfb87c704e72f191838f3",
+      "second_image": "images/9a91a602806c0258.jpg",
+      "second_sha256": "4ce6a76b7cd9f6c762d6ac8d817c10bab7b41c5ff9ce6b7a80a023a2a11ef08c"
+    },
+    {
+      "id": "v189",
+      "category_slug": "comparison",
+      "text": "Which animal has a horn on its nose? Reply only first or second.",
+      "image": "images/cab0c3dcf204cc5f.jpg",
+      "sha256": "cbed7981109d284b240af04a24cc13917ef47c8aa70b060e4aae531b2fd43914",
+      "second_image": "images/4e5ecd801bd6dd1d.jpg",
+      "second_sha256": "bec4275c874b2d27800904f4d666588897b9e12c9dcb41f00554ce85e197ff25"
+    },
+    {
+      "id": "v190",
+      "category_slug": "comparison",
+      "text": "Which toy depicts a panda? Reply only first or second.",
+      "image": "images/12fd11d4671464b8.jpg",
+      "sha256": "40502ac216878cbc901a3a3c5c2dc81ef2d576c8ba34456d07c4f2c2d3fda8a0",
+      "second_image": "images/0709eb8e8c2d19fa.jpg",
+      "second_sha256": "0c2ad7051e680186759c1bc494a98301bc0d7b4cc568d458606d13a8a3e3a314"
+    },
+    {
+      "id": "v191",
+      "category_slug": "comparison",
+      "text": "Which image shows a marine mammal? Reply only first or second.",
+      "image": "images/b86a7a04721e78f2.jpg",
+      "sha256": "2a2c6512e5792f54afaeca70785e808db92c228bb9e6460f573119e444a8403f",
+      "second_image": "images/d41dcccd515a7ef4.jpg",
+      "second_sha256": "4cf723ea4b5b248a6f9be82101faa3ccd5d15b176a44a7c74b52c2da3945253e"
+    },
+    {
+      "id": "v192",
+      "category_slug": "comparison",
+      "text": "Which item is designed to be worn over the eyes? Reply only first or second.",
+      "image": "images/b722b2f1eefc65c3.jpg",
+      "sha256": "89eb10b834089784c8255518c7c3057cd334c3ea5431ed9ced2e74a3b08de3b6",
+      "second_image": "images/e7fa153f2a4ec5d3.jpg",
+      "second_sha256": "b82f297424a4df4a5daf88b0d0b6b214872b1c974c6c0f3a3b52994db64042b9"
+    },
+    {
+      "id": "v193",
+      "category_slug": "comparison",
+      "text": "Which image shows a fortified building? Reply only first or second.",
+      "image": "images/a5d6f8d36672fa64.jpg",
+      "sha256": "d2ed50fa2b4e137479cb645f8bc947ebe29d1e0db1c9e185f148285353f0ebc7",
+      "second_image": "images/fd3c1b688525087e.jpg",
+      "second_sha256": "eb2a180fab92f000cb2343e9b75090ceee45b2d207e60e3ec7b8abb1ff26d0b7"
+    },
+    {
+      "id": "v194",
+      "category_slug": "comparison",
+      "text": "Are the main animals of the same kind? Reply only yes or no.",
+      "image": "images/1a815b736f2bcf06.jpg",
+      "sha256": "9e84516ca8343c81fb2bc5094dc5bb9087238c3b0eef7595cb97f56783563be8",
+      "second_image": "images/7d8bf3ff2ae7948e.jpg",
+      "second_sha256": "28f80b394fa06abf95bd8a4d7929a58986379701ff740e42d81a225d28e7b041"
+    },
+    {
+      "id": "v195",
+      "category_slug": "comparison",
+      "text": "Do the main subjects belong to the same animal class (for example, both birds or both mammals)? Reply only yes or no.",
+      "image": "images/b29f97891600d3a6.jpg",
+      "sha256": "c85af8817e1699c51e48f900adf383822fea327a39d508c579951d39a0223011",
+      "second_image": "images/818e6f19db055919.jpg",
+      "second_sha256": "6c03915b0c3c28eb2b578c4322aca8eff6209b27493fd30e9713b9330da5add2"
+    },
+    {
+      "id": "v196",
+      "category_slug": "comparison",
+      "text": "Are these the same type of kitchen appliance, regardless of brand or door position? Reply only yes or no.",
+      "image": "images/1c638bccdd166c99.jpg",
+      "sha256": "4d7622c2333931f3d26383a08afec1879a0d3404d35518ba7b684ad8519109f7",
+      "second_image": "images/c90603701b0371a9.jpg",
+      "second_sha256": "bb13718456dd3a4a4bf88ef304f68c632798a489b065c4689e569a710fbdb46a"
+    },
+    {
+      "id": "v197",
+      "category_slug": "comparison",
+      "text": "Which is larger, the number of bottles in the first photo or the number of tomatoes in the second? Reply only first or second.",
+      "image": "images/9fe7c70d327b0111.jpg",
+      "sha256": "5f78e8f0413ea90ac24cf887a5c58d5b19742bb78a3c1edb07da9d1f52f6e9e3",
+      "second_image": "images/b27f1918b00501fd.jpg",
+      "second_sha256": "d45e715bd81a45d824acc270112f85cf3c44da70bed4bafe38a0e6102d9a73f0"
+    },
+    {
+      "id": "v198",
+      "category_slug": "comparison",
+      "text": "Which is larger, the number of boats in the first image or birds in the second? Reply only first or second.",
+      "image": "images/52371c64db9ee3f2.jpg",
+      "sha256": "aa6172d3e9542356454b56f5024fc2b6fbd2f13f5e8af2b06c6f5a17a179222a",
+      "second_image": "images/b63a5763d1a2b6c3.jpg",
+      "second_sha256": "07d2d5242ccdc7bfc9d6badce559b537e82f4917a0c329834b6d9fe5b89c6a2b"
+    },
+    {
+      "id": "v199",
+      "category_slug": "comparison",
+      "text": "Are there as many apples in the first image as strawberries in the second? Reply only yes or no.",
+      "image": "images/41e2356b97f775c4.jpg",
+      "sha256": "800ddd09bb7f1888d501bf59558a64797d8262e528ed87c70a763eee3ca28221",
+      "second_image": "images/599bec9b304e68f9.jpg",
+      "second_sha256": "6638df3d2211f1bef7dea5329286dd341e0bc2b491fd2ec7a276917d8d91a77c"
+    },
+    {
+      "id": "v200",
+      "category_slug": "comparison",
+      "text": "Counting repeated views separately, is the number of dog appearances in the first image equal to the number of cats in the second? Reply only yes or no.",
+      "image": "images/b3cd7618f9f85002.jpg",
+      "sha256": "0884ffcf65635f18304ba280f42fbc7ea483a56266767f500ccd6db0a062667f",
+      "second_image": "images/9db76ab01387a961.jpg",
+      "second_sha256": "bea2de178254dc75ee87a956c6f40193d85b7fb11a5aae165e88915d172f9034"
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+{
+  "v001": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c3c0082f9ab37f4b",
+      "flickr_id": "17163355678",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c3c0082f9ab37f4b.jpg"
+    },
+    "evidence": {
+      "pair": "dog",
+      "label": "Dog",
+      "mid": "/m/0bt9lr",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v002": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "0b5b9dc7c5f88bff",
+      "flickr_id": "5000424336",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/0b5b9dc7c5f88bff.jpg"
+    },
+    "evidence": {
+      "pair": "fork",
+      "label": "Fork",
+      "mid": "/m/0dt3t",
+      "source": "verification",
+      "confidence": 0
+    }
+  },
+  "v003": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "42498a88ba8df18e",
+      "flickr_id": "20076638515",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/42498a88ba8df18e.jpg"
+    },
+    "evidence": {
+      "pair": "apple",
+      "label": "Apple",
+      "mid": "/m/014j1m",
+      "source": "verification",
+      "confidence": 0
+    }
+  },
+  "v004": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "53397678dd980397",
+      "flickr_id": "5484862949",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/53397678dd980397.jpg"
+    },
+    "evidence": {
+      "pair": "bottle",
+      "label": "Bottle",
+      "mid": "/m/04dr76w",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v005": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "03a860a903b04a3b",
+      "flickr_id": "15674437813",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/03a860a903b04a3b.jpg"
+    },
+    "evidence": {
+      "pair": "dog",
+      "label": "Dog",
+      "mid": "/m/0bt9lr",
+      "source": "verification",
+      "confidence": 0
+    }
+  },
+  "v006": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "5314058b185908c6",
+      "flickr_id": "4561704000",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/5314058b185908c6.jpg"
+    },
+    "evidence": {
+      "pair": "fork",
+      "label": "Fork",
+      "mid": "/m/0dt3t",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v007": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c2c19be58ed7280b",
+      "flickr_id": "5391427542",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c2c19be58ed7280b.jpg"
+    },
+    "evidence": {
+      "pair": "apple",
+      "label": "Apple",
+      "mid": "/m/014j1m",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v008": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "6e5d0aa967cd01b9",
+      "flickr_id": "203268672",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/6e5d0aa967cd01b9.jpg"
+    },
+    "evidence": {
+      "pair": "bottle",
+      "label": "Bottle",
+      "mid": "/m/04dr76w",
+      "source": "verification",
+      "confidence": 0
+    }
+  },
+  "v009": {
+    "answer": "7",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b63ab07c3423d7f9",
+      "flickr_id": "14509690232",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b63ab07c3423d7f9.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Bottle": [
+          [
+            0.06970128,
+            0.27522936,
+            0.14793742,
+            0.73165137
+          ],
+          [
+            0.20056899,
+            0.27522936,
+            0.28449503,
+            0.73394495
+          ],
+          [
+            0.33854908,
+            0.27293578,
+            0.4167852,
+            0.73394495
+          ],
+          [
+            0.46372688,
+            0.27522936,
+            0.53485066,
+            0.73623854
+          ],
+          [
+            0.56899005,
+            0.27293578,
+            0.68136555,
+            0.73165137
+          ],
+          [
+            0.7226173,
+            0.26376146,
+            0.8051209,
+            0.73623854
+          ],
+          [
+            0.84637266,
+            0.27522936,
+            0.9246088,
+            0.73165137
+          ]
+        ]
+      }
+    }
+  },
+  "v010": {
+    "answer": "3",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "890eb20e6fa1825c",
+      "flickr_id": "1848240267",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/890eb20e6fa1825c.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Segway": [
+          [
+            0.072440945,
+            0.5217391,
+            0.25669292,
+            0.93167704
+          ],
+          [
+            0.36062992,
+            0.505176,
+            0.5543307,
+            0.9689441
+          ],
+          [
+            0.5968504,
+            0.49275362,
+            0.8393701,
+            0.97722566
+          ]
+        ]
+      }
+    }
+  },
+  "v011": {
+    "answer": "2",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "57737956bab3e499",
+      "flickr_id": "14170964806",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/57737956bab3e499.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Starfish": [
+          [
+            0.14243759,
+            0.09756097,
+            0.5330396,
+            0.62527716
+          ],
+          [
+            0.5359765,
+            0.34146342,
+            0.8986784,
+            0.98669624
+          ]
+        ]
+      }
+    }
+  },
+  "v012": {
+    "answer": "4",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "17fee497301f61c2",
+      "flickr_id": "4327477983",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/17fee497301f61c2.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Hat": [
+          [
+            0.0,
+            0.45309734,
+            0.476,
+            0.7982301
+          ],
+          [
+            0.036,
+            0.010619469,
+            0.466,
+            0.43539822
+          ],
+          [
+            0.546,
+            0.014159292,
+            0.984,
+            0.41946903
+          ],
+          [
+            0.558,
+            0.46902654,
+            0.986,
+            0.98761064
+          ]
+        ]
+      }
+    }
+  },
+  "v013": {
+    "answer": "right",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a831720572dcb49f",
+      "flickr_id": "7817862428",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a831720572dcb49f.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Salad": [
+          [
+            0.43862817,
+            0.20758122,
+            0.95848376,
+            0.7454874
+          ]
+        ],
+        "Taco": [
+          [
+            0.09566787,
+            0.1696751,
+            0.59386283,
+            0.9241877
+          ]
+        ]
+      }
+    }
+  },
+  "v014": {
+    "answer": "left",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "76dc2394748a20de",
+      "flickr_id": "8562928523",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/76dc2394748a20de.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Coat": [
+          [
+            0.0,
+            0.0022123894,
+            0.23303835,
+            0.4579646
+          ]
+        ],
+        "Dog": [
+          [
+            0.40855458,
+            0.27876106,
+            0.79941005,
+            0.61283183
+          ]
+        ]
+      }
+    }
+  },
+  "v015": {
+    "answer": "left",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "87f38458a5b231d0",
+      "flickr_id": "8169493109",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/87f38458a5b231d0.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Boat": [
+          [
+            0.14351144,
+            0.16025642,
+            0.38015267,
+            0.71581197
+          ],
+          [
+            0.7206107,
+            0.1431624,
+            0.8549618,
+            0.40811965
+          ]
+        ]
+      }
+    }
+  },
+  "v016": {
+    "answer": "above",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c5d2a96b6e845a4b",
+      "flickr_id": "4239411590",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c5d2a96b6e845a4b.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Fork": [
+          [
+            0.15162455,
+            0.092057765,
+            0.8285199,
+            0.21480145
+          ]
+        ],
+        "Spoon": [
+          [
+            0.17870036,
+            0.7166065,
+            0.8880866,
+            0.8574007
+          ],
+          [
+            0.20938627,
+            0.4061372,
+            0.70577615,
+            0.5090253
+          ]
+        ]
+      }
+    }
+  },
+  "v017": {
+    "answer": "22",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34607,
+      "image_id": "94ad4aad01e27a32",
+      "flickr_id": "17925009343",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/94ad4aad01e27a32.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v018": {
+    "answer": "gioconda belli",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34632,
+      "image_id": "c8616652f54577f4",
+      "flickr_id": "5108161570",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/c8616652f54577f4.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v019": {
+    "answer": "krainerwurst",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34687,
+      "image_id": "de1abfcce50ab798",
+      "flickr_id": "628522250",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/de1abfcce50ab798.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v020": {
+    "answer": "on/c",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34725,
+      "image_id": "3e3d48572cd5d62f",
+      "flickr_id": "6812497415",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/3e3d48572cd5d62f.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v021": {
+    "answer": "0.57",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "file": "test_human.json",
+      "row_index": 1,
+      "image_id": "41699051005347.png",
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/41699051005347.png"
+    },
+    "evidence": {
+      "title": "World commodity price index, 1934",
+      "data_credit": "Jacks (2016)",
+      "check": "103.70 − 103.13 = 0.57"
+    }
+  },
+  "v022": {
+    "answer": "2014",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "file": "test_human.json",
+      "row_index": 16,
+      "image_id": "08524901006324.png",
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/08524901006324.png"
+    },
+    "evidence": {
+      "title": "Unsheltered homelessness in England",
+      "data_credit": "UK National Statistics (2018)",
+      "check": "The highest plotted point is the 2014 endpoint."
+    }
+  },
+  "v023": {
+    "answer": "0.23",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "file": "test_human.json",
+      "row_index": 59,
+      "image_id": "87105639008514.png",
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/87105639008514.png"
+    },
+    "evidence": {
+      "title": "Human Development Index, 1993",
+      "data_credit": "UNDP (2018)",
+      "check": "0.81 − 0.58 = 0.23"
+    }
+  },
+  "v024": {
+    "answer": "PP",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "file": "test_human.json",
+      "row_index": 122,
+      "image_id": "94253381006515.png",
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/94253381006515.png"
+    },
+    "evidence": {
+      "title": "Primary plastic production by polymer type, 2015",
+      "data_credit": "Geyer et al. (2017)",
+      "check": "PP leads at 68 million tonnes."
+    }
+  }
+}

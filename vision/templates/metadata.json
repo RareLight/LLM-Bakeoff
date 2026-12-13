@@ -1,0 +1,27 @@
+{
+  "format": "bakeoff-my-photos-v1",
+  "items": [
+    {
+      "id": "photo-001-count",
+      "image": "001.jpg",
+      "sha256": "REPLACE_WITH_64_LOWERCASE_HEX_DIGITS",
+      "category_slug": "counting",
+      "text": "How many whole lemons are inside the blue bowl? Ignore reflections and lemons outside the bowl. Reply with one digit.",
+      "answer": "3",
+      "evidence": {
+        "human_verified": false,
+        "verified_by": "",
+        "verified_on": "",
+        "facts": [
+          "Two whole lemons touch the near rim of the blue bowl.",
+          "A third whole lemon sits behind them inside the bowl.",
+          "One lemon is on the counter outside the bowl."
+        ],
+        "grading_note": "Count only the three whole lemons inside the blue bowl.",
+        "source": "Personal photograph",
+        "previously_shared": "unknown",
+        "scene_id": "kitchen-001"
+      }
+    }
+  ]
+}

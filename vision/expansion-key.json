@@ -1,0 +1,4314 @@
+{
+  "v025": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "fb82cff5880563ea",
+      "flickr_id": "4262846723",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/fb82cff5880563ea.jpg"
+    },
+    "evidence": {
+      "label": "Cat",
+      "mid": "/m/01yrx",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "cat"
+    }
+  },
+  "v026": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "8dde4e9d7005e9b8",
+      "flickr_id": "1721186329",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/8dde4e9d7005e9b8.jpg"
+    },
+    "evidence": {
+      "label": "Cat",
+      "mid": "/m/01yrx",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "cat"
+    }
+  },
+  "v027": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "902a6d659b1874f0",
+      "flickr_id": "92781923",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/902a6d659b1874f0.jpg"
+    },
+    "evidence": {
+      "label": "Bird",
+      "mid": "/m/015p6",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "bird"
+    }
+  },
+  "v028": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "6970071c4f7a58e3",
+      "flickr_id": "4170213645",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/6970071c4f7a58e3.jpg"
+    },
+    "evidence": {
+      "label": "Bird",
+      "mid": "/m/015p6",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "bird"
+    }
+  },
+  "v029": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1448a9ebdd99ec8e",
+      "flickr_id": "2569128110",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1448a9ebdd99ec8e.jpg"
+    },
+    "evidence": {
+      "label": "Boat",
+      "mid": "/m/019jd",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "boat"
+    }
+  },
+  "v030": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "8fa5ad9fc2178522",
+      "flickr_id": "7508685426",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/8fa5ad9fc2178522.jpg"
+    },
+    "evidence": {
+      "label": "Boat",
+      "mid": "/m/019jd",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "boat"
+    }
+  },
+  "v031": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "37ff77d13a54aac2",
+      "flickr_id": "7191335726",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/37ff77d13a54aac2.jpg"
+    },
+    "evidence": {
+      "label": "Truck",
+      "mid": "/m/07r04",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "truck"
+    }
+  },
+  "v032": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "6eff432bb99f4d54",
+      "flickr_id": "6879933296",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/6eff432bb99f4d54.jpg"
+    },
+    "evidence": {
+      "label": "Truck",
+      "mid": "/m/07r04",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "truck"
+    }
+  },
+  "v033": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "257796f717b2e40b",
+      "flickr_id": "9719308354",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/257796f717b2e40b.jpg"
+    },
+    "evidence": {
+      "label": "Flower",
+      "mid": "/m/0c9ph5",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "flower"
+    }
+  },
+  "v034": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "d2c2b85d398fe08e",
+      "flickr_id": "424548669",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/d2c2b85d398fe08e.jpg"
+    },
+    "evidence": {
+      "label": "Flower",
+      "mid": "/m/0c9ph5",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "flower"
+    }
+  },
+  "v035": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "6eeba38d344dffd7",
+      "flickr_id": "9990144583",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/6eeba38d344dffd7.jpg"
+    },
+    "evidence": {
+      "label": "Car",
+      "mid": "/m/0k4j",
+      "source": "verification",
+      "confidence": 1,
+      "pair": "car"
+    }
+  },
+  "v036": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "9597cde2a86d5249",
+      "flickr_id": "2178451304",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/9597cde2a86d5249.jpg"
+    },
+    "evidence": {
+      "label": "Car",
+      "mid": "/m/0k4j",
+      "source": "verification",
+      "confidence": 0,
+      "pair": "car"
+    }
+  },
+  "v037": {
+    "answer": "bicycle",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "115bec3d6d7f09f2",
+      "flickr_id": "3685504815",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/115bec3d6d7f09f2.jpg"
+    },
+    "evidence": {
+      "label": "Bicycle",
+      "mid": "/m/0199g",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v038": {
+    "answer": "banana",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "da3235cd7afa51f7",
+      "flickr_id": "7825460058",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/da3235cd7afa51f7.jpg"
+    },
+    "evidence": {
+      "label": "Banana",
+      "mid": "/m/09qck",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v039": {
+    "answer": "violin",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "5b067552763637ea",
+      "flickr_id": "6753041995",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/5b067552763637ea.jpg"
+    },
+    "evidence": {
+      "label": "Violin",
+      "mid": "/m/07y_7",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v040": {
+    "answer": "giraffe",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "7fa8b4a5f88946e4",
+      "flickr_id": "4908888842",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/7fa8b4a5f88946e4.jpg"
+    },
+    "evidence": {
+      "label": "Giraffe",
+      "mid": "/m/03bk1",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v041": {
+    "answer": "elephant",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "dba6e1b8711b5042",
+      "flickr_id": "3505312138",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/dba6e1b8711b5042.jpg"
+    },
+    "evidence": {
+      "label": "Elephant",
+      "mid": "/m/0bwd_0j",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v042": {
+    "answer": "accordion",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a75bd3ec4cd51c51",
+      "flickr_id": "19961198494",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a75bd3ec4cd51c51.jpg"
+    },
+    "evidence": {
+      "label": "Accordion",
+      "mid": "/m/0mkg",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v043": {
+    "answer": "penguin",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1654d220ef8dfb40",
+      "flickr_id": "9172985482",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1654d220ef8dfb40.jpg"
+    },
+    "evidence": {
+      "label": "Penguin",
+      "mid": "/m/05z6w",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v044": {
+    "answer": "pineapple",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "9df7616db9116c1f",
+      "flickr_id": "15134003673",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/9df7616db9116c1f.jpg"
+    },
+    "evidence": {
+      "label": "Pineapple",
+      "mid": "/m/0fp6w",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v045": {
+    "answer": "lighthouse",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "69abafd1450b5203",
+      "flickr_id": "7618357174",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/69abafd1450b5203.jpg"
+    },
+    "evidence": {
+      "label": "Lighthouse",
+      "mid": "/m/04h7h",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v046": {
+    "answer": "butterfly",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "f4e9137d4ceb52f0",
+      "flickr_id": "16694306477",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/f4e9137d4ceb52f0.jpg"
+    },
+    "evidence": {
+      "label": "Butterfly",
+      "mid": "/m/0cyf8",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v047": {
+    "answer": "saxophone",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "bf671231fd9e7070",
+      "flickr_id": "53393472",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/bf671231fd9e7070.jpg"
+    },
+    "evidence": {
+      "label": "Saxophone",
+      "mid": "/m/06ncr",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v048": {
+    "answer": "tiger",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "885359ec37f68e42",
+      "flickr_id": "78265728",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/885359ec37f68e42.jpg"
+    },
+    "evidence": {
+      "label": "Tiger",
+      "mid": "/m/07dm6",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v049": {
+    "answer": "train",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "feb3f8fd27b91d6e",
+      "flickr_id": "4169644664",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/feb3f8fd27b91d6e.jpg"
+    },
+    "evidence": {
+      "label": "Train",
+      "mid": "/m/07jdr",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v050": {
+    "answer": "squirrel",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "e5df0358bb1c344c",
+      "flickr_id": "6904809726",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/e5df0358bb1c344c.jpg"
+    },
+    "evidence": {
+      "label": "Squirrel",
+      "mid": "/m/071qp",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v051": {
+    "answer": "helicopter",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a19ba6abc6aaca21",
+      "flickr_id": "5535580150",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a19ba6abc6aaca21.jpg"
+    },
+    "evidence": {
+      "label": "Helicopter",
+      "mid": "/m/09ct_",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v052": {
+    "answer": "skateboard",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c611d12c8f5ab14d",
+      "flickr_id": "4857070854",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c611d12c8f5ab14d.jpg"
+    },
+    "evidence": {
+      "label": "Skateboard",
+      "mid": "/m/06_fw",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v053": {
+    "answer": "mushroom",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1b7d0a2ce8493404",
+      "flickr_id": "9722664",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1b7d0a2ce8493404.jpg"
+    },
+    "evidence": {
+      "label": "Mushroom",
+      "mid": "/m/052sf",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v054": {
+    "answer": "frog",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "e4b9ff055422e0cd",
+      "flickr_id": "8715412073",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/e4b9ff055422e0cd.jpg"
+    },
+    "evidence": {
+      "label": "Frog",
+      "mid": "/m/09ld4",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v055": {
+    "answer": "laptop",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a7e5d2727af4299d",
+      "flickr_id": "6990021012",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a7e5d2727af4299d.jpg"
+    },
+    "evidence": {
+      "label": "Laptop",
+      "mid": "/m/01c648",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v056": {
+    "answer": "starfish",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "fdfbbec82273021f",
+      "flickr_id": "9061888853",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/fdfbbec82273021f.jpg"
+    },
+    "evidence": {
+      "label": "Starfish",
+      "mid": "/m/01h8tj",
+      "source": "verification",
+      "confidence": 1
+    }
+  },
+  "v057": {
+    "answer": "4",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b3cd7618f9f85002",
+      "flickr_id": "18968630313",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b3cd7618f9f85002.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Dog": [
+          [
+            0.0,
+            0.0074766357,
+            0.4938918,
+            0.49345794
+          ],
+          [
+            0.06457242,
+            0.53457946,
+            0.4886562,
+            1.0
+          ],
+          [
+            0.5078534,
+            0.028037382,
+            0.9842932,
+            0.49158877
+          ],
+          [
+            0.5078534,
+            0.54766357,
+            1.0,
+            0.9700934
+          ]
+        ]
+      }
+    }
+  },
+  "v058": {
+    "answer": "6",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b63a5763d1a2b6c3",
+      "flickr_id": "3240058230",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b63a5763d1a2b6c3.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Bird": [
+          [
+            0.13053097,
+            0.01179941,
+            0.44026548,
+            0.24483776
+          ],
+          [
+            0.289823,
+            0.8303835,
+            0.5176991,
+            0.9587021
+          ],
+          [
+            0.32522124,
+            0.34955752,
+            0.5420354,
+            0.5383481
+          ],
+          [
+            0.4358407,
+            0.50294983,
+            0.61283183,
+            0.65486723
+          ],
+          [
+            0.4800885,
+            0.18436578,
+            0.65929204,
+            0.38053098
+          ],
+          [
+            0.48451328,
+            0.82743365,
+            0.7345133,
+            0.9616519
+          ]
+        ]
+      }
+    }
+  },
+  "v059": {
+    "answer": "2",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "41e2356b97f775c4",
+      "flickr_id": "16689620466",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/41e2356b97f775c4.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Apple": [
+          [
+            0.08844765,
+            0.41516244,
+            0.3537906,
+            0.71480143
+          ],
+          [
+            0.6534296,
+            0.45306858,
+            0.90794224,
+            0.7256318
+          ]
+        ]
+      }
+    }
+  },
+  "v060": {
+    "answer": "4",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "9fe7c70d327b0111",
+      "flickr_id": "4460584684",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/9fe7c70d327b0111.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Bottle": [
+          [
+            0.275,
+            0.4390625,
+            0.40625,
+            0.8875
+          ],
+          [
+            0.35416666,
+            0.45625,
+            0.58958334,
+            0.9703125
+          ],
+          [
+            0.36875,
+            0.0234375,
+            0.57916665,
+            0.5328125
+          ],
+          [
+            0.54791665,
+            0.4390625,
+            0.675,
+            0.88125
+          ]
+        ]
+      }
+    }
+  },
+  "v061": {
+    "answer": "2",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "599bec9b304e68f9",
+      "flickr_id": "865133868",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/599bec9b304e68f9.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Strawberry": [
+          [
+            0.358,
+            0.19466667,
+            0.514,
+            0.424
+          ],
+          [
+            0.524,
+            0.192,
+            0.67,
+            0.39733332
+          ]
+        ]
+      }
+    }
+  },
+  "v062": {
+    "answer": "3",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b27f1918b00501fd",
+      "flickr_id": "3929895341",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b27f1918b00501fd.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Tomato": [
+          [
+            0.11367127,
+            0.03821656,
+            0.4516129,
+            0.477707
+          ],
+          [
+            0.29339477,
+            0.4713376,
+            0.6313364,
+            0.8938429
+          ],
+          [
+            0.5192012,
+            0.07643312,
+            0.8064516,
+            0.49469215
+          ]
+        ]
+      }
+    }
+  },
+  "v063": {
+    "answer": "right",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "8d410f163435580c",
+      "flickr_id": "2619500957",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/8d410f163435580c.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Cantaloupe": [
+          [
+            0.5703125,
+            0.30208334,
+            0.971875,
+            0.95208335
+          ]
+        ],
+        "Fruit": [
+          [
+            0.0328125,
+            0.16458334,
+            0.575,
+            0.9458333
+          ]
+        ]
+      }
+    }
+  },
+  "v064": {
+    "answer": "left",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1b66ee083974f58e",
+      "flickr_id": "8657161337",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1b66ee083974f58e.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Door": [
+          [
+            0.2859375,
+            0.38958332,
+            0.38125,
+            0.6791667
+          ]
+        ],
+        "Cabinetry": [
+          [
+            0.6796875,
+            0.34583333,
+            1.0,
+            0.675
+          ]
+        ]
+      }
+    }
+  },
+  "v065": {
+    "answer": "below",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c7ed5f6c0405e620",
+      "flickr_id": "5017177615",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c7ed5f6c0405e620.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Crab": [
+          [
+            0.2265625,
+            0.59166664,
+            0.8421875,
+            0.9479167
+          ]
+        ],
+        "Sunglasses": [
+          [
+            0.6046875,
+            0.23333333,
+            0.8015625,
+            0.29166666
+          ]
+        ]
+      }
+    }
+  },
+  "v066": {
+    "answer": "below",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b431c3a858857fed",
+      "flickr_id": "2460483655",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b431c3a858857fed.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Cake": [
+          [
+            0.36553526,
+            0.79877114,
+            0.89033943,
+            0.92319506
+          ]
+        ],
+        "Shirt": [
+          [
+            0.075718015,
+            0.22734255,
+            0.6710183,
+            0.7265745
+          ]
+        ]
+      }
+    }
+  },
+  "v067": {
+    "answer": "above",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "260802f47131158f",
+      "flickr_id": "16300139853",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/260802f47131158f.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Mechanical fan": [
+          [
+            0.203125,
+            0.016393442,
+            0.36875,
+            0.31381732
+          ]
+        ],
+        "Chest of drawers": [
+          [
+            0.1875,
+            0.31615925,
+            0.975,
+            0.9765808
+          ]
+        ]
+      }
+    }
+  },
+  "v068": {
+    "answer": "right",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "140d247f79fc0516",
+      "flickr_id": "2618721590",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/140d247f79fc0516.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Television": [
+          [
+            0.6103896,
+            0.25301206,
+            0.9350649,
+            0.5200803
+          ]
+        ],
+        "Hat": [
+          [
+            0.14610389,
+            0.5742972,
+            0.32792208,
+            0.7148594
+          ]
+        ]
+      }
+    }
+  },
+  "v069": {
+    "answer": "off",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34612,
+      "image_id": "4dc59c7e57fa8968",
+      "flickr_id": "4333070249",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/4dc59c7e57fa8968.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v070": {
+    "answer": "30",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34638,
+      "image_id": "97b1112b17015396",
+      "flickr_id": "1352125473",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/97b1112b17015396.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v071": {
+    "answer": "2013",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34941,
+      "image_id": "c67eab03428d7ec7",
+      "flickr_id": "8362313252",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/c67eab03428d7ec7.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v072": {
+    "answer": "marvel",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34667,
+      "image_id": "1f69dac8cd1c4066",
+      "flickr_id": "20739245095",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/1f69dac8cd1c4066.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v073": {
+    "answer": "2011",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34705,
+      "image_id": "06c90482f8989324",
+      "flickr_id": "6340479413",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/06c90482f8989324.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v074": {
+    "answer": "smoothies",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34729,
+      "image_id": "eba183bd81ae10ca",
+      "flickr_id": "14717446544",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/eba183bd81ae10ca.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v075": {
+    "answer": "live",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34758,
+      "image_id": "bd63f6f2a002ee10",
+      "flickr_id": "17260038332",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/bd63f6f2a002ee10.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v076": {
+    "answer": "samsung",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34770,
+      "image_id": "a3a0dc3be10723b3",
+      "flickr_id": "4586947080",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/a3a0dc3be10723b3.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v077": {
+    "answer": "pepsi",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34779,
+      "image_id": "015fc2723bbb4488",
+      "flickr_id": "13943715509",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/015fc2723bbb4488.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v078": {
+    "answer": "390",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34782,
+      "image_id": "c2e01a58f2826ab0",
+      "flickr_id": "7000660910",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/c2e01a58f2826ab0.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v079": {
+    "answer": "jr highway bus",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34803,
+      "image_id": "dfa67f40988e73b5",
+      "flickr_id": "5050150451",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/dfa67f40988e73b5.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v080": {
+    "answer": "moritz",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34814,
+      "image_id": "8cd5c75d45ef6d1c",
+      "flickr_id": "9671929274",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/8cd5c75d45ef6d1c.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v081": {
+    "answer": "a",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34820,
+      "image_id": "43d24d5cd7aa9792",
+      "flickr_id": "2248539822",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/43d24d5cd7aa9792.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v082": {
+    "answer": "lg",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34821,
+      "image_id": "9be1f64953e5cef3",
+      "flickr_id": "7884481808",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/9be1f64953e5cef3.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v083": {
+    "answer": "11:43",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34834,
+      "image_id": "78a7dc1854679c52",
+      "flickr_id": "9574066241",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/78a7dc1854679c52.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v084": {
+    "answer": "29",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34838,
+      "image_id": "0058241de1f2e430",
+      "flickr_id": "16362622853",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/0058241de1f2e430.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v085": {
+    "answer": "carnegie hall",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34864,
+      "image_id": "c179a1b614a28af0",
+      "flickr_id": "3617501141",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/c179a1b614a28af0.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v086": {
+    "answer": "kicker",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34868,
+      "image_id": "750d2551ed5c1b66",
+      "flickr_id": "2435957491",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/750d2551ed5c1b66.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v087": {
+    "answer": "titanfall",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34897,
+      "image_id": "6453fd79ed1354ce",
+      "flickr_id": "15391406274",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/6453fd79ed1354ce.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v088": {
+    "answer": "only",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34906,
+      "image_id": "f850dc4a39ecc58c",
+      "flickr_id": "15247348552",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/f850dc4a39ecc58c.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v089": {
+    "answer": "allure",
+    "source": {
+      "dataset": "TextVQA",
+      "version": "0.5.1",
+      "split": "validation",
+      "question_id": 34939,
+      "image_id": "a8b93d2b71458539",
+      "flickr_id": "11146148195",
+      "url": "https://open-images-dataset.s3.amazonaws.com/train/a8b93d2b71458539.jpg"
+    },
+    "evidence": {
+      "unanimous_votes": 10
+    }
+  },
+  "v090": {
+    "answer": "3",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 2,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/41810321001157.png"
+    },
+    "evidence": {
+      "data_credit": "IISS via World Bank WDI",
+      "verification": "Mauritania, Fiji, Madagascar"
+    }
+  },
+  "v091": {
+    "answer": "1",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 10,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/01499440003158.png"
+    },
+    "evidence": {
+      "data_credit": "World Bank",
+      "verification": "Slovenia: 1 GPI"
+    }
+  },
+  "v092": {
+    "answer": "93.45",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 70,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/26027711018261.png"
+    },
+    "evidence": {
+      "data_credit": "Teaching time lost · World Development Report (2018)",
+      "verification": "Egypt: 93.45%"
+    }
+  },
+  "v093": {
+    "answer": "Nicaragua",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 90,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/14354115005935.png"
+    },
+    "evidence": {
+      "data_credit": "UNICEF",
+      "verification": "Between Thailand and Lesotho"
+    }
+  },
+  "v094": {
+    "answer": "Solomon Islands",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 94,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/18143564004789.png"
+    },
+    "evidence": {
+      "data_credit": "OECD",
+      "verification": "Purple series peaks in 2010"
+    }
+  },
+  "v095": {
+    "answer": "2.42",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 114,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/08546788003698.png"
+    },
+    "evidence": {
+      "data_credit": "FAO",
+      "verification": "India: 2.42 t"
+    }
+  },
+  "v096": {
+    "answer": "Saudi Arabia",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 128,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/12784129003111.png"
+    },
+    "evidence": {
+      "data_credit": "World Database on Protected Areas (WDPA)",
+      "verification": "Orange series above Ethiopia"
+    }
+  },
+  "v097": {
+    "answer": "5.32",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 198,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/00339007006077.png"
+    },
+    "evidence": {
+      "data_credit": "IHME",
+      "verification": "Libya: 5.32%"
+    }
+  },
+  "v098": {
+    "answer": "Finland",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 200,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/01001540004402.png"
+    },
+    "evidence": {
+      "data_credit": "FAO",
+      "verification": "Finland: 175.09 g"
+    }
+  },
+  "v099": {
+    "answer": "North America",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 206,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/03672594001226.png"
+    },
+    "evidence": {
+      "data_credit": "BP Statistical Review of World Energy (2020)",
+      "verification": "North America: 3,245 MW"
+    }
+  },
+  "v100": {
+    "answer": "2",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 212,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/05114418009630.png"
+    },
+    "evidence": {
+      "data_credit": "IHME, Global Burden of Disease",
+      "verification": "US Virgin Islands and Gabon both display 0.13"
+    }
+  },
+  "v101": {
+    "answer": "Low bone mineral density",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 218,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/06236926002285.png"
+    },
+    "evidence": {
+      "data_credit": "IHME, Global Burden of Disease",
+      "verification": "Last row: 13,135"
+    }
+  },
+  "v102": {
+    "answer": "27.5",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 220,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/07019431002493.png"
+    },
+    "evidence": {
+      "data_credit": "World Bank",
+      "verification": "Mali: 27.5%"
+    }
+  },
+  "v103": {
+    "answer": "20.98",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 236,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/15017697005003.png"
+    },
+    "evidence": {
+      "data_credit": "Clark & Tilman (2017)",
+      "verification": "First bar: 20.98 m²"
+    }
+  },
+  "v104": {
+    "answer": "Mexico",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 250,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/23355169003897.png"
+    },
+    "evidence": {
+      "data_credit": "FAO",
+      "verification": "Mexico: 1.5 t"
+    }
+  },
+  "v105": {
+    "answer": "Human capital",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 274,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/30922516017795.png"
+    },
+    "evidence": {
+      "data_credit": "World Bank",
+      "verification": "Human capital: $742.07 trillion"
+    }
+  },
+  "v106": {
+    "answer": "5",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 1786,
+      "doc_name": "1410.5885.pdf",
+      "page_no": 59,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Formula": [
+          [
+            340.04570955882355,
+            725.2416231060606,
+            332.89656903594766,
+            110.2760486111111
+          ],
+          [
+            212.28753227124182,
+            545.0356095328283,
+            603.2062361111111,
+            127.91204071969702
+          ],
+          [
+            220.6298263888889,
+            410.453834280303,
+            583.7395265522875,
+            65.39696717171717
+          ],
+          [
+            220.6297258986928,
+            272.2664144570708,
+            583.7395265522875,
+            65.39698011363635
+          ],
+          [
+            220.62959191176472,
+            134.0804570707071,
+            583.7395600490197,
+            65.39690246212126
+          ]
+        ]
+      }
+    }
+  },
+  "v107": {
+    "answer": "above",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2090,
+      "doc_name": "1001.2580.pdf",
+      "page_no": 6,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Page-footer": [
+          [
+            496.42120016339874,
+            978.2818058396465,
+            9.791262254901937,
+            15.487796590909088
+          ]
+        ],
+        "Formula": [
+          [
+            425.27450980392155,
+            809.016995580808,
+            169.7146764705882,
+            56.897051136363615
+          ],
+          [
+            421.45569812091503,
+            338.1378194444445,
+            480.1216066176471,
+            93.29496938131308
+          ],
+          [
+            421.45559763071896,
+            505.86560984848484,
+            480.12160661764705,
+            93.29445170454551
+          ],
+          [
+            347.6957769607843,
+            143.423862689394,
+            553.8816282679738,
+            134.38133080808086
+          ]
+        ]
+      }
+    }
+  },
+  "v108": {
+    "answer": "3",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2151,
+      "doc_name": "1002.1045.pdf",
+      "page_no": 17,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            244.04554701801976,
+            219.3123114448132,
+            153.6583073817161,
+            131.65723155206115
+          ],
+          [
+            239.07424883802304,
+            417.6712173375738,
+            159.53347795807588,
+            132.0064549779289
+          ],
+          [
+            149.13894539990096,
+            658.6353811861741,
+            153.65830738171607,
+            131.30800812619376
+          ]
+        ]
+      }
+    }
+  },
+  "v109": {
+    "answer": "after",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2209,
+      "doc_name": "1001.4384.pdf",
+      "page_no": 6,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Section-header": [
+          [
+            120.58757038398691,
+            867.1416783459596,
+            781.2280133578432,
+            40.54822477904041
+          ]
+        ],
+        "Formula": [
+          [
+            237.96078431372553,
+            232.84268844696976,
+            663.6081294934639,
+            38.88208080808079
+          ],
+          [
+            364.5775269607843,
+            320.7035012626262,
+            536.9919060457516,
+            46.41696969696977
+          ],
+          [
+            273.53412949346404,
+            406.7410047348485,
+            628.0357054738563,
+            207.27165624999998
+          ],
+          [
+            426.27921078431376,
+            662.0825726010102,
+            475.2901217320262,
+            49.34441887626258
+          ],
+          [
+            440.74994975490193,
+            734.9372430555555,
+            460.8191650326798,
+            37.01848327020207
+          ]
+        ]
+      }
+    }
+  },
+  "v110": {
+    "answer": "left",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2481,
+      "doc_name": "1001.1785.pdf",
+      "page_no": 4,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            91.71344778750029,
+            534.9951120937517,
+            405.5173034525748,
+            104.21982703125036
+          ],
+          [
+            90.81429633860321,
+            748.9931569312523,
+            405.51730345257477,
+            102.8302293375003
+          ]
+        ],
+        "Caption": [
+          [
+            90.44115134803923,
+            664.2974785353535,
+            410.4775880310458,
+            51.17417329545452
+          ],
+          [
+            177.73533496732026,
+            878.8460265151515,
+            235.8833169934641,
+            10.559855429292924
+          ]
+        ]
+      }
+    }
+  },
+  "v111": {
+    "answer": "yes",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2496,
+      "doc_name": "1001.0788.pdf",
+      "page_no": 7,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Formula": [
+          [
+            352.0590612745098,
+            134.50211773989906,
+            504.40298570261444,
+            67.94926893939396
+          ],
+          [
+            130.10639366830065,
+            319.272733270202,
+            343.4009649918301,
+            31.846335858585917
+          ],
+          [
+            130.10636854575162,
+            358.6428279671718,
+            343.40099011437917,
+            31.84949368686864
+          ],
+          [
+            511.88533496732026,
+            312.19394349747483,
+            344.5769297385621,
+            23.466067866161552
+          ],
+          [
+            503.5412990196079,
+            576.5366291035353,
+            352.9207982026144,
+            38.93927114898992
+          ]
+        ]
+      }
+    }
+  },
+  "v112": {
+    "answer": "2",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2557,
+      "doc_name": "1001.0602.pdf",
+      "page_no": 2,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Caption": [
+          [
+            90.44104918300654,
+            307.49380082070707,
+            410.52011380718955,
+            25.115334280303045
+          ],
+          [
+            530.9901625816993,
+            312.77412973484854,
+            410.36297058823527,
+            38.626943813131334
+          ]
+        ],
+        "Picture": [
+          [
+            90.72867743402975,
+            67.45289758266881,
+            411.02840231477114,
+            224.66595021629064
+          ],
+          [
+            531.3126337614015,
+            66.39064722703631,
+            410.34106384936183,
+            228.91495163882087
+          ]
+        ]
+      }
+    }
+  },
+  "v113": {
+    "answer": "right",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2618,
+      "doc_name": "1001.0266.pdf",
+      "page_no": 7,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Formula": [
+          [
+            581.436375,
+            480.7686013257576,
+            309.5095359477124,
+            46.74908522727276
+          ],
+          [
+            530.9928088235295,
+            386.61273547979806,
+            410.4446691176471,
+            17.78250757575745
+          ],
+          [
+            530.9906650326798,
+            146.5555482954545,
+            410.4450710784313,
+            44.42890972222233
+          ],
+          [
+            642.3323451797386,
+            693.026106060606,
+            187.71520057189548,
+            67.75708143939391
+          ],
+          [
+            556.113783496732,
+            581.3632272727273,
+            359.36515073529404,
+            68.9990138888889
+          ]
+        ]
+      }
+    }
+  },
+  "v114": {
+    "answer": "3",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 2865,
+      "doc_name": "FR-Projet de contrat-cadre 18-05-21.pdf",
+      "page_no": 67,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            246.28496579559166,
+            448.68769823664127,
+            165.6647374712862,
+            116.08187400656936
+          ],
+          [
+            420.3066781541534,
+            451.46810240446325,
+            165.17315071321121,
+            114.34412140168064
+          ],
+          [
+            593.3452169965651,
+            452.16320344641883,
+            160.25728313246077,
+            113.30146983874732
+          ]
+        ]
+      }
+    }
+  },
+  "v115": {
+    "answer": "3",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3010,
+      "doc_name": "EN-Lot1 Lot2 Vol1 Sec5 d4l admingrid en.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Table": [
+          [
+            78.10350681965686,
+            109.53946510172227,
+            882.1512154184459,
+            69.07894195604104
+          ],
+          [
+            77.40615408019565,
+            218.09208817550098,
+            883.5459208973683,
+            501.3157501952694
+          ],
+          [
+            78.10350681965686,
+            741.1183629855261,
+            510.4622052856145,
+            131.24998971647804
+          ]
+        ]
+      }
+    }
+  },
+  "v116": {
+    "answer": "5",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3024,
+      "doc_name": "EN-c4l tenderform en.pdf",
+      "page_no": 6,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "List-item": [
+          [
+            146.52891627143524,
+            229.6564508136537,
+            761.4630794956817,
+            61.0725772783378
+          ],
+          [
+            146.52891627143524,
+            352.10279742299167,
+            761.0531277119342,
+            76.51995722340882
+          ],
+          [
+            146.52891627143524,
+            436.3874548450775,
+            761.4681242614371,
+            45.72266509245799
+          ],
+          [
+            146.52891627143524,
+            489.8748201362125,
+            761.4845154457347,
+            107.34147326353792
+          ],
+          [
+            146.52891627143524,
+            604.9809935984274,
+            761.4681242614371,
+            61.07256510551912
+          ]
+        ]
+      }
+    }
+  },
+  "v117": {
+    "answer": "title",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3740,
+      "doc_name": "uksi_20210582_en.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Title": [
+          [
+            437.4250205882353,
+            158.74602286223285,
+            157.7771991596639,
+            17.48589133016617
+          ],
+          [
+            322.48729159663867,
+            200.67121318289787,
+            387.44581386554626,
+            17.48587915676967
+          ]
+        ],
+        "Table": [
+          [
+            287.44443314665375,
+            320.87522310107465,
+            458.9390587196573,
+            61.81999711121614
+          ],
+          [
+            154.10215443695603,
+            593.5700992472171,
+            719.4095396253751,
+            132.0298509732404
+          ],
+          [
+            154.10215443695603,
+            796.1287167659917,
+            719.4095396253751,
+            30.46842714767078
+          ],
+          [
+            154.10215443695603,
+            897.1259104591969,
+            719.4095396253751,
+            30.46842714767078
+          ],
+          [
+            152.50524091947463,
+            492.572905554012,
+            720.2079963841159,
+            29.339966882942235
+          ]
+        ]
+      }
+    }
+  },
+  "v118": {
+    "answer": "below",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3762,
+      "doc_name": "uksi_20210582_en.pdf",
+      "page_no": 71,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "List-item": [
+          [
+            220.7797285714286,
+            90.49096852731589,
+            654.6876210084034,
+            41.00891092636584
+          ],
+          [
+            184.18972647058823,
+            139.42803533254164,
+            691.2780365546218,
+            41.00891092636573
+          ],
+          [
+            184.18969201680673,
+            188.3651143111639,
+            691.2781915966386,
+            26.400822743467984
+          ],
+          [
+            184.19208655462185,
+            315.45532690023754,
+            691.2774163865547,
+            26.400834916864596
+          ],
+          [
+            184.1921554621849,
+            349.78431769596205,
+            691.2767789915966,
+            26.400834916864596
+          ]
+        ],
+        "Section-header": [
+          [
+            154.8369461764706,
+            482.05625831353916,
+            220.57021684873948,
+            11.569584026128268
+          ],
+          [
+            154.8351442436975,
+            237.5171267814727,
+            202.99881584033616,
+            11.56955967933493
+          ]
+        ]
+      }
+    }
+  },
+  "v119": {
+    "answer": "left",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3831,
+      "doc_name": "FSBeitrV.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Title": [
+          [
+            86.9883235231339,
+            84.14260749677464,
+            867.7825238240301,
+            50.44110626082795
+          ]
+        ],
+        "Section-header": [
+          [
+            86.9883235231339,
+            342.3853692086575,
+            72.28507589651586,
+            19.01742614566581
+          ],
+          [
+            86.9883235231339,
+            420.1824387225023,
+            142.1099090887435,
+            19.017353095654016
+          ],
+          [
+            86.9883235231339,
+            531.0954892769828,
+            158.6380173906844,
+            19.017353095654016
+          ]
+        ]
+      }
+    }
+  },
+  "v120": {
+    "answer": "5",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 3844,
+      "doc_name": "FloristMFPrV.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "List-item": [
+          [
+            90.43210989266777,
+            682.446579238987,
+            869.7798854804961,
+            63.07872179298511
+          ],
+          [
+            90.43210989266777,
+            746.9863134447965,
+            823.3060056425684,
+            63.07868526797918
+          ],
+          [
+            90.43210989266777,
+            811.5260111256,
+            805.8804466127269,
+            48.468682889755826
+          ],
+          [
+            90.43210989266777,
+            861.4557064281801,
+            864.1492603284445,
+            33.858680511532555
+          ],
+          [
+            90.43210989266777,
+            896.775399352537,
+            876.0131215904206,
+            63.078679180478176
+          ]
+        ]
+      }
+    }
+  },
+  "v121": {
+    "answer": "right",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4624,
+      "doc_name": "9423690_AdobeOCR.pdf",
+      "page_no": 53,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            226.42003528894054,
+            121.18052877603532,
+            166.76445712898015,
+            141.08626405048471
+          ],
+          [
+            209.69839595622435,
+            420.8142281703816,
+            303.24918897979865,
+            143.53082803155763
+          ],
+          [
+            670.6733181013728,
+            450.8474427949898,
+            214.21775793803943,
+            66.35245091483205
+          ],
+          [
+            558.1412047541747,
+            808.4522308833473,
+            283.36399625981187,
+            137.24480636594194
+          ]
+        ]
+      }
+    }
+  },
+  "v122": {
+    "answer": "below",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4833,
+      "doc_name": "20190287691_AdobeOCR.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            417.691624246964,
+            20.033485426265088,
+            466.18226108483,
+            29.679237668540736
+          ],
+          [
+            148.83264772018256,
+            513.450811665756,
+            732.6407110354795,
+            178.07542601124482
+          ]
+        ]
+      }
+    }
+  },
+  "v123": {
+    "answer": "4",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4841,
+      "doc_name": "20090197849_AdobeOCR.pdf",
+      "page_no": 35,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Table": [
+          [
+            129.03952682547478,
+            237.55003801962414,
+            362.06973115147923,
+            90.91421208158431
+          ],
+          [
+            519.1943314624986,
+            171.8571879993823,
+            363.58784323177883,
+            132.55878664798786
+          ],
+          [
+            129.03952682547478,
+            587.7163903596625,
+            362.8287871916291,
+            95.02001520784955
+          ],
+          [
+            519.1943314624986,
+            807.6701292667217,
+            362.06973115147923,
+            147.80891254554382
+          ]
+        ]
+      }
+    }
+  },
+  "v124": {
+    "answer": "upper",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4856,
+      "doc_name": "9840656_AdobeOCR.pdf",
+      "page_no": 1,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Table": [
+          [
+            168.54734543080625,
+            136.70700229010606,
+            203.81079713441463,
+            189.81952007173481
+          ],
+          [
+            160.17974672147545,
+            438.75558167432644,
+            333.5085771290421,
+            21.245007112651592
+          ],
+          [
+            528.951775554126,
+            124.23710681094087,
+            356.22063076865425,
+            161.6467932484361
+          ]
+        ]
+      }
+    }
+  },
+  "v125": {
+    "answer": "5",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4970,
+      "doc_name": "WO2020081008A1.pdf",
+      "page_no": 52,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "List-item": [
+          [
+            147.1865580672269,
+            208.01329305225659,
+            730.4208536974791,
+            63.809281175771844
+          ],
+          [
+            147.1865580672269,
+            308.8089931710215,
+            729.6201305882354,
+            63.809293349168684
+          ],
+          [
+            148.42689764705884,
+            409.6047054631829,
+            731.2631073949581,
+            189.73090855106892
+          ],
+          [
+            148.42689764705884,
+            636.0298836104513,
+            728.1622326050422,
+            64.10146704275536
+          ],
+          [
+            148.42689764705884,
+            736.8256080760095,
+            729.5522531932774,
+            89.22734560570069
+          ]
+        ]
+      }
+    }
+  },
+  "v126": {
+    "answer": "top right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 5,
+      "platform": "windows",
+      "filename": "pc_f0122b91-3f8b-4510-9a6e-f0239d84b94e.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        697,
+        63,
+        34,
+        32
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v127": {
+    "answer": "top left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 8,
+      "platform": "windows",
+      "filename": "pc_db6b6fa2-11cc-4b06-88cb-22c180f07a3b.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        9,
+        0,
+        35,
+        31
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v128": {
+    "answer": "top right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 11,
+      "platform": "windows",
+      "filename": "pc_2c56f301-8e71-4498-8e52-44b37ac1a298.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        458,
+        133,
+        452,
+        36
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v129": {
+    "answer": "bottom right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 14,
+      "platform": "windows",
+      "filename": "pc_ad16765f-de52-4903-b406-fb5213b94db9.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        924,
+        496,
+        33,
+        44
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v130": {
+    "answer": "top left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 26,
+      "platform": "windows",
+      "filename": "pc_1f371830-d909-41ac-a340-921a594f05b0.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        2,
+        0,
+        32,
+        30
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v131": {
+    "answer": "right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 32,
+      "platform": "windows",
+      "filename": "pc_61beef4d-1a93-47b3-8aff-ba0f7774cb43.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        605,
+        261,
+        17,
+        17
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v132": {
+    "answer": "left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 38,
+      "platform": "windows",
+      "filename": "pc_8ce8a3b6-c2a9-4b69-986e-34b7d96e27ef.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        213,
+        63,
+        266,
+        69
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v133": {
+    "answer": "top",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 39,
+      "platform": "windows",
+      "filename": "pc_80ab83db-da70-4a1d-b10e-a438a59b2197.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        299,
+        175,
+        182,
+        34
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v134": {
+    "answer": "left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 44,
+      "platform": "windows",
+      "filename": "pc_aae370cb-9618-497e-8877-1a862725d28e.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        225,
+        139,
+        41,
+        69
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v135": {
+    "answer": "bottom left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 50,
+      "platform": "windows",
+      "filename": "pc_4ba904da-bd51-42ea-a96f-c5681c630058.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        232,
+        417,
+        88,
+        42
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v136": {
+    "answer": "top",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 64,
+      "platform": "windows",
+      "filename": "pc_92e1062b-0d4a-4e14-8b25-b79e4b6c9b55.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        392,
+        50,
+        341,
+        36
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v137": {
+    "answer": "bottom right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 71,
+      "platform": "windows",
+      "filename": "pc_cefd90d7-4af2-4370-b71e-8d4d5954c21e.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        620,
+        458,
+        82,
+        54
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v138": {
+    "answer": "left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 72,
+      "platform": "windows",
+      "filename": "pc_8fc42b3c-c8bc-4866-b787-aed98a86d614.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        183,
+        24,
+        316,
+        44
+      ],
+      "width": 960,
+      "height": 540
+    }
+  },
+  "v139": {
+    "answer": "top",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 164,
+      "platform": "macos",
+      "filename": "pc_66906e9c-dc3c-49e9-aaf0-0e7d5efc97db.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        492,
+        141,
+        148,
+        43
+      ],
+      "width": 1340,
+      "height": 1156
+    }
+  },
+  "v140": {
+    "answer": "bottom",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 169,
+      "platform": "macos",
+      "filename": "pc_772a850b-eb35-4efb-9767-ef0eadeb70f0.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        500,
+        891,
+        307,
+        46
+      ],
+      "width": 1340,
+      "height": 1424
+    }
+  },
+  "v141": {
+    "answer": "bottom left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 172,
+      "platform": "macos",
+      "filename": "pc_3ffab0d5-e99d-47b8-9684-ec9d8d063419.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        78,
+        845,
+        53,
+        42
+      ],
+      "width": 1338,
+      "height": 1064
+    }
+  },
+  "v142": {
+    "answer": "top right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 193,
+      "platform": "macos",
+      "filename": "pc_7ba3945d-3975-45f3-9145-71805a9723de.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        958,
+        98,
+        82,
+        56
+      ],
+      "width": 1098,
+      "height": 620
+    }
+  },
+  "v143": {
+    "answer": "bottom right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 196,
+      "platform": "macos",
+      "filename": "pc_e5c3f9ae-de8d-4457-8bdc-7c0aba699f38.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        469,
+        494,
+        597,
+        62
+      ],
+      "width": 1098,
+      "height": 698
+    }
+  },
+  "v144": {
+    "answer": "bottom right",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 249,
+      "platform": "macos",
+      "filename": "pc_4a9b8c51-5db6-4325-a6e0-8a0f9801e25d.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        1795,
+        1229,
+        102,
+        99
+      ],
+      "width": 1998,
+      "height": 1370
+    }
+  },
+  "v145": {
+    "answer": "top left",
+    "source": {
+      "dataset": "ScreenSpot-v2",
+      "split": "desktop",
+      "row_index": 330,
+      "platform": "shop",
+      "filename": "pc_vcud9k.png"
+    },
+    "evidence": {
+      "bbox_xywh": [
+        269,
+        127,
+        113,
+        132
+      ],
+      "width": 2880,
+      "height": 1800
+    }
+  },
+  "v146": {
+    "answer": "rotation",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00002854.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 1,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 5
+      }
+    }
+  },
+  "v147": {
+    "answer": "none",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00006737.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 5,
+        "ROT": 0
+      }
+    }
+  },
+  "v148": {
+    "answer": "blur",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007686.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 5,
+        "DRK": 1,
+        "BRT": 0,
+        "OBS": 1,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v149": {
+    "answer": "framing",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00005791.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 4,
+        "BLR": 0,
+        "DRK": 1,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 1,
+        "ROT": 0
+      }
+    }
+  },
+  "v150": {
+    "answer": "bright",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00000230.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 1,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 4,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 1
+      }
+    }
+  },
+  "v151": {
+    "answer": "dark",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007307.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 0,
+        "DRK": 5,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 1,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v152": {
+    "answer": "rotation",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00002575.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 1,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 1,
+        "ROT": 4
+      }
+    }
+  },
+  "v153": {
+    "answer": "obstruction",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00006648.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 1,
+        "BLR": 1,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 5,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v154": {
+    "answer": "blur",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007524.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 5,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v155": {
+    "answer": "framing",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00004270.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 4,
+        "BLR": 1,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v156": {
+    "answer": "bright",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00006942.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 2,
+        "DRK": 0,
+        "BRT": 5,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v157": {
+    "answer": "none",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00003833.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 5,
+        "ROT": 0
+      }
+    }
+  },
+  "v158": {
+    "answer": "dark",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00005383.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 1,
+        "BLR": 0,
+        "DRK": 4,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 1,
+        "ROT": 0
+      }
+    }
+  },
+  "v159": {
+    "answer": "obstruction",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00003777.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 1,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 5,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v160": {
+    "answer": "rotation",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00000060.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 5
+      }
+    }
+  },
+  "v161": {
+    "answer": "blur",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007338.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 1,
+        "BLR": 5,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v162": {
+    "answer": "framing",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007574.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 4,
+        "BLR": 0,
+        "DRK": 0,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 1,
+        "ROT": 0
+      }
+    }
+  },
+  "v163": {
+    "answer": "dark",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00006571.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 0,
+        "BLR": 0,
+        "DRK": 5,
+        "BRT": 0,
+        "OBS": 0,
+        "OTH": 1,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v164": {
+    "answer": "bright",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00007124.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 1,
+        "BLR": 1,
+        "DRK": 0,
+        "BRT": 4,
+        "OBS": 0,
+        "OTH": 0,
+        "NON": 1,
+        "ROT": 0
+      }
+    }
+  },
+  "v165": {
+    "answer": "obstruction",
+    "source": {
+      "dataset": "VizWiz-QualityIssues",
+      "split": "validation",
+      "filename": "VizWiz_val_00005109.jpg"
+    },
+    "evidence": {
+      "flaw_votes": {
+        "FRM": 2,
+        "BLR": 2,
+        "DRK": 1,
+        "BRT": 1,
+        "OBS": 4,
+        "OTH": 0,
+        "NON": 0,
+        "ROT": 0
+      }
+    }
+  },
+  "v166": {
+    "answer": "no",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 19,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/20374873014871.png"
+    },
+    "evidence": {
+      "data_credit": "Wellcome Trust Global Monitor (2019)",
+      "verification": "94 + 91 = 185 < 88 + 73 + 72 = 233"
+    }
+  },
+  "v167": {
+    "answer": "no",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 113,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/65934022004372.png"
+    },
+    "evidence": {
+      "data_credit": "UN Population Division (2019 Revision)",
+      "verification": "227.79 + 172.6 + 113.77 = 514.16 < 549.33 million"
+    }
+  },
+  "v168": {
+    "answer": "yes",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 205,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/02534409005100.png"
+    },
+    "evidence": {
+      "data_credit": "CDC",
+      "verification": "The fifth value is 32.5"
+    }
+  },
+  "v169": {
+    "answer": "5",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 227,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/10669853002985.png"
+    },
+    "evidence": {
+      "data_credit": "UNAIDS",
+      "verification": "75 − 70 = 5"
+    }
+  },
+  "v170": {
+    "answer": "28.3",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 229,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/11832048004655.png"
+    },
+    "evidence": {
+      "data_credit": "World Bank",
+      "verification": "19 + 9.3 = 28.3"
+    }
+  },
+  "v171": {
+    "answer": "5.4",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 239,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/15359798001840.png"
+    },
+    "evidence": {
+      "data_credit": "Pellizzari (2010)",
+      "verification": "7 − 1.6 = 5.4"
+    }
+  },
+  "v172": {
+    "answer": "yes",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 247,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/21881727007008.png"
+    },
+    "evidence": {
+      "data_credit": "Our World in Data based on BP (2020)",
+      "verification": "99.67 + 96.4 + 87.63 = 283.70 > 270"
+    }
+  },
+  "v173": {
+    "answer": "2",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 263,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/25622655023134.png"
+    },
+    "evidence": {
+      "data_credit": "UNICEF Global Databases (2016)",
+      "verification": "Azerbaijan and Albania: 77% each"
+    }
+  },
+  "v174": {
+    "answer": "47.6",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 267,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/26958202006631.png"
+    },
+    "evidence": {
+      "data_credit": "WHO/UNICEF Joint Monitoring Programme (2021)",
+      "verification": "100 − 52.4 = 47.6"
+    }
+  },
+  "v175": {
+    "answer": "13.5",
+    "source": {
+      "dataset": "ChartQA-H",
+      "split": "test",
+      "row_index": 283,
+      "url": "https://raw.githubusercontent.com/vis-nlp/ChartQA/044eabfc306abfe9340c5741f0093aefc5973d06/ChartQA%20Dataset/test/png/33156208005328.png"
+    },
+    "evidence": {
+      "data_credit": "Toniolo & Vecchi (2007), Gianni & Giovanni (2007)",
+      "verification": "56.6 − 43.1 = 13.5"
+    }
+  },
+  "v176": {
+    "answer": "first",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4714,
+      "doc_name": "7851130_AdobeOCR.pdf",
+      "page_no": 63,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            548.9737021404196,
+            629.5522284962577,
+            215.95656665082686,
+            172.5940048396016
+          ]
+        ],
+        "Table": [
+          [
+            125.8064734071795,
+            365.9824680936131,
+            368.00075376324696,
+            198.58707785761396
+          ],
+          [
+            519.3721789857891,
+            136.20370261438438,
+            363.29142053410123,
+            198.58707785761396
+          ]
+        ]
+      },
+      "verification": "The upper table and diagram are on the right."
+    }
+  },
+  "v177": {
+    "answer": "2",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4857,
+      "doc_name": "20200352177_AdobeOCR.pdf",
+      "page_no": 13,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Table": [
+          [
+            128.89267371554226,
+            156.51253236887283,
+            366.9949034856327,
+            93.71126546224025
+          ],
+          [
+            519.3803305384905,
+            156.02189747116472,
+            361.9153892505374,
+            84.87983730349515
+          ],
+          [
+            130.16255227431608,
+            574.5334652161441,
+            361.9153892505374,
+            157.49380216428892
+          ],
+          [
+            519.3803305384905,
+            624.0875898846587,
+            362.5503285299243,
+            64.27317159975655
+          ]
+        ]
+      },
+      "verification": "Four tables less two."
+    }
+  },
+  "v178": {
+    "answer": "right",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4892,
+      "doc_name": "20020111024_AdobeOCR.pdf",
+      "page_no": 11,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Table": [
+          [
+            143.56805656103933,
+            521.7346403287045,
+            369.323623762094,
+            106.11552006685514
+          ],
+          [
+            533.6986450421244,
+            149.5264146396596,
+            367.24292729019487,
+            97.27256006128391
+          ],
+          [
+            535.7793415140236,
+            614.9876731147288,
+            365.1622308182957,
+            108.52723643201091
+          ]
+        ]
+      },
+      "verification": "Two tables at right, one at left."
+    }
+  },
+  "v179": {
+    "answer": "yes",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4877,
+      "doc_name": "20050176978_AdobeOCR.pdf",
+      "page_no": 0,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            418.4929195160857,
+            21.302628977919767,
+            462.3307307396929,
+            28.287097495270473
+          ],
+          [
+            606.4983779595972,
+            193.8190013564829,
+            120.21502871628377,
+            106.51314488959872
+          ],
+          [
+            622.7680810941318,
+            348.87420244166924,
+            260.767186350736,
+            77.52760054259306
+          ]
+        ]
+      },
+      "verification": "Both drawings are right of the center line."
+    }
+  },
+  "v180": {
+    "answer": "left",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4681,
+      "doc_name": "7344821_AdobeOCR.pdf",
+      "page_no": 42,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            156.08075845168793,
+            260.97045310084343,
+            339.0719924984944,
+            88.37644826124188
+          ],
+          [
+            547.6281783606637,
+            133.60439531258328,
+            339.0719924984944,
+            92.53533994412373
+          ],
+          [
+            156.08075845168793,
+            499.58686340619624,
+            339.7447543883724,
+            90.45589410268275
+          ]
+        ]
+      },
+      "verification": "Top drawing at right, two lower ones at left."
+    }
+  },
+  "v181": {
+    "answer": "left",
+    "source": {
+      "dataset": "DocLayNet",
+      "split": "test",
+      "image_id": 4642,
+      "doc_name": "20190010119_AdobeOCR.pdf",
+      "page_no": 61,
+      "width": 1025,
+      "height": 1025,
+      "precedence": 0
+    },
+    "evidence": {
+      "boxes_xywh": {
+        "Picture": [
+          [
+            110.99410957798759,
+            286.83127572016474,
+            267.4776083272816,
+            154.66392318244164
+          ],
+          [
+            400.3066247074962,
+            513.2030178326476,
+            323.8844508997015,
+            244.65020576131678
+          ],
+          [
+            404.38335931359416,
+            208.0105364946877,
+            317.0461249056285,
+            162.7104641025113
+          ]
+        ]
+      },
+      "verification": "The lowest picture has center x above half of page width before reflection."
+    }
+  },
+  "v182": {
+    "answer": "1",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "9db76ab01387a961",
+      "flickr_id": "3525662074",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/9db76ab01387a961.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Cat": [
+          [
+            0.0,
+            0.0,
+            0.5875,
+            1.0
+          ],
+          [
+            0.534375,
+            0.125,
+            1.0,
+            1.0
+          ]
+        ]
+      },
+      "verification": "3 − 2"
+    }
+  },
+  "v183": {
+    "answer": "4",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "d0deab5253954e96",
+      "flickr_id": "16416875118",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/d0deab5253954e96.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Bicycle": [
+          [
+            0.116519175,
+            0.084070794,
+            0.4660767,
+            0.70132744
+          ],
+          [
+            0.31268436,
+            0.1460177,
+            0.6224189,
+            0.7876106
+          ]
+        ],
+        "Bicycle helmet": [
+          [
+            0.2640118,
+            0.18362832,
+            0.32743362,
+            0.32300884
+          ],
+          [
+            0.5412979,
+            0.36725664,
+            0.6135693,
+            0.5022124
+          ]
+        ]
+      },
+      "verification": "2 × 2"
+    }
+  },
+  "v184": {
+    "answer": "6",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "c6c0065e8360711e",
+      "flickr_id": "7831890238",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/c6c0065e8360711e.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Hat": [
+          [
+            0.11363637,
+            0.14037855,
+            0.8512397,
+            0.38485804
+          ],
+          [
+            0.1301653,
+            0.67350155,
+            0.838843,
+            0.91955835
+          ]
+        ]
+      },
+      "verification": "2 × 3"
+    }
+  },
+  "v185": {
+    "answer": "3",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "5f61964dbd90b6d7",
+      "flickr_id": "4393584268",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/5f61964dbd90b6d7.jpg"
+    },
+    "evidence": {
+      "source": "xclick",
+      "boxes_xyxy": {
+        "Duck": [
+          [
+            0.09425626,
+            0.5597345,
+            0.64506626,
+            0.80309737
+          ],
+          [
+            0.359352,
+            0.15265487,
+            0.6097202,
+            0.539823
+          ]
+        ]
+      },
+      "verification": "5 − 2"
+    }
+  },
+  "v186": {
+    "answer": "second",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "f6d9c59b756e452e",
+      "flickr_id": "226485917",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/f6d9c59b756e452e.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "b5cfa1114ce0d3b3",
+        "flickr_id": "8471732898",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/b5cfa1114ce0d3b3.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Drum",
+        "mid": "/m/026t6",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Harp",
+        "mid": "/m/03m5k",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v187": {
+    "answer": "first",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "800ee74da18e4ed4",
+      "flickr_id": "4018266542",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/800ee74da18e4ed4.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "c90603701b0371a9",
+        "flickr_id": "4255127797",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/c90603701b0371a9.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Kettle",
+        "mid": "/m/03s_tn",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Microwave oven",
+        "mid": "/m/0fx9l",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v188": {
+    "answer": "second",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a3e30cb3277ae868",
+      "flickr_id": "7928651530",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a3e30cb3277ae868.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "9a91a602806c0258",
+        "flickr_id": "4406261970",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/9a91a602806c0258.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Chair",
+        "mid": "/m/01mzpv",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Hat",
+        "mid": "/m/02dl1y",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v189": {
+    "answer": "first",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "cab0c3dcf204cc5f",
+      "flickr_id": "9141057198",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/cab0c3dcf204cc5f.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "4e5ecd801bd6dd1d",
+        "flickr_id": "15984235859",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/4e5ecd801bd6dd1d.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Rhinoceros",
+        "mid": "/m/03d443",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Deer",
+        "mid": "/m/09kx5",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v190": {
+    "answer": "first",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "12fd11d4671464b8",
+      "flickr_id": "5737884297",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/12fd11d4671464b8.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "0709eb8e8c2d19fa",
+        "flickr_id": "2953486347",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/0709eb8e8c2d19fa.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Panda",
+        "mid": "/m/03bj1",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Teddy bear",
+        "mid": "/m/0kmg4",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v191": {
+    "answer": "second",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b86a7a04721e78f2",
+      "flickr_id": "8739758000",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b86a7a04721e78f2.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "d41dcccd515a7ef4",
+        "flickr_id": "16695144139",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/d41dcccd515a7ef4.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Monkey",
+        "mid": "/m/08pbxl",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Whale",
+        "mid": "/m/084zz",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v192": {
+    "answer": "first",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b722b2f1eefc65c3",
+      "flickr_id": "6822954238",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b722b2f1eefc65c3.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "e7fa153f2a4ec5d3",
+        "flickr_id": "7601371986",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/e7fa153f2a4ec5d3.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Sunglasses",
+        "mid": "/m/017ftj",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Tennis racket",
+        "mid": "/m/0h8my_4",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v193": {
+    "answer": "second",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "a5d6f8d36672fa64",
+      "flickr_id": "3863327810",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/a5d6f8d36672fa64.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "fd3c1b688525087e",
+        "flickr_id": "4269567435",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/fd3c1b688525087e.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Van",
+        "mid": "/m/0h2r6",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Castle",
+        "mid": "/m/0d5gx",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v194": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1a815b736f2bcf06",
+      "flickr_id": "2395176469",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1a815b736f2bcf06.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "7d8bf3ff2ae7948e",
+        "flickr_id": "2833676639",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/7d8bf3ff2ae7948e.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Red panda",
+        "mid": "/m/06l9r",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Red panda",
+        "mid": "/m/06l9r",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v195": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b29f97891600d3a6",
+      "flickr_id": "5369631094",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b29f97891600d3a6.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "818e6f19db055919",
+        "flickr_id": "11432708643",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/818e6f19db055919.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Rabbit",
+        "mid": "/m/06mf6",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Goose",
+        "mid": "/m/0dbvp",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v196": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "1c638bccdd166c99",
+      "flickr_id": "16814556933",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/1c638bccdd166c99.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "c90603701b0371a9",
+        "flickr_id": "4255127797",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/c90603701b0371a9.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "label": "Microwave oven",
+        "mid": "/m/0fx9l",
+        "source": "verification",
+        "confidence": 1
+      },
+      "second": {
+        "label": "Microwave oven",
+        "mid": "/m/0fx9l",
+        "source": "verification",
+        "confidence": 1
+      }
+    }
+  },
+  "v197": {
+    "answer": "first",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "9fe7c70d327b0111",
+      "flickr_id": "4460584684",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/9fe7c70d327b0111.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "b27f1918b00501fd",
+        "flickr_id": "3929895341",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/b27f1918b00501fd.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Bottle": [
+            [
+              0.275,
+              0.4390625,
+              0.40625,
+              0.8875
+            ],
+            [
+              0.35416666,
+              0.45625,
+              0.58958334,
+              0.9703125
+            ],
+            [
+              0.36875,
+              0.0234375,
+              0.57916665,
+              0.5328125
+            ],
+            [
+              0.54791665,
+              0.4390625,
+              0.675,
+              0.88125
+            ]
+          ]
+        }
+      },
+      "second": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Tomato": [
+            [
+              0.11367127,
+              0.03821656,
+              0.4516129,
+              0.477707
+            ],
+            [
+              0.29339477,
+              0.4713376,
+              0.6313364,
+              0.8938429
+            ],
+            [
+              0.5192012,
+              0.07643312,
+              0.8064516,
+              0.49469215
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "v198": {
+    "answer": "second",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "52371c64db9ee3f2",
+      "flickr_id": "5608441012",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/52371c64db9ee3f2.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "b63a5763d1a2b6c3",
+        "flickr_id": "3240058230",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/b63a5763d1a2b6c3.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Boat": [
+            [
+              0.0,
+              0.41150442,
+              1.0,
+              0.5
+            ],
+            [
+              0.0,
+              0.6858407,
+              1.0,
+              0.78097343
+            ]
+          ]
+        }
+      },
+      "second": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Bird": [
+            [
+              0.13053097,
+              0.01179941,
+              0.44026548,
+              0.24483776
+            ],
+            [
+              0.289823,
+              0.8303835,
+              0.5176991,
+              0.9587021
+            ],
+            [
+              0.32522124,
+              0.34955752,
+              0.5420354,
+              0.5383481
+            ],
+            [
+              0.4358407,
+              0.50294983,
+              0.61283183,
+              0.65486723
+            ],
+            [
+              0.4800885,
+              0.18436578,
+              0.65929204,
+              0.38053098
+            ],
+            [
+              0.48451328,
+              0.82743365,
+              0.7345133,
+              0.9616519
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "v199": {
+    "answer": "yes",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "41e2356b97f775c4",
+      "flickr_id": "16689620466",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/41e2356b97f775c4.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "599bec9b304e68f9",
+        "flickr_id": "865133868",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/599bec9b304e68f9.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Apple": [
+            [
+              0.08844765,
+              0.41516244,
+              0.3537906,
+              0.71480143
+            ],
+            [
+              0.6534296,
+              0.45306858,
+              0.90794224,
+              0.7256318
+            ]
+          ]
+        }
+      },
+      "second": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Strawberry": [
+            [
+              0.358,
+              0.19466667,
+              0.514,
+              0.424
+            ],
+            [
+              0.524,
+              0.192,
+              0.67,
+              0.39733332
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "v200": {
+    "answer": "no",
+    "source": {
+      "dataset": "Open Images",
+      "split": "validation",
+      "image_id": "b3cd7618f9f85002",
+      "flickr_id": "18968630313",
+      "url": "https://open-images-dataset.s3.amazonaws.com/validation/b3cd7618f9f85002.jpg",
+      "second": {
+        "dataset": "Open Images",
+        "split": "validation",
+        "image_id": "9db76ab01387a961",
+        "flickr_id": "3525662074",
+        "url": "https://open-images-dataset.s3.amazonaws.com/validation/9db76ab01387a961.jpg"
+      }
+    },
+    "evidence": {
+      "first": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Dog": [
+            [
+              0.0,
+              0.0074766357,
+              0.4938918,
+              0.49345794
+            ],
+            [
+              0.06457242,
+              0.53457946,
+              0.4886562,
+              1.0
+            ],
+            [
+              0.5078534,
+              0.028037382,
+              0.9842932,
+              0.49158877
+            ],
+            [
+              0.5078534,
+              0.54766357,
+              1.0,
+              0.9700934
+            ]
+          ]
+        }
+      },
+      "second": {
+        "source": "xclick",
+        "boxes_xyxy": {
+          "Cat": [
+            [
+              0.0,
+              0.0,
+              0.5875,
+              1.0
+            ],
+            [
+              0.534375,
+              0.125,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

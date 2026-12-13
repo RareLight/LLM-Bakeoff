@@ -1,0 +1,330 @@
+import Foundation
+import Observation
+import SwiftData
+
+struct RecoverableRun: Identifiable, Sendable {
+    let directory: URL
+    let manifest: RunManifest
+    var id: URL { directory }
+}
+
+enum RunState: String {
+    case ready, running, stopping, interrupted, failed, complete
+    case inferenceComplete = "inference_complete"
+}
+
+@MainActor @Observable
+final class RunViewModel {
+    private(set) var state: RunState = .ready
+    private(set) var operation: UUID?
+    var isBusy: Bool { operation != nil }
+    var canStart: Bool { state == .ready && !isBusy }
+    var canOpen: Bool { canStart }
+    var canReset: Bool { state != .ready && !isBusy }
+    var canStop: Bool { state == .running && task != nil }
+    private(set) var isVision = false
+    var canHandoff: Bool { canReset && runDirectory != nil && !isVision }
+    var canResume: Bool {
+        guard canReset, runDirectory != nil else { return false }
+        return state == .interrupted || state == .failed ||
+            (state == .inferenceComplete && (completed < total || responses.contains { response in
+                guard let manifest = savedManifest, let model = manifest.models.first(where: { $0.id == response.modelID }) else { return false }
+                return !ResponseEligibility.isUsable(response, model: model, manifest: manifest)
+            }))
+    }
+
+    func reserveOperation() throws -> UUID {
+        guard operation == nil else { throw CatalogError.invalid("Another run operation is in progress.") }
+        let id = UUID()
+        operation = id
+        return id
+    }
+
+    func releaseOperation(_ id: UUID) {
+        if operation == id { operation = nil }
+    }
+    var message = ""
+    var currentModel = ""
+    var currentQuestion = ""
+    var completed: Int { responseIndex.count }
+    var total = 0
+    var runDirectory: URL?
+    private var responseIndex: [ResponseKey: StoredResponse] = [:]
+    var responses: [StoredResponse] { Array(responseIndex.values) }
+    private var savedManifest: RunManifest?
+    var latestResponse: StoredResponse?
+    var warmups: [String: Double] = [:]
+    var warmupFailures = Set<String>()
+    var reportURL: URL?
+    var nativeReport: NativeReport?
+    var cacheMessage: String?
+    var resumeIdentityWarning: String?
+    var recoverableRuns: [RecoverableRun] = []
+    private var task: Task<Void, Never>?
+    private let coordinator = RunCoordinator()
+    private let responseCache: ResponseCache?
+    private let runsRoot: URL?
+
+    init(inMemory: Bool = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil,
+         runsRoot: URL? = nil) {
+        self.runsRoot = runsRoot
+        do {
+            let schema = Schema(versionedSchema: RunIndexSchemaV1.self)
+            let container = try ModelContainer(for: schema, migrationPlan: RunIndexMigrationPlan.self,
+                                               configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)])
+            responseCache = ResponseCache(modelContainer: container)
+        } catch {
+            responseCache = nil
+            cacheMessage = "Response cache unavailable: \(error.localizedDescription)"
+        }
+    }
+
+    var summaries: [ModelMetrics] {
+        Dictionary(grouping: responses, by: \.modelID).map { ModelMetrics(id: $0.key, responses: $0.value) }
+            .sorted { $0.id < $1.id }
+    }
+
+    private func defaultRunStore() throws -> RunStore {
+        if let runsRoot { return RunStore(root: runsRoot) }
+        let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+            appropriateFor: nil, create: true)
+        return RunStore(root: support.appendingPathComponent("LLM Bakeoff/Runs", isDirectory: true))
+    }
+
+    func findInterruptedRuns() async {
+        do {
+            let store = try defaultRunStore()
+            recoverableRuns = try await Task.detached {
+                try store.interruptedRuns().map { RecoverableRun(directory: $0.directory, manifest: $0.manifest) }
+            }.value
+        } catch {
+            cacheMessage = "Could not find interrupted tests: \(error.localizedDescription)"
+        }
+    }
+
+    func start(
+        questionSet: QuestionSet, models: [LocalModel], provider: String, runtime: LocalRuntime,
+        provenance: QuestionSelectionProvenance, reuseCache: Bool, operation id: UUID
+    ) async throws {
+        guard operation == id, state == .ready else { throw CatalogError.invalid("The test is no longer ready to start.") }
+        _ = try questionSet.runnable()
+        if questionSet.isVision, let unsupported = models.first(where: { $0.supportsVision != true }) {
+            throw CatalogError.invalid("Cannot confirm image support for \(unsupported.id). Select a vision model.")
+        }
+        let defaults = try GenerationDefaults.load()
+        let maxTokens: Int
+        if case .number(let value) = defaults.generation["max_tokens"] { maxTokens = Int(value) }
+        else { maxTokens = 8192 }
+        let runModels = models.map { model in
+            let id = provider == "unsloth" ? "unsloth-studio/" + model.id : model.id
+            let safeID = String(id.replacingOccurrences(of: #"[^\w\-.]"#, with: "_", options: .regularExpression).prefix(200))
+            return RunModel(id: id, safeID: safeID, queried: false, queryID: model.id,
+                provider: provider, generationParameters: LocalRuntime.effectiveParameters(defaults.parameters(for: model.id), isUnsloth: provider == "unsloth"),
+                artifactFingerprint: model.fingerprint(vision: questionSet.isVision))
+        }
+        guard Set(runModels.map(\.safeID)).count == runModels.count else {
+            throw CatalogError.invalid("Selected model IDs produce duplicate output identifiers.")
+        }
+        let store = try defaultRunStore()
+        let directory = try await Task.detached {
+            try store.create(questions: questionSet, models: runModels, maxTokens: maxTokens,
+                             provenance: provenance, providerHost: runtime.baseURL.absoluteString,
+                             systemPrompts: defaults.systemPrompts, validation: defaults.validation)
+        }.value
+        resumeIdentityWarning = provider == "lm-studio"
+            ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
+            : nil
+        savedManifest = try store.loadManifest(in: directory)
+        isVision = questionSet.isVision
+        beginExecution(directory: directory, store: store, runtime: runtime, defaults: defaults,
+                       total: questionSet.questions.count * models.count, reuseCache: reuseCache, operation: id)
+    }
+
+    func resume(directory: URL, reuseCache: Bool, cacheRoot: URL, lmStudioHost: String, unslothHost: String) async throws {
+        guard canResume, directory == runDirectory else { throw CatalogError.invalid("This test cannot be resumed now.") }
+        let id = try reserveOperation()
+        defer { if task == nil { releaseOperation(id) } }
+        let store = RunStore(root: directory.deletingLastPathComponent())
+        let (manifest, questions) = try await Task.detached { try store.loadSnapshot(in: directory) }.value
+        let providers = Set(manifest.models.map(\.provider))
+        guard providers.count == 1, let raw = providers.first ?? nil, let provider = RuntimeProvider(rawValue: raw) else {
+            throw CatalogError.invalid("The run does not identify one supported provider.")
+        }
+        let endpoint = try RuntimeEndpoint.trustedResume(saved: manifest.providerHost,
+            configured: provider == .unsloth ? unslothHost : lmStudioHost)
+        let token = provider == .unsloth ? try CredentialStore().unslothToken(for: endpoint) : nil
+        let runtime = LocalRuntime(baseURL: endpoint.url, token: token)
+        let responses = try await Task.detached {
+            let scoped = directory.startAccessingSecurityScopedResource()
+            defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+            return try RunStore.indexedResponses(store.loadResponses(in: directory))
+        }.value
+        let pending = manifest.models.filter { model in
+            questions.questions.contains { question in
+                !ResponseEligibility.isUsable(responses[ResponseKey(question: question.id, model: model.id)],
+                                              model: model, manifest: manifest)
+            }
+        }
+        if !pending.isEmpty {
+            _ = try questions.runnable()
+            guard pending.allSatisfy({ $0.generationParameters != nil && manifest.systemPrompts != nil }) else {
+                throw CatalogError.invalid("This run lacks saved generation settings. Start a fresh run from its question set.")
+            }
+            let available = if provider == .unsloth {
+                try await UnslothDiscovery(runtime: runtime, cacheRoot: cacheRoot).models()
+            } else {
+                try await runtime.lmStudioModels()
+            }
+            for model in pending {
+                guard let current = available.first(where: { $0.id == (model.queryID ?? model.id) }),
+                      !questions.isVision || current.supportsVision == true,
+                      provider == .lmStudio || (model.artifactFingerprint != nil && current.fingerprint(vision: questions.isVision) == model.artifactFingerprint) else {
+                    throw CatalogError.invalid("The original model \(model.id) cannot be verified. Start a fresh run from the saved question set.")
+                }
+            }
+        }
+        savedManifest = manifest
+        responseIndex = responses
+        beginExecution(directory: directory, store: store, runtime: runtime, defaults: try GenerationDefaults.load(),
+                       total: questions.questions.count * manifest.models.count, reuseCache: reuseCache, operation: id)
+    }
+
+    func open(directory: URL) async throws {
+        guard canOpen else { throw CatalogError.invalid("Another test is open or an operation is in progress.") }
+        let id = try reserveOperation()
+        defer { releaseOperation(id) }
+        let (manifest, questions, index, savedReportURL, savedReport) = try await Task.detached {
+            let scoped = directory.startAccessingSecurityScopedResource()
+            defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+            let store = RunStore(root: directory.deletingLastPathComponent())
+            let (manifest, questions) = try store.loadSnapshot(in: directory)
+            let saved = try store.loadResponses(in: directory)
+            let index = try RunStore.indexedResponses(saved)
+            let url = try WorkReportImporter.latestReport(in: directory, manifest: manifest, responses: saved)
+            let report = try url.map {
+                try JSONDecoder().decode(NativeReport.self, from: Data(contentsOf: $0.deletingLastPathComponent().appendingPathComponent("report.json")))
+            }
+            return (manifest, questions, index, url, report)
+        }.value
+        resumeIdentityWarning = manifest.models.contains { $0.provider == "lm-studio" }
+            ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
+            : nil
+        runDirectory = directory
+        isVision = questions.isVision
+        responseIndex = index
+        savedManifest = manifest
+        total = questions.questions.count * manifest.models.count
+        currentModel = ""
+        currentQuestion = ""
+        warmups = Dictionary(uniqueKeysWithValues: manifest.models.compactMap { model in
+            model.warmupSeconds.map { (model.id, $0) }
+        })
+        warmupFailures = Set(manifest.models.filter { $0.warmupError != nil }.map(\.id))
+        reportURL = savedReportURL ?? manifest.reportFile.map { directory.appendingPathComponent($0) }
+        nativeReport = savedReport
+        switch manifest.state {
+        case "complete": state = .complete; message = "Test completed."
+        case "inference_complete", "scoring":
+            state = .inferenceComplete
+            message = isVision ? "Vision test finished." : "Inference finished."
+        case "preparing", "running", "interrupted", "failed":
+            state = .interrupted
+            message = "This test can be resumed."
+        default:
+            state = .complete
+            message = "This run has an unrecognized saved state."
+        }
+    }
+
+    private func beginExecution(
+        directory: URL, store: RunStore, runtime: LocalRuntime, defaults: GenerationDefaults,
+        total: Int, reuseCache: Bool, operation id: UUID
+    ) {
+        runDirectory = directory
+        self.total = total
+        latestResponse = nil
+        currentModel = ""
+        currentQuestion = ""
+        reportURL = nil
+        nativeReport = nil
+        state = .running
+        message = "Preparing test…"
+        task = Task {
+            defer {
+                if operation == id {
+                    task = nil
+                    releaseOperation(id)
+                }
+            }
+            let scoped = directory.startAccessingSecurityScopedResource()
+            defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+            do {
+                try await coordinator.execute(directory: directory, store: store, client: runtime,
+                                              defaults: defaults, cache: responseCache, reuseCache: reuseCache) { event in
+                    await self.handle(event, operation: id)
+                }
+                state = .inferenceComplete
+                message = isVision ? "Vision test scored locally." : "Inference finished."
+            } catch is CancellationError {
+                state = .interrupted
+                message = "Test stopped. Completed responses were saved."
+            } catch {
+                state = .failed
+                message = error.localizedDescription
+            }
+        }
+    }
+
+    func stop() {
+        guard canStop else { return }
+        state = .stopping
+        task?.cancel()
+    }
+
+    func reset() {
+        guard canReset else { return }
+        state = .ready
+        isVision = false
+        message = ""
+        currentModel = ""
+        currentQuestion = ""
+        total = 0
+        runDirectory = nil
+        reportURL = nil
+        nativeReport = nil
+        responseIndex = [:]
+        savedManifest = nil
+        latestResponse = nil
+        warmups = [:]
+        warmupFailures = []
+        resumeIdentityWarning = nil
+    }
+
+    private func handle(_ event: RunEvent, operation id: UUID) {
+        guard operation == id else { return }
+        switch event {
+        case let .warming(model):
+            currentModel = model
+            currentQuestion = ""
+            message = "Warming model…"
+        case let .started(model, question, index, total):
+            currentModel = model
+            currentQuestion = question
+            self.total = total
+            message = "Question \(index) of \(total)"
+        case let .warmed(model):
+            warmups[model.id] = model.warmupSeconds
+            if model.warmupError == nil { warmupFailures.remove(model.id) }
+            else { warmupFailures.insert(model.id) }
+        case let .saved(response):
+            responseIndex[response.key] = response
+            latestResponse = response.cached || response.error != nil ? nil : response
+            if let error = response.error { message = error }
+        case let .warning(warning):
+            message = warning
+        case let .report(report, url):
+            nativeReport = report
+            reportURL = url
+        }
+    }
+}

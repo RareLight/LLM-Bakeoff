@@ -1,0 +1,173 @@
+{
+  "format": "bakeoff-vision-pilot-v1",
+  "items": [
+    {
+      "id": "v001",
+      "category_slug": "presence",
+      "text": "Is there a dog visible in the image? Answer only yes or no.",
+      "image": "images/c3c0082f9ab37f4b.jpg",
+      "sha256": "c90be8075ca9123f27eeb8852775da0a1568f0e93ab3f431905e7df873ecbdef"
+    },
+    {
+      "id": "v002",
+      "category_slug": "presence",
+      "text": "Is there a fork visible in the image? Answer only yes or no.",
+      "image": "images/0b5b9dc7c5f88bff.jpg",
+      "sha256": "4f9405f696d5ec642a575a1311b4618def4c6e2f2b0e8ec8a9c028e44d0f18d5"
+    },
+    {
+      "id": "v003",
+      "category_slug": "presence",
+      "text": "Is there an apple visible in the image? Answer only yes or no.",
+      "image": "images/42498a88ba8df18e.jpg",
+      "sha256": "91a88af9481be652822441640618fe7a5a38ffc2b0ba58eea7841c046ee3f112"
+    },
+    {
+      "id": "v004",
+      "category_slug": "presence",
+      "text": "Is there a bottle visible in the image? Answer only yes or no.",
+      "image": "images/53397678dd980397.jpg",
+      "sha256": "1f2d645e0cc5f18b6d29ce30db03fe24dfa790e7eed9d99215ad06a9fc5ec081"
+    },
+    {
+      "id": "v005",
+      "category_slug": "presence",
+      "text": "Is there a dog visible in the image? Answer only yes or no.",
+      "image": "images/03a860a903b04a3b.jpg",
+      "sha256": "0a7a48beffcd97f49a8947a7e00f599e810f3c60d7bc23dbff4c1938f316656c"
+    },
+    {
+      "id": "v006",
+      "category_slug": "presence",
+      "text": "Is there a fork visible in the image? Answer only yes or no.",
+      "image": "images/5314058b185908c6.jpg",
+      "sha256": "a3bbe83c22e779ddaf7effb1bc2f91caa1dc9d8852537d8af92d47529528ea24"
+    },
+    {
+      "id": "v007",
+      "category_slug": "presence",
+      "text": "Is there an apple visible in the image? Answer only yes or no.",
+      "image": "images/c2c19be58ed7280b.jpg",
+      "sha256": "d8d8da34255cc51744b9d08f7aabb7b14f6874f519bf613f9f3ee5598e7a8550"
+    },
+    {
+      "id": "v008",
+      "category_slug": "presence",
+      "text": "Is there a bottle visible in the image? Answer only yes or no.",
+      "image": "images/6e5d0aa967cd01b9.jpg",
+      "sha256": "8513420a9ed2a30a5b46f576be8a6736da3b0fa11cf541bd584d6fefac15880e"
+    },
+    {
+      "id": "v009",
+      "category_slug": "counting",
+      "text": "How many perfume bottles are displayed in the row? Reply with just the number in digits.",
+      "image": "images/b63ab07c3423d7f9.jpg",
+      "sha256": "4257038cd042c8a302233e4f78d8518df7d2734deef5fb9f786e0de56818f77d"
+    },
+    {
+      "id": "v010",
+      "category_slug": "counting",
+      "text": "How many Segways are being ridden in front of the fountain? Reply with just the number in digits.",
+      "image": "images/890eb20e6fa1825c.jpg",
+      "sha256": "c2647551f8c294f2ee03d412c8cad1567bea40fc1cde1e950b10597d8d409069"
+    },
+    {
+      "id": "v011",
+      "category_slug": "counting",
+      "text": "How many starfish are being held up in the hands? Reply with just the number in digits.",
+      "image": "images/57737956bab3e499.jpg",
+      "sha256": "afb589e16250700327e863d9b9e5207db66a2244187efea0333bb20aee3cf9f8"
+    },
+    {
+      "id": "v012",
+      "category_slug": "counting",
+      "text": "Count the appearances of a knitted hat across all panels, counting repeated views separately. How many are there? Reply with just the number in digits.",
+      "image": "images/17fee497301f61c2.jpg",
+      "sha256": "33657ce46c9864b1c9e75b9648cefd1e636b344b39fffb5a9acf3dd44b51d1c0"
+    },
+    {
+      "id": "v013",
+      "category_slug": "spatial",
+      "text": "Is the center of the salad to the left or right of the center of the taco, from the viewer’s perspective? Answer only left or right.",
+      "image": "images/a831720572dcb49f.jpg",
+      "sha256": "ae38427e98029549d8f623f1142881d699fac9f4994c409900120adba4d947f8"
+    },
+    {
+      "id": "v014",
+      "category_slug": "spatial",
+      "text": "From the viewer’s perspective, is the handler’s coat to the left or right of the dog? Answer only left or right.",
+      "image": "images/76dc2394748a20de.jpg",
+      "sha256": "90e7e7135a9aaafd005f817de0f43914fab4417a5d60ad896e3d3ea686518937"
+    },
+    {
+      "id": "v015",
+      "category_slug": "spatial",
+      "text": "Which boat occupies more space in the image, the one on the left or the one on the right? Answer only left or right.",
+      "image": "images/87f38458a5b231d0.jpg",
+      "sha256": "97fbb07d943acafee2060f06957791b427ec0a2af3bb2f8a9564365d5b7d0c47"
+    },
+    {
+      "id": "v016",
+      "category_slug": "spatial",
+      "text": "Is the fork above or below both spoons in the image? Answer only above or below.",
+      "image": "images/c5d2a96b6e845a4b.jpg",
+      "sha256": "547b46223171443b3a84f72d6829d0015a85c5fe41c346ac1c29abb1d8d7f557"
+    },
+    {
+      "id": "v017",
+      "category_slug": "ocr",
+      "text": "What number is printed on the front of the pitcher’s jersey? Reply with digits only.",
+      "image": "images/94ad4aad01e27a32.jpg",
+      "sha256": "4310a39774b6642d8a584344153093adf6ec8a626a389b3562f44f6162ce1183"
+    },
+    {
+      "id": "v018",
+      "category_slug": "ocr",
+      "text": "Read the author’s name on the white book cover. Reply with the name only.",
+      "image": "images/c8616652f54577f4.jpg",
+      "sha256": "7de74b2edcdce65a853cb1cec4ffcb63aa346508b47fb722959ffd150f63aefc"
+    },
+    {
+      "id": "v019",
+      "category_slug": "ocr",
+      "text": "Transcribe the first word on the yellow sign at the lower left, just above Burenwurst. Reply with the word only.",
+      "image": "images/de1abfcce50ab798.jpg",
+      "sha256": "7cf2a08f6e1cbe604395149b5ff0d18d64aada1f7ee3b8948c8b6416541973f1"
+    },
+    {
+      "id": "v020",
+      "category_slug": "ocr",
+      "text": "Transcribe the label on the bottom-left calculator key. Preserve any punctuation. Reply with the label only.",
+      "image": "images/3e3d48572cd5d62f.jpg",
+      "sha256": "84baa070a0a16640a127f842515e544612c8a6e2b8cb47faa37aa65a129eb27c"
+    },
+    {
+      "id": "v021",
+      "category_slug": "charts",
+      "text": "Subtract the corn price index from the lamb price index. Reply with the difference in index points to two decimal places.",
+      "image": "images/41699051005347.png",
+      "sha256": "b3e669137984fe0dbcec29355262e1c39286466f771d4689cf42c73126507950"
+    },
+    {
+      "id": "v022",
+      "category_slug": "charts",
+      "text": "In which year does the plotted estimate for England reach its highest value? Reply with a four-digit year.",
+      "image": "images/08524901006324.png",
+      "sha256": "ee7ae75f50103a77d0b3677c22729efae9d627a7b17585894fd0f56e99bbf8cf"
+    },
+    {
+      "id": "v023",
+      "category_slug": "charts",
+      "text": "What is the difference between the highest and lowest Human Development Index values shown? Reply with a number to two decimal places.",
+      "image": "images/87105639008514.png",
+      "sha256": "039d09b43ded1871381cb59a3e311d18aa7f29bc4d02a0f5db99708ad253d4da"
+    },
+    {
+      "id": "v024",
+      "category_slug": "charts",
+      "text": "Which polymer has the highest production in the chart? Reply with its abbreviated bar label only.",
+      "image": "images/94253381006515.png",
+      "sha256": "71eba54b56e64d5d8cc48f8db6e832921bd5ee2c1746c6d197121c69a0a9921e"
+    }
+  ]
+}
