@@ -108,6 +108,23 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
             return
         }
+        if request.httpMethod == "GET" {
+            let body: String
+            switch url.path {
+            case "/v1/models/org/gemma:Q4":
+                body = #"{"id":"org/gemma:Q4","loaded":true,"quant":"Q4","context_length":256,"max_context_length":262144}"#
+            case "/v1/models/org/gemma:Q8":
+                body = #"{"id":"org/gemma:Q8","loaded":false,"context_length":65536}"#
+            case "/api/v1/models":
+                body = #"{"models":[{"key":"chat","max_context_length":131072,"loaded_instances":[{"id":"chat-1","config":{"context_length":16384}},{"id":"chat-2","config":{"context_length":4096}}]}]}"#
+            default:
+                body = "{}"
+            }
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data(body.utf8))
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         let chunks: [String]
         if url.path.hasPrefix("/switch") {
             chunks = [
@@ -177,4 +194,103 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
     #expect(base != vision)
     try Data([2]).write(to: revision.appendingPathComponent("fixture-Q4.gguf"))
     #expect(UnslothDiscovery.ggufFiles(in: snapshots, quant: "Q4") == nil)
+}
+
+@Test func contextProbeRequiresAnIdentifiableLoadedInstance() async throws {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [StreamFixtureProtocol.self]
+    let session = URLSession(configuration: config)
+    defer { session.invalidateAndCancel() }
+    let url = try #require(URL(string: "http://bakeoff-fixture.invalid"))
+    let runtime = LocalRuntime(baseURL: url, token: nil, session: session)
+    #expect(await runtime.loadedContext(model: "org/gemma:Q4", isUnsloth: true) == 256)
+    #expect(await runtime.loadedContext(model: "org/gemma:Q8", isUnsloth: true) == nil)
+    #expect(await runtime.loadedContext(model: "chat-1", isUnsloth: false) == 16_384)
+    #expect(await runtime.loadedContext(model: "chat", isUnsloth: false) == nil)
+    #expect(await runtime.loadedContext(model: "unknown", isUnsloth: true) == nil)
+}
+
+@Test(arguments: [true, false])
+func responseLimitOverridesTheBundledDefaultOrDefersToRuntime(isUnsloth: Bool) throws {
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    let model = "gemma-4"
+    #expect(defaults.parameters(for: model)["max_tokens"] == .number(Double(GenerationDefaults.defaultResponseLimit)))
+    for limit in [0, 512, 16_384] {
+        let parameters = defaults.parameters(for: model, responseLimit: limit)
+        let wire = LocalRuntime.effectiveParameters(parameters, isUnsloth: isUnsloth)
+        let expected: JSONValue? = limit == 0 ? nil : .number(Double(limit))
+        #expect(wire["max_tokens"] == expected)
+    }
+}
+
+private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "load.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        guard let url = request.url else { return }
+        var data = request.httpBody ?? Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var buffer = [UInt8](repeating: 0, count: 1024)
+            while true {
+                let count = stream.read(&buffer, maxLength: buffer.count)
+                if count <= 0 { break }
+                data.append(buffer, count: count)
+            }
+        }
+        let body = try? JSONDecoder().decode([String: JSONValue].self, from: data)
+        let reply: String
+        switch (request.httpMethod, url.path) {
+        case ("GET", "/api/v1/models"):
+            reply = #"{"models":[{"key":"org/test","loaded_instances":[{"id":"original","config":{"context_length":8192}}]}]}"#
+        case ("POST", "/api/v1/models/load") where body == [
+            "model": .string("org/test"), "context_length": .number(16384), "echo_load_config": .bool(true)
+        ]:
+            reply = #"{"status":"loaded","instance_id":"new-instance","load_config":{"context_length":16384}}"#
+        case ("POST", "/api/v1/models/unload") where body == ["instance_id": .string("new-instance")]:
+            reply = #"{"instance_id":"new-instance"}"#
+        case ("POST", "/api/inference/load") where request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture" &&
+            body?["model_path"] == .string("org/test") && body?["gguf_variant"] == .string("Q4") &&
+            body?["use_saved_settings"] == .bool(true) && body?["require_idle"] == .bool(true):
+            if body?["max_seq_length"] == .number(16_384) {
+                reply = #"{"_deferred_error":{"status_code":400,"detail":"A context of 16,384 tokens does not fit in this Mac's unified memory. fixture"}}"#
+            } else if body?["max_seq_length"] == .number(12_288) {
+                reply = #"{"status":"loaded","model":"org/test","gguf_variant":"Q4","context_length":12288}"#
+            } else { reply = "{}" }
+        default:
+            client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+            return
+        }
+        guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { return }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(reply.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+}
+
+@Test func providerLoadsPinQuantizationAndRespectExistingInstances() async throws {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [LoadFixtureProtocol.self]
+    let session = URLSession(configuration: config)
+    defer { session.invalidateAndCancel() }
+    let runtime = LocalRuntime(baseURL: try #require(URL(string: "http://load.invalid")), token: "fixture", session: session)
+    let reuse = try await runtime.load(model: "org/test", context: 8_192, isUnsloth: false)
+    #expect(reuse.queryID == "original" && !reuse.unloadAfterUse)
+    let fresh = try await runtime.load(model: "original", context: 16_384, isUnsloth: false)
+    #expect(fresh.queryID == "new-instance" && fresh.unloadAfterUse && fresh.context == 16_384)
+    try await runtime.unload(instance: fresh.queryID)
+    do {
+        _ = try await runtime.load(model: "org/test:Q4", context: 16_384, isUnsloth: true)
+        Issue.record("Expected a delayed memory refusal")
+    } catch let error as RuntimeError {
+        #expect(error.isMemoryRefusal)
+        #expect(!error.localizedDescription.contains("fixture"))
+    }
+    let loaded = try await runtime.load(model: "org/test:Q4", context: 12_288, isUnsloth: true)
+    #expect(loaded.context == 12_288 && loaded.queryID == "org/test:Q4" && !loaded.unloadAfterUse)
+    #expect(!RuntimeError.server(400, "Context length exceeded").isMemoryRefusal)
+    #expect(!RuntimeError.server(403, "Insufficient memory").isMemoryRefusal)
 }

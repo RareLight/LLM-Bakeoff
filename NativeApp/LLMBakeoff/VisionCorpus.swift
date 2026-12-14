@@ -122,14 +122,15 @@ enum VisionCorpus {
 
     // Only cache successful reads. Authors can correct a draft and try again.
     // Keep accepted images stable for every run and report until relaunch.
-    private static let personalPhotos = Mutex<[String: Question]?>(nil)
+    private static let personalPhotos = Mutex<(folder: URL, photos: [String: Question])?>(nil)
 
     private static func index(personal: Bool) throws -> [String: Question] {
         guard personal else { return try bundled.get() }
         return try personalPhotos.withLock { cached in
-            if let cached { return cached }
-            let photos = try PersonalPhotos.load(from: PersonalPhotos.folder)
-            cached = photos
+            let folder = PersonalPhotos.folder
+            if let cached, cached.folder == folder { return cached.photos }
+            let photos = try PersonalPhotos.load(from: folder)
+            cached = (folder, photos)
             return photos
         }
     }

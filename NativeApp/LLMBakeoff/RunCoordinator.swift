@@ -3,7 +3,7 @@ import Foundation
 enum RunEvent: Sendable {
     case warming(model: String)
     case started(model: String, question: String, index: Int, total: Int)
-    case warmed(RunModel)
+    case modelUpdated(RunModel)
     case saved(StoredResponse)
     case warning(String)
     case report(NativeReport, URL)
@@ -11,6 +11,54 @@ enum RunEvent: Sendable {
 
 private struct QuestionTimeout: LocalizedError {
     var errorDescription: String? { "The model request timed out." }
+}
+
+struct TruncationMonitor {
+    let limit: Int
+    private var consecutive = 0
+    private var totals: [Int] = []
+    private var reachedLimit = 0
+
+    init(limit: Int) { self.limit = limit }
+
+    func preflight(context: Int?) -> String? {
+        guard let context else { return nil }
+        if context < 1_024 {
+            return "Only \(context.formatted()) context tokens are loaded for the prompt and answer together. Check the runtime’s memory settings and reload with a larger context."
+        }
+        if limit >= context {
+            return "The \(context.formatted())-token context also holds the prompt. The full \(limit.formatted())-token response limit won’t fit."
+        }
+        return nil
+    }
+
+    // Only actual length stops count. Some servers omit usage or count hidden reasoning.
+    mutating func observe(_ response: StoredResponse) -> String? {
+        guard !response.cached else { return nil }
+        guard response.finishReason == "length" else {
+            consecutive = 0
+            totals.removeAll()
+            reachedLimit = 0
+            return nil
+        }
+        consecutive += 1
+        guard consecutive <= 3 else { return nil }
+        if let completion = response.completionTokens, completion >= 0 {
+            if limit > 0 && completion >= limit { reachedLimit += 1 }
+            if let prompt = response.promptTokens, prompt > 0, completion <= Int.max - prompt {
+                totals.append(prompt + completion)
+            }
+        }
+        guard consecutive == 3 else { return nil }
+        if reachedLimit == 3 {
+            return "Three answers in a row reached the \(limit.formatted())-token response limit. For longer answers, raise the limit in Settings and run this question set again."
+        }
+        if reachedLimit == 0, totals.count == 3, let low = totals.min(), let high = totals.max(),
+           high - low <= 16 {
+            return "Three answers in a row were cut off near \(high.formatted()) total tokens including the prompt. Check the loaded context in your runtime before continuing."
+        }
+        return "Three answers in a row were truncated. Check the runtime’s context and output limits."
+    }
 }
 
 actor RunCoordinator {
@@ -22,6 +70,8 @@ actor RunCoordinator {
         onEvent: @Sendable (RunEvent) async -> Void
     ) async throws {
         guard !active else { throw CatalogError.invalid("A benchmark is already running.") }
+        let lock = try RunLock(directory: directory)
+        defer { lock.unlock() }
         active = true
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
                                                             reason: "Running a local benchmark")
@@ -45,6 +95,7 @@ actor RunCoordinator {
         try store.saveManifest(manifest, in: directory)
         let total = manifest.models.count * questions.questions.count
         var index = 0
+        var pendingUnload: String?
         do {
             for modelIndex in manifest.models.indices {
                 try Task.checkCancellation()
@@ -52,6 +103,10 @@ actor RunCoordinator {
                 try store.saveManifest(manifest, in: directory)
                 let model = manifest.models[modelIndex]
                 let parameters = model.generationParameters ?? defaults.parameters(for: model.queryID ?? model.id)
+                var cacheParameters = parameters
+                if let requested = manifest.requestedContextTokens {
+                    cacheParameters["context_length"] = .number(Double(requested))
+                }
                 let maximum = ResponseEligibility.maxTokens(for: model, manifest: manifest)
                 let validation = manifest.validation
                 func isComplete(_ question: Question, in index: [ResponseKey: StoredResponse]) -> Bool {
@@ -64,7 +119,7 @@ actor RunCoordinator {
                         var hit: StoredResponse?
                         do {
                             let key = try await cache.key(provider: (model.provider ?? "") + "|" + (manifest.providerHost ?? ""), model: model.id + ":" + fingerprint,
-                                question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: parameters)
+                                question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: cacheParameters)
                             hit = try await cache.lookup(key, validation: manifest.validation, maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
                         } catch { await onEvent(.warning("Cache read failed: \(error.localizedDescription)")) }
                         if let hit {
@@ -80,31 +135,20 @@ actor RunCoordinator {
                         }
                     }
                 }
-                var identityFailure = false
+                var failure: String?
+                var query = model.queryID ?? model.id
+                let isUnsloth = model.provider == "unsloth"
+                var monitor = TruncationMonitor(limit: maximum)
                 if questions.questions.contains(where: { !isComplete($0, in: responses) }) {
                     try Task.checkCancellation()
-                    await onEvent(.warming(model: model.id))
-                    var warmupParameters = parameters
-                    warmupParameters["max_tokens"] = .number(1)
-                    warmupParameters["thinking"] = .bool(false)
-                    warmupParameters["enable_thinking"] = .bool(false)
-                    let started = ContinuousClock.now
-                    do {
-                        _ = try await client.complete(model: model.queryID ?? model.id,
-                            messages: [ChatMessage(role: "user", text: "Reply with OK.")],
-                            parameters: warmupParameters, isUnsloth: model.provider == "unsloth")
-                        let duration = started.duration(to: .now).components
-                        manifest.models[modelIndex].warmupSeconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
-                        manifest.models[modelIndex].warmupError = nil
-                    } catch RuntimeError.wrongModel {
-                        manifest.models[modelIndex].warmupError = RuntimeError.wrongModel.localizedDescription
-                        identityFailure = true
-                    } catch {
-                        if Task.isCancelled { throw CancellationError() }
-                        manifest.models[modelIndex].warmupError = error.localizedDescription
-                    }
+                    let result = try await warmUp(model, parameters: parameters, context: manifest.requestedContextTokens,
+                                                  monitor: monitor, client: client, onEvent: onEvent)
+                    manifest.models[modelIndex] = result.model
+                    query = result.queryID
+                    failure = result.failure
+                    pendingUnload = result.unload
                     try store.saveManifest(manifest, in: directory)
-                    await onEvent(.warmed(manifest.models[modelIndex]))
+                    await onEvent(.modelUpdated(manifest.models[modelIndex]))
                 }
                 for question in questions.questions {
                     try Task.checkCancellation()
@@ -117,9 +161,8 @@ actor RunCoordinator {
                     ]
                     let stored: StoredResponse
                     do {
-                        if identityFailure { throw RuntimeError.wrongModel }
-                        let queryID = model.queryID ?? model.id
-                        let isUnsloth = model.provider == "unsloth"
+                        if let failure { throw CatalogError.invalid(failure) }
+                        let queryID = query
                         let timeout = manifest.queryTimeoutSeconds
                         let result = try await withThrowingTaskGroup(of: CompletionResult.self) { group in
                             group.addTask {
@@ -137,22 +180,22 @@ actor RunCoordinator {
                             return response
                         }
                         let answer = result.visibleOutputFiltered ? result.content : ThinkingFilter.strip(result.content)
-                        guard !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                            throw CatalogError.invalid(result.finishReason == "length"
-                                ? "The model reached its token limit before producing a visible answer."
-                                : "The model returned an empty response.")
+                        let empty = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        if empty && result.finishReason != "length" {
+                            throw CatalogError.invalid("The model returned an empty response.")
                         }
                         stored = StoredResponse(questionID: question.id, modelID: model.id, text: answer,
                             finishReason: result.finishReason, elapsedSeconds: result.elapsedSeconds,
                             firstOutputSeconds: answer == result.content ? result.firstOutputSeconds : nil,
                             promptTokens: result.usage?.promptTokens, completionTokens: result.usage?.completionTokens,
-                            outputTokens: nil, error: nil, cached: false, reportedModelID: result.model.isEmpty ? nil : result.model,
+                            outputTokens: nil, error: empty ? "The model reached its token limit before producing a visible answer." : nil,
+                            cached: false, reportedModelID: result.model.isEmpty ? nil : result.model,
                             modelIdentityVerified: result.identityVerified, answerProcessingVersion: ThinkingFilter.version)
                     } catch is CancellationError {
                         throw CancellationError()
                     } catch {
                         if Task.isCancelled { throw CancellationError() }
-                        if case RuntimeError.wrongModel = error { identityFailure = true }
+                        if case RuntimeError.wrongModel = error { failure = error.localizedDescription }
                         stored = StoredResponse(questionID: question.id, modelID: model.id, text: "",
                             finishReason: error is QuestionTimeout ? "timeout" : "error", elapsedSeconds: nil, firstOutputSeconds: nil,
                             promptTokens: nil, completionTokens: nil, outputTokens: nil,
@@ -162,14 +205,24 @@ actor RunCoordinator {
                     responses[stored.key] = stored
                     await onEvent(.saved(stored))
                     try writeMarkdown(for: question, manifest: manifest, responses: responses)
-                    if let cache, reuseCache, let fingerprint = model.artifactFingerprint, stored.error == nil {
+                    if let warning = monitor.observe(stored) {
+                        manifest.models[modelIndex].truncationWarning = warning
+                        try store.saveManifest(manifest, in: directory)
+                        await onEvent(.modelUpdated(manifest.models[modelIndex]))
+                    }
+                    if let cache, reuseCache, let fingerprint = model.artifactFingerprint, stored.error == nil,
+                       manifest.requestedContextTokens == nil || manifest.requestedContextTokens == manifest.models[modelIndex].loadedContextTokens {
                         do {
                             let key = try await cache.key(provider: (model.provider ?? "") + "|" + (manifest.providerHost ?? ""), model: model.id + ":" + fingerprint,
-                                question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: parameters)
+                                question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: cacheParameters)
                             try await cache.save(stored, key: key, validation: manifest.validation, maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
                         } catch { await onEvent(.warning("Cache write failed: \(error.localizedDescription)")) }
                     }
 
+                }
+                if let id = pendingUnload {
+                    await releaseInstance(id, client: client, onEvent: onEvent)
+                    pendingUnload = nil
                 }
             }
             try Task.checkCancellation()
@@ -182,9 +235,84 @@ actor RunCoordinator {
             manifest.completedAt = ISO8601DateFormatter().string(from: Date())
             try store.saveManifest(manifest, in: directory)
         } catch {
+            if let id = pendingUnload { await releaseInstance(id, client: client, onEvent: onEvent) }
             manifest.state = "interrupted"
             try? store.saveManifest(manifest, in: directory)
             throw error
         }
+    }
+
+    private func warmUp(
+        _ model: RunModel, parameters: [String: JSONValue], context requested: Int?,
+        monitor: TruncationMonitor, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void
+    ) async throws -> (model: RunModel, queryID: String, unload: String?, failure: String?) {
+        var failure: String?
+        var pendingUnload: String?
+        var query = model.queryID ?? model.id
+        let isUnsloth = model.provider == "unsloth"
+        await onEvent(.warming(model: model.id))
+        var warmupParameters = parameters
+        warmupParameters["max_tokens"] = .number(1)
+        warmupParameters["thinking"] = .bool(false)
+        warmupParameters["enable_thinking"] = .bool(false)
+        var updated = model
+        updated.warmupSeconds = nil
+        updated.loadedContextTokens = nil
+        updated.truncationWarning = nil
+        updated.attemptedContextTokens = nil
+        let sizes = requested.map { [$0, $0 - $0 / 4, $0 / 2] } ?? [0]
+        for size in sizes {
+            try Task.checkCancellation()
+            let started = ContinuousClock.now
+            do {
+                var loadContext: Int?
+                if size > 0 {
+                    updated.attemptedContextTokens = (updated.attemptedContextTokens ?? []) + [size]
+                    await onEvent(.warning("Loading \(model.id) with \(size.formatted()) context tokens…"))
+                    let loaded = try await client.load(model: model.queryID ?? model.id, context: size, isUnsloth: isUnsloth)
+                    query = loaded.queryID
+                    loadContext = loaded.context
+                    pendingUnload = loaded.unloadAfterUse ? query : nil
+                }
+                try Task.checkCancellation()
+                _ = try await client.complete(model: query,
+                    messages: [ChatMessage(role: "user", text: "Reply with OK.")],
+                    parameters: warmupParameters, isUnsloth: isUnsloth)
+                let duration = started.duration(to: .now).components
+                updated.warmupSeconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
+                updated.warmupError = nil
+                let context = await client.loadedContext(model: query, isUnsloth: isUnsloth) ?? loadContext
+                updated.loadedContextTokens = context
+                updated.truncationWarning = monitor.preflight(context: context)
+                if size > 0, context != size {
+                    let actual = context.map { "\($0.formatted()) tokens" } ?? "no context size"
+                    updated.truncationWarning = "Requested \(size.formatted()) tokens, but the runtime reported \(actual)."
+                }
+            } catch {
+                if let id = pendingUnload {
+                    await releaseInstance(id, client: client, onEvent: onEvent)
+                    pendingUnload = nil
+                }
+                if Task.isCancelled || error is CancellationError { throw CancellationError() }
+                if let runtimeError = error as? RuntimeError, runtimeError.isMemoryRefusal, size != sizes.last {
+                    continue
+                }
+                updated.warmupError = error.localizedDescription
+                // A failed explicit load must never fall through to implicit per-question auto-loading.
+                if requested != nil || (error as? RuntimeError)?.isMemoryRefusal == true {
+                    failure = error.localizedDescription
+                } else if case RuntimeError.wrongModel = error {
+                    failure = error.localizedDescription
+                }
+            }
+            break
+        }
+        return (updated, query, pendingUnload, failure)
+    }
+
+    private func releaseInstance(_ id: String, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void) async {
+        // Stop Test cancels the benchmark task. Cleanup still needs a live request.
+        do { try await Task.detached { try await client.unload(instance: id) }.value }
+        catch { await onEvent(.warning("Could not unload \(id): \(error.localizedDescription)")) }
     }
 }

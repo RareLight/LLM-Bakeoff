@@ -69,3 +69,23 @@ import SwiftData
     #expect(ResponseEligibility.skipReason(response("", finish: "timeout"), validation: validation, maxTokens: 100) == "TIMEOUT")
     #expect(ResponseEligibility.skipReason(response(String(repeating: "x", count: 40), outputTokens: 90), validation: validation, maxTokens: 100) == "CUTOFF")
 }
+
+@Test func diskCacheIsIsolatedByAppDataFolder() async throws {
+    let parent = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let first = AppDataFolder(root: parent.appending(path: "One"))
+    let second = AppDataFolder(root: parent.appending(path: "Two"))
+    for folder in [first, second] {
+        try FileManager.default.createDirectory(at: folder.root, withIntermediateDirectories: true)
+    }
+    let response = StoredResponse(questionID: "q", modelID: "m", text: String(repeating: "x", count: 60),
+        finishReason: "stop", elapsedSeconds: 1, firstOutputSeconds: nil, promptTokens: nil,
+        completionTokens: nil, outputTokens: nil, error: nil, cached: false)
+    let original = try ResponseCache.open(in: first)
+    try await original.save(response, key: "same-key")
+    #expect(FileManager.default.fileExists(atPath: first.cache.path))
+    #expect(!FileManager.default.fileExists(atPath: second.cache.path))
+    let other = try ResponseCache.open(in: second)
+    #expect(try await other.lookup("same-key") == nil)
+    #expect(try await original.lookup("same-key")?.text == response.text)
+}

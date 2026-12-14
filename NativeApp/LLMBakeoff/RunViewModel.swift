@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import SwiftData
 
 struct RecoverableRun: Identifiable, Sendable {
     let directory: URL
@@ -52,6 +51,11 @@ final class RunViewModel {
     private var responseIndex: [ResponseKey: StoredResponse] = [:]
     var responses: [StoredResponse] { Array(responseIndex.values) }
     private var savedManifest: RunManifest?
+    var requestedContext: Int? { savedManifest?.requestedContextTokens }
+    var responseLimit: Int? { savedManifest?.generationMaxTokens }
+    var checkedModels: [RunModel] {
+        savedManifest?.models.filter { $0.warmupSeconds != nil || $0.truncationWarning != nil || $0.attemptedContextTokens != nil } ?? []
+    }
     var latestResponse: StoredResponse?
     var warmups: [String: Double] = [:]
     var warmupFailures = Set<String>()
@@ -62,21 +66,43 @@ final class RunViewModel {
     var recoverableRuns: [RecoverableRun] = []
     private var task: Task<Void, Never>?
     private let coordinator = RunCoordinator()
-    private let responseCache: ResponseCache?
+    private var responseCache: ResponseCache?
+    private let inMemory: Bool
+    private let preferences: UserDefaults
     private let runsRoot: URL?
+    private(set) var dataFolder: AppDataFolder
+    private var scanID: UUID?
 
     init(inMemory: Bool = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil,
-         runsRoot: URL? = nil) {
+         runsRoot: URL? = nil, preferences: UserDefaults = .standard) {
         self.runsRoot = runsRoot
+        self.inMemory = inMemory
+        self.preferences = preferences
+        dataFolder = AppDataFolder(preferences: preferences)
+    }
+
+    func setDataFolder(_ url: URL?) throws {
+        guard canStart else { throw CatalogError.invalid("Return to New Test before changing the data folder.") }
+        let folder = AppDataFolder(root: url ?? AppDataFolder.standard)
+        try folder.checkAccess()
+        guard dataFolder != folder else { return }
+        preferences.set(url?.path, forKey: AppDataFolder.preference)
+        responseCache = nil
+        cacheMessage = nil
+        scanID = nil
+        recoverableRuns = []
+        dataFolder = folder
+    }
+
+    private func cacheIfEnabled(_ enabled: Bool) -> ResponseCache? {
+        guard enabled else { return nil }
+        if let responseCache { return responseCache }
         do {
-            let schema = Schema(versionedSchema: RunIndexSchemaV1.self)
-            let container = try ModelContainer(for: schema, migrationPlan: RunIndexMigrationPlan.self,
-                                               configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)])
-            responseCache = ResponseCache(modelContainer: container)
+            responseCache = try ResponseCache.open(in: inMemory ? nil : dataFolder)
         } catch {
-            responseCache = nil
             cacheMessage = "Response cache unavailable: \(error.localizedDescription)"
         }
+        return responseCache
     }
 
     var summaries: [ModelMetrics] {
@@ -86,25 +112,39 @@ final class RunViewModel {
 
     private func defaultRunStore() throws -> RunStore {
         if let runsRoot { return RunStore(root: runsRoot) }
-        let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-            appropriateFor: nil, create: true)
-        return RunStore(root: support.appendingPathComponent("LLM Bakeoff/Runs", isDirectory: true))
+        try dataFolder.checkAccess()
+        return RunStore(root: dataFolder.runs)
     }
 
     func findInterruptedRuns() async {
+        let id = UUID()
+        scanID = id
         do {
             let store = try defaultRunStore()
-            recoverableRuns = try await Task.detached {
+            let runs = try await Task.detached {
                 try store.interruptedRuns().map { RecoverableRun(directory: $0.directory, manifest: $0.manifest) }
             }.value
+            if scanID == id { recoverableRuns = runs }
         } catch {
+            guard scanID == id else { return }
+            recoverableRuns = []
             cacheMessage = "Could not find interrupted tests: \(error.localizedDescription)"
         }
     }
 
+    func clearInterruptedRuns(_ confirmed: [RecoverableRun]) async throws {
+        guard canStart else { throw CatalogError.invalid("A test is already open.") }
+        let id = try reserveOperation()
+        defer { releaseOperation(id) }
+        let store = try defaultRunStore()
+        let result = await Task.detached { try store.clearInterrupted(confirmed) }.result
+        await findInterruptedRuns()
+        try result.get()
+    }
+
     func start(
         questionSet: QuestionSet, models: [LocalModel], provider: String, runtime: LocalRuntime,
-        provenance: QuestionSelectionProvenance, reuseCache: Bool, operation id: UUID
+        provenance: QuestionSelectionProvenance, responseLimit: Int, contextSize: Int = 0, reuseCache: Bool, operation id: UUID
     ) async throws {
         guard operation == id, state == .ready else { throw CatalogError.invalid("The test is no longer ready to start.") }
         _ = try questionSet.runnable()
@@ -112,14 +152,17 @@ final class RunViewModel {
             throw CatalogError.invalid("Cannot confirm image support for \(unsupported.id). Select a vision model.")
         }
         let defaults = try GenerationDefaults.load()
-        let maxTokens: Int
-        if case .number(let value) = defaults.generation["max_tokens"] { maxTokens = Int(value) }
-        else { maxTokens = 8192 }
+        guard responseLimit == 0 || GenerationDefaults.responseLimits.contains(responseLimit) else {
+            throw CatalogError.invalid("Select a response limit in Settings.")
+        }
+        guard contextSize == 0 || GenerationDefaults.contextSizes.contains(contextSize) else {
+            throw CatalogError.invalid("Select a context size in Settings.")
+        }
         let runModels = models.map { model in
             let id = provider == "unsloth" ? "unsloth-studio/" + model.id : model.id
             let safeID = String(id.replacingOccurrences(of: #"[^\w\-.]"#, with: "_", options: .regularExpression).prefix(200))
             return RunModel(id: id, safeID: safeID, queried: false, queryID: model.id,
-                provider: provider, generationParameters: LocalRuntime.effectiveParameters(defaults.parameters(for: model.id), isUnsloth: provider == "unsloth"),
+                provider: provider, generationParameters: LocalRuntime.effectiveParameters(defaults.parameters(for: model.id, responseLimit: responseLimit), isUnsloth: provider == "unsloth"),
                 artifactFingerprint: model.fingerprint(vision: questionSet.isVision))
         }
         guard Set(runModels.map(\.safeID)).count == runModels.count else {
@@ -127,9 +170,10 @@ final class RunViewModel {
         }
         let store = try defaultRunStore()
         let directory = try await Task.detached {
-            try store.create(questions: questionSet, models: runModels, maxTokens: maxTokens,
+            try store.create(questions: questionSet, models: runModels, maxTokens: responseLimit,
                              provenance: provenance, providerHost: runtime.baseURL.absoluteString,
-                             systemPrompts: defaults.systemPrompts, validation: defaults.validation)
+                             systemPrompts: defaults.systemPrompts, validation: defaults.validation,
+                             contextTokens: contextSize == 0 ? nil : contextSize)
         }.value
         resumeIdentityWarning = provider == "lm-studio"
             ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
@@ -260,7 +304,7 @@ final class RunViewModel {
             defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
             do {
                 try await coordinator.execute(directory: directory, store: store, client: runtime,
-                                              defaults: defaults, cache: responseCache, reuseCache: reuseCache) { event in
+                                              defaults: defaults, cache: cacheIfEnabled(reuseCache), reuseCache: reuseCache) { event in
                     await self.handle(event, operation: id)
                 }
                 state = .inferenceComplete
@@ -312,7 +356,10 @@ final class RunViewModel {
             currentQuestion = question
             self.total = total
             message = "Question \(index) of \(total)"
-        case let .warmed(model):
+        case let .modelUpdated(model):
+            if let index = savedManifest?.models.firstIndex(where: { $0.id == model.id }) {
+                savedManifest?.models[index] = model
+            }
             warmups[model.id] = model.warmupSeconds
             if model.warmupError == nil { warmupFailures.remove(model.id) }
             else { warmupFailures.insert(model.id) }

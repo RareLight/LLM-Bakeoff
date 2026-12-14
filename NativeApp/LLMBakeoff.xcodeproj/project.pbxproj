@@ -5,8 +5,10 @@
 	};
 	objectVersion = 71;
 	objects = {
-		B00000000000000000000001 /* vision */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vision; path = ../vision; sourceTree = "<group>"; };
-		B00000000000000000000002 /* vision in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001; };
+
+/* Begin PBXBuildFile section */
+		B00000000000000000000002 /* vision in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001 /* vision */; };
+/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		A00000000000000000000029 /* PBXContainerItemProxy */ = {
@@ -21,14 +23,15 @@
 /* Begin PBXFileReference section */
 		A00000000000000000000008 /* LLM Bakeoff.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "LLM Bakeoff.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000022 /* LLMBakeoffUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = LLMBakeoffUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A00000000000000000000032 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = BenchmarkCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000032 /* BenchmarkCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = BenchmarkCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000000000000000000001 /* vision */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vision; path = ../vision; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A00000000000000000000006 /* LLMBakeoff */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LLMBakeoff; sourceTree = "<group>"; };
 		A00000000000000000000007 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Resources; sourceTree = "<group>"; };
 		A00000000000000000000020 /* LLMBakeoffUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LLMBakeoffUITests; sourceTree = "<group>"; };
-		A00000000000000000000033 = {isa = PBXFileSystemSynchronizedRootGroup; path = LLMBakeoffTests; sourceTree = "<group>"; };
+		A00000000000000000000033 /* LLMBakeoffTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LLMBakeoffTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,7 +49,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000035 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A00000000000000000000035 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,7 +66,7 @@
 				A00000000000000000000007 /* Resources */,
 				B00000000000000000000001 /* vision */,
 				A00000000000000000000020 /* LLMBakeoffUITests */,
-				A00000000000000000000033,
+				A00000000000000000000033 /* LLMBakeoffTests */,
 				A00000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -67,7 +76,7 @@
 			children = (
 				A00000000000000000000008 /* LLM Bakeoff.app */,
 				A00000000000000000000022 /* LLMBakeoffUITests.xctest */,
-				A00000000000000000000032,
+				A00000000000000000000032 /* BenchmarkCoreTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,7 +125,26 @@
 			productReference = A00000000000000000000022 /* LLMBakeoffUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		A00000000000000000000031 = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000036; buildPhases = (A00000000000000000000034, A00000000000000000000035); buildRules = (); dependencies = (A00000000000000000000028); fileSystemSynchronizedGroups = (A00000000000000000000033); name = BenchmarkCoreTests; productName = BenchmarkCoreTests; productReference = A00000000000000000000032; productType = "com.apple.product-type.bundle.unit-test"; };
+		A00000000000000000000031 /* BenchmarkCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000036 /* Build configuration list for PBXNativeTarget "BenchmarkCoreTests" */;
+			buildPhases = (
+				A00000000000000000000034 /* Sources */,
+				A00000000000000000000035 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000028 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A00000000000000000000033 /* LLMBakeoffTests */,
+			);
+			name = BenchmarkCoreTests;
+			productName = BenchmarkCoreTests;
+			productReference = A00000000000000000000032 /* BenchmarkCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -141,7 +169,7 @@
 			targets = (
 				A00000000000000000000005 /* LLM Bakeoff */,
 				A00000000000000000000021 /* LLMBakeoffUITests */,
-				A00000000000000000000031,
+				A00000000000000000000031 /* BenchmarkCoreTests */,
 			);
 		};
 /* End PBXProject section */
@@ -172,7 +200,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A00000000000000000000034 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A00000000000000000000034 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -187,35 +221,35 @@
 		A00000000000000000000013 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				SDKROOT = macosx;
-				ALWAYS_SEARCH_USER_PATHS = NO;
 			};
 			name = Debug;
 		};
 		A00000000000000000000014 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				SDKROOT = macosx;
-				ALWAYS_SEARCH_USER_PATHS = NO;
 			};
 			name = Release;
 		};
 		A00000000000000000000015 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ENABLE_TESTABILITY = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				ARCHS = arm64;
 				CODE_SIGNING_ALLOWED = NO;
+				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "LLM Bakeoff";
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.app;
-				PRODUCT_NAME = "LLM Bakeoff";
 				PRODUCT_MODULE_NAME = BenchmarkCore;
+				PRODUCT_NAME = "LLM Bakeoff";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 			};
@@ -231,8 +265,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "LLM Bakeoff";
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.app;
-				PRODUCT_NAME = "LLM Bakeoff";
 				PRODUCT_MODULE_NAME = BenchmarkCore;
+				PRODUCT_NAME = "LLM Bakeoff";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 			};
@@ -266,8 +300,32 @@
 			};
 			name = Release;
 		};
-		A00000000000000000000037 = {isa = XCBuildConfiguration; name = Debug; buildSettings = { ARCHS = arm64; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = BenchmarkCoreTests; PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.coretests; SWIFT_VERSION = 6.0; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LLM Bakeoff.app/Contents/MacOS/LLM Bakeoff"; BUNDLE_LOADER = "$(TEST_HOST)"; }; };
-		A00000000000000000000038 = {isa = XCBuildConfiguration; name = Release; buildSettings = { ARCHS = arm64; GENERATE_INFOPLIST_FILE = YES; PRODUCT_NAME = BenchmarkCoreTests; PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.coretests; SWIFT_VERSION = 6.0; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LLM Bakeoff.app/Contents/MacOS/LLM Bakeoff"; BUNDLE_LOADER = "$(TEST_HOST)"; }; };
+		A00000000000000000000037 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.coretests;
+				PRODUCT_NAME = BenchmarkCoreTests;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LLM Bakeoff.app/Contents/MacOS/LLM Bakeoff";
+			};
+			name = Debug;
+		};
+		A00000000000000000000038 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.llmbakeoff.coretests;
+				PRODUCT_NAME = BenchmarkCoreTests;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LLM Bakeoff.app/Contents/MacOS/LLM Bakeoff";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -298,7 +356,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A00000000000000000000036 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000037, A00000000000000000000038); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A00000000000000000000036 /* Build configuration list for PBXNativeTarget "BenchmarkCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000037 /* Debug */,
+				A00000000000000000000038 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 	};
 	rootObject = A00000000000000000000001 /* Project object */;

@@ -23,6 +23,61 @@ import CryptoKit
         app.buttons["Cancel"].click()
     }
 
+    func testDefaultProviderSurvivesTemporarySwitchAndRelaunch() {
+        let app = XCUIApplication()
+        launch(app, host: "http://bakeoff-ui.invalid")
+        let runtime = app.popUpButtons["runtime-provider"]
+        XCTAssertTrue(runtime.waitForExistence(timeout: 5))
+        XCTAssertEqual(runtime.value as? String, "LM Studio")
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 5))
+        model.click()
+        app.typeKey(",", modifierFlags: .command)
+        let picker = app.popUpButtons["default-provider"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.click()
+        app.menuItems["Unsloth Studio"].firstMatch.click()
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertEqual(runtime.value as? String, "Unsloth Studio")
+        XCTAssertFalse(model.exists)
+        XCTAssertFalse(app.buttons["Start Test"].isEnabled)
+        runtime.click()
+        app.menuItems["LM Studio"].firstMatch.click()
+        XCTAssertEqual(runtime.value as? String, "LM Studio")
+        app.terminate()
+        app.launch()
+        ensureMainWindow(app)
+        XCTAssertEqual(runtime.value as? String, "Unsloth Studio")
+    }
+
+    func testTextZoomChangesLayoutAndPersists() {
+        let app = XCUIApplication()
+        launch(app, host: "http://bakeoff-ui.invalid")
+        let title = app.staticTexts["New Test"]
+        let body = app.staticTexts["Number of questions"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let list = app.descendants(matching: .any)["models-list"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(list.frame.height, 200)
+        let titleHeight = title.frame.height
+        let bodyHeight = body.frame.height
+        app.typeKey("=", modifierFlags: .command)
+        app.typeKey("=", modifierFlags: .command)
+        XCTAssertGreaterThan(title.frame.height, titleHeight)
+        XCTAssertGreaterThan(body.frame.height, bodyHeight)
+        let enlarged = title.frame.height
+        app.terminate()
+        app.launch()
+        ensureMainWindow(app)
+        XCTAssertEqual(title.frame.height, enlarged, accuracy: 0.5)
+        app.typeKey("-", modifierFlags: .command)
+        XCTAssertLessThan(title.frame.height, enlarged)
+        app.typeKey("0", modifierFlags: .command)
+        XCTAssertEqual(title.frame.height, titleHeight, accuracy: 0.5)
+        XCTAssertEqual(body.frame.height, bodyHeight, accuracy: 0.5)
+    }
+
     func testVisionCorpusScoresLocallyAndRepeatsImages() throws {
         let app = XCUIApplication()
         let root = launch(app, host: "http://bakeoff-ui.invalid")
@@ -43,11 +98,17 @@ import CryptoKit
         XCTAssertTrue(app.buttons["Start Test"].wait(for: \.isEnabled, toEqual: true, timeout: 5), app.debugDescription)
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.buttons["Export ChatGPT Work Handoff…"].exists)
+        XCTAssertFalse(app.menuButtons["Scoring"].exists)
         app.buttons["View Report"].click()
         XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 8))
+        let reportTitle = app.staticTexts["LLM Bakeoff Report"]
+        let originalHeight = reportTitle.frame.height
+        app.typeKey("=", modifierFlags: .command)
+        XCTAssertGreaterThan(reportTitle.frame.height, originalHeight)
+        app.typeKey("0", modifierFlags: .command)
         app.buttons["Done"].click()
-        app.buttons["Run This Question Set Again"].click()
+        app.menuButtons["Run"].click()
+        app.menuItems["Run This Question Set Again"].click()
         XCTAssertTrue(app.staticTexts["Saved question set"].waitForExistence(timeout: 6))
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 20))
@@ -60,7 +121,7 @@ import CryptoKit
     func testMyPhotosUsesSeparateVerifiedQuestionsAndReplays() throws {
         let app = XCUIApplication()
         let root = launch(app, host: "http://bakeoff-ui.invalid")
-        let folder = root.appending(path: "My Photos")
+        let folder = root.deletingLastPathComponent().appending(path: "My Photos")
         try FileManager.default.createDirectory(at: folder.appending(path: "images"), withIntermediateDirectories: true)
         let sample = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appending(path: "vision/images/c3c0082f9ab37f4b.jpg")
@@ -88,7 +149,8 @@ import CryptoKit
         XCTAssertTrue(app.buttons["Start Test"].wait(for: \.isEnabled, toEqual: true, timeout: 5), app.debugDescription)
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 15))
-        app.buttons["Run This Question Set Again"].click()
+        app.menuButtons["Run"].click()
+        app.menuItems["Run This Question Set Again"].click()
         XCTAssertTrue(app.staticTexts["Saved question set"].waitForExistence(timeout: 8))
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 15))
@@ -100,6 +162,111 @@ import CryptoKit
         let snapshot = String(decoding: try XCTUnwrap(snapshots.first), as: UTF8.self)
         XCTAssertTrue(snapshot.contains("photo-001"))
         XCTAssertFalse(snapshot.contains("human_verified"))
+    }
+
+    func testRuntimeDefaultAndSmallContextWarning() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid/tiny")
+        app.typeKey(",", modifierFlags: .command)
+        let picker = app.popUpButtons["response-limit"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), app.debugDescription)
+        picker.click()
+        app.menuItems["Runtime default"].firstMatch.click()
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(app.staticTexts["Response limit: Runtime default"].waitForExistence(timeout: 5))
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        let warning = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Only 256", "Only 256")).firstMatch
+        XCTAssertTrue(warning.waitForExistence(timeout: 10), app.debugDescription)
+        let directory = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: root,
+            includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]).first)
+        let data = try Data(contentsOf: directory.appendingPathComponent("manifest.json"))
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(manifest["generation_max_tokens"] as? Int, 0)
+        let models = try XCTUnwrap(manifest["models"] as? [[String: Any]])
+        let params = try XCTUnwrap(models.first?["generation_params"] as? [String: Any])
+        XCTAssertNil(params["max_tokens"])
+        XCTAssertEqual(models.first?["loaded_context_tokens"] as? Int, 256)
+    }
+
+    func testAppDataFolderControlsNewRuns() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid")
+        let destination = root.deletingLastPathComponent().appending(path: "Benchmarks")
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+        app.typeKey(",", modifierFlags: .command)
+        XCTAssertTrue(app.buttons["Choose Folder…"].waitForExistence(timeout: 5))
+        app.buttons["Choose Folder…"].click()
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(destination.path)
+        app.typeKey(.return, modifierFlags: [])
+        let open = app.buttons["OKButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.click()
+        app.typeKey("w", modifierFlags: .command)
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        XCTAssertTrue(app.staticTexts["1 / 20 responses"].waitForExistence(timeout: 10))
+        let runs = try FileManager.default.contentsOfDirectory(at: destination.appending(path: "Runs"),
+            includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        XCTAssertEqual(runs.count, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+    }
+
+    func testRequestedContextRetriesAtThreeQuartersThenHalf() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid/load")
+        app.typeKey(",", modifierFlags: .command)
+        let picker = app.popUpButtons["model-context"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.click()
+        app.menuItems["16,384 tokens"].firstMatch.click()
+        app.typeKey("w", modifierFlags: .command)
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        XCTAssertTrue(app.staticTexts["1 / 20 responses"].waitForExistence(timeout: 10))
+        let folder = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil,
+                                                                           options: [.skipsHiddenFiles]).first)
+        let data = try Data(contentsOf: folder.appending(path: "manifest.json"))
+        let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let models = try XCTUnwrap(manifest["models"] as? [[String: Any]])
+        XCTAssertEqual(manifest["requested_context_tokens"] as? Int, 16_384)
+        XCTAssertEqual(models.first?["attempted_context_tokens"] as? [Int], [16_384, 12_288, 8_192])
+        XCTAssertEqual(models.first?["loaded_context_tokens"] as? Int, 8_192)
+    }
+
+    func testClearInterruptedRunsRequiresConfirmation() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid")
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        XCTAssertTrue(app.staticTexts["1 / 20 responses"].waitForExistence(timeout: 10))
+        app.buttons["Stop Test"].click()
+        app.buttons["Stop and Save"].click()
+        XCTAssertTrue(app.buttons["Resume Test"].waitForExistence(timeout: 8))
+        app.buttons["New Test"].click()
+        XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5))
+        app.buttons["Clear"].click()
+        app.buttons["Cancel"].click()
+        XCTAssertTrue(app.buttons["Open"].exists)
+        app.buttons["Clear"].click()
+        app.buttons["Move to Trash"].click()
+        XCTAssertTrue(app.buttons["Clear"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil,
+                                                                  options: [.skipsHiddenFiles]).isEmpty)
     }
 
     func testRunStopsResumesRetriesAndRepeatsExactQuestions() throws {
@@ -120,7 +287,7 @@ import CryptoKit
         let files = try FileManager.default.contentsOfDirectory(at: responsesURL, includingPropertiesForKeys: nil)
         let first = try XCTUnwrap(files.first)
         let saved = try Data(contentsOf: first)
-        let requestFile = root.appendingPathComponent(".fixture-requests")
+        let requestFile = root.deletingLastPathComponent().appendingPathComponent(".fixture-requests")
         let inFlight = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             (try? String(contentsOf: requestFile, encoding: .utf8)) == "2"
         }, object: nil)
@@ -144,7 +311,8 @@ import CryptoKit
         XCTAssertEqual(try Data(contentsOf: first), saved)
         XCTAssertEqual(try Data(contentsOf: snapshotURL), original)
 
-        app.buttons["Run This Question Set Again"].click()
+        app.menuButtons["Run"].click()
+        app.menuItems["Run This Question Set Again"].click()
         XCTAssertTrue(app.staticTexts["Saved question set"].waitForExistence(timeout: 5))
         app.buttons["Refresh Models"].click()
         XCTAssertTrue(model.waitForExistence(timeout: 8))
@@ -157,14 +325,17 @@ import CryptoKit
 
     @discardableResult
     private func launch(_ app: XCUIApplication, host: String? = nil) -> URL {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("bakeoff-ui-" + UUID().uuidString)
+        let dataFolder = FileManager.default.temporaryDirectory.appendingPathComponent("bakeoff-ui-" + UUID().uuidString)
+        let root = dataFolder.appending(path: "Runs", directoryHint: .isDirectory)
+        do { try FileManager.default.createDirectory(at: dataFolder, withIntermediateDirectories: false) }
+        catch { XCTFail(error.localizedDescription) }
         let suite = "local.llmbakeoff.ui." + UUID().uuidString
         app.launchEnvironment["BAKEOFF_UI_TEST_RUNS"] = root.path
         app.launchEnvironment["BAKEOFF_UI_TEST_PREFERENCES"] = suite
         if let host { app.launchEnvironment["BAKEOFF_UI_TEST_LM_STUDIO_HOST"] = host }
         addTeardownBlock {
             UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
-            if FileManager.default.fileExists(atPath: root.path) { try FileManager.default.removeItem(at: root) }
+            if FileManager.default.fileExists(atPath: dataFolder.path) { try FileManager.default.removeItem(at: dataFolder) }
         }
         app.launch()
         ensureMainWindow(app)
@@ -207,13 +378,13 @@ import CryptoKit
         let open = app.buttons["OKButton"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         open.click()
-        XCTAssertTrue(app.buttons["Export ChatGPT Work Handoff…"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Import Scored Handoff and Generate Report…"].exists)
+        XCTAssertTrue(app.menuButtons["Scoring"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Try PCC Directly"].exists)
 
         let destination = directory.appendingPathComponent("handoff-destination")
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
-        app.buttons["Export ChatGPT Work Handoff…"].click()
+        app.menuButtons["Scoring"].click()
+        app.menuItems["Export ChatGPT Work Handoff…"].click()
         app.typeKey("g", modifierFlags: [.command, .shift])
         app.typeText(destination.path)
         app.typeKey(.return, modifierFlags: [])
@@ -241,7 +412,8 @@ import CryptoKit
         result["scores"] = [label: ["error": reason]]
         try JSONSerialization.data(withJSONObject: result).write(to: folder.appendingPathComponent("results/0001.json"))
         app.activate()
-        app.buttons["Import Scored Handoff and Generate Report…"].click()
+        app.menuButtons["Scoring"].click()
+        app.menuItems["Import Scored Handoff and Generate Report…"].click()
         app.typeKey("g", modifierFlags: [.command, .shift])
         app.typeText(folder.path)
         app.typeKey(.return, modifierFlags: [])

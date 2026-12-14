@@ -3,11 +3,12 @@ import Foundation
 enum PersonalPhotos {
     static var folder: URL {
         #if DEBUG
-        if let path = ProcessInfo.processInfo.environment["BAKEOFF_UI_TEST_RUNS"] {
-            return URL(filePath: path).appending(path: "My Photos")
+        if let suite = ProcessInfo.processInfo.environment["BAKEOFF_UI_TEST_PREFERENCES"],
+           let preferences = UserDefaults(suiteName: suite) {
+            return AppDataFolder(preferences: preferences).photos
         }
         #endif
-        return URL.applicationSupportDirectory.appending(path: "LLM Bakeoff/My Photos")
+        return AppDataFolder().photos
     }
 
     static func prepare(at root: URL) throws {

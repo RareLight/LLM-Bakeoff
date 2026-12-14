@@ -80,6 +80,9 @@ struct WorkReportImporter: Sendable {
         if manifest.version >= 2 {
             fields["run"] = Data(manifest.runID.utf8)
             fields["generation"] = try encoder.encode(manifest.models.map(\.generationParameters))
+            if let context = manifest.requestedContextTokens {
+                fields["context"] = try encoder.encode(context)
+            }
             fields["prompts"] = try encoder.encode(manifest.systemPrompts)
         }
         return SHA256.hash(data: try encoder.encode(fields)).map { String(format: "%02x", $0) }.joined()

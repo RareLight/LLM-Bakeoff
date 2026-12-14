@@ -3,6 +3,40 @@ import Testing
 import SwiftData
 @testable import BenchmarkCore
 
+@Test(arguments: [[10, 10, 10], [10, 10, 11], [10, 11, 11]])
+func unequalCategorySizesDoNotWeightTheDraw(expected: [Int]) throws {
+    let count = expected.reduce(0, +)
+    let input = try makeSet(sizes: [100, 200, 50])
+    var rng = SamplingGenerator(seed: 42)
+    let sample = try QuestionSampler.sample(from: input, count: count, using: &rng)
+    let allocation = Dictionary(grouping: sample.questions, by: \.category).values.map(\.count).sorted()
+    #expect(allocation == expected)
+    #expect(Set(sample.questions.map(\.id)).count == count)
+}
+
+@Test func medicalSetSupportsBalancedSamplesAndFullRuns() throws {
+    let sets: [QuestionSet] = try decodeFixture("catalog")
+    let pool = try QuestionCatalog(sets: sets).pool(selected: ["medical"]).runnable()
+    let categories: Set<String> = ["medical_knowledge", "medical_differential_diagnosis",
+                                   "medical_decision_making", "medical_patient_education"]
+    var rng = SamplingGenerator(seed: 101)
+    for count in [20, 100] {
+        let sample = try QuestionSampler.sample(from: pool, count: count, using: &rng)
+        let groups = Dictionary(grouping: sample.questions, by: \.category)
+        #expect(Set(groups.keys) == categories)
+        for group in groups.values {
+            #expect(group.count == count / categories.count)
+        }
+    }
+    #expect(Set(pool.questions.map(\.id)) == Set((1...100).map { "m\($0)" }))
+    #expect(Set(pool.questions.map(\.text)).count == 100)
+    for question in pool.questions {
+        #expect(ScoringRubrics.rubric(for: question) == "medical")
+        let note = try #require(ScoringRubrics.graderFields(for: question)["grading_note"]?.string)
+        #expect(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
+    }
+}
+
 @Test func balancedSamplingRedistributesSmallCategories() throws {
     let input = try makeSet(sizes: [1, 10, 10])
     var rng = SystemRandomNumberGenerator()
@@ -46,8 +80,8 @@ import SwiftData
     let catalog = QuestionCatalog(sets: sets)
     let pool = try catalog.pool(selected: Set(sets.compactMap(\.name)), includeToolQuestions: true)
     let runnable = try catalog.pool(selected: Set(sets.compactMap(\.name)))
-    #expect(runnable.questions.count == 1102)
-    #expect(try runnable.runnable().questions.count == 1102)
+    #expect(runnable.questions.count == 1190)
+    #expect(try runnable.runnable().questions.count == 1190)
     #expect(Set(pool.questions.map(ScoringRubrics.rubric)) == ScoringRubrics.identifiers)
     for question in pool.questions {
         let contract = try ScoringRubrics.contract(for: question)
@@ -57,8 +91,8 @@ import SwiftData
         }
     }
     #expect(throws: CatalogError.self) { try pool.runnable() }
-    #expect(pool.questions.count == 1202)
-    #expect(pool.questions.filter { $0.fields["is_medical"] == .bool(true) }.count == 12)
+    #expect(pool.questions.count == 1290)
+    #expect(pool.questions.filter { $0.fields["is_medical"] == .bool(true) }.count == 100)
 }
 
 @Test func importedSetRetainsSourceMetadataAndNumericIDs() throws {

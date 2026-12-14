@@ -52,3 +52,83 @@ import SwiftData
     #expect(throws: CatalogError.self) { try RunStore(root: root).loadSnapshot(in: directory) }
     #expect(try RunStore(root: root).interruptedRuns().isEmpty)
 }
+
+@Test @MainActor func dataFolderSwitchIsPersistentAndLeavesExistingRunsAlone() async throws {
+    let suite = "bakeoff-test-" + UUID().uuidString
+    let preferences = try #require(UserDefaults(suiteName: suite))
+    defer { preferences.removePersistentDomain(forName: suite) }
+    let view = RunViewModel(inMemory: true, preferences: preferences)
+    #expect(view.dataFolder.root == AppDataFolder.standard)
+    let root = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: root) }
+    try view.setDataFolder(root)
+    let restored = RunViewModel(inMemory: true, preferences: preferences)
+    #expect(restored.dataFolder.runs.path == root.appending(path: "Runs").path)
+    #expect(restored.dataFolder.photos.path == root.appending(path: "My Photos").path)
+    #expect(restored.dataFolder.cache.path == root.appending(path: "Responses.store").path)
+    #expect(throws: (any Error).self) { try view.setDataFolder(root.appending(path: "unavailable")) }
+    let store = RunStore(root: restored.dataFolder.runs)
+    let directory = try makeInterrupted(store)
+    await restored.findInterruptedRuns()
+    #expect(restored.recoverableRuns.count == 1)
+    let operation = try restored.reserveOperation()
+    #expect(throws: CatalogError.self) { try restored.setDataFolder(nil) }
+    restored.releaseOperation(operation)
+    try restored.setDataFolder(nil)
+    #expect(restored.recoverableRuns.isEmpty)
+    #expect(AppDataFolder(preferences: preferences).root == AppDataFolder.standard)
+    #expect(try store.loadManifest(in: directory).state == "preparing")
+}
+
+private func makeInterrupted(_ store: RunStore, started: Date = .now) throws -> URL {
+    let source = QuestionSelectionProvenance(mode: "imported", sourceNames: [], requestedCount: 1,
+        categoryAllocation: ["c0": 1], samplingSeed: nil, samplingVersion: nil)
+    return try store.create(questions: makeSet(sizes: [1]), models: [RunModel(id: "test", safeID: "test", queried: false)],
+                            maxTokens: 512, provenance: source, started: started)
+}
+
+@Test func sortableUTCFoldersAreUniqueEvenWithinTheSameMillisecond() throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let time = Date(timeIntervalSince1970: 1_700_000_000.125)
+    let first = try makeInterrupted(store, started: time)
+    let other = try makeInterrupted(store, started: time)
+    let next = try makeInterrupted(store, started: time.addingTimeInterval(1))
+    #expect(first.lastPathComponent == "2023-11-14T22:13:20.125Z")
+    #expect(try store.loadManifest(in: first).startedAt == first.lastPathComponent)
+    #expect(first != other && other.lastPathComponent < next.lastPathComponent)
+    #expect(try store.loadManifest(in: first).runID != store.loadManifest(in: other).runID)
+}
+
+@Test func clearOnlyTrashesConfirmedInactiveUnfinishedRuns() throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let partial = try makeInterrupted(store)
+    let active = try makeInterrupted(store)
+    let changed = try makeInterrupted(store)
+    let completed = try makeInterrupted(store)
+    var done = try store.loadManifest(in: completed)
+    done.state = "inference_complete"
+    try store.saveManifest(done, in: completed)
+    try FileManager.default.createSymbolicLink(at: store.root.appending(path: "link"), withDestinationURL: partial)
+    let list = try store.interruptedRuns().map { RecoverableRun(directory: $0.directory, manifest: $0.manifest) }
+    #expect(list.count == 3)
+    var manifest = try store.loadManifest(in: changed)
+    manifest.state = "complete"
+    try store.saveManifest(manifest, in: changed)
+    let new = try makeInterrupted(store)
+    let lock = try RunLock(directory: active)
+    defer { lock.unlock() }
+    var trashed = [String]()
+    #expect(throws: CatalogError.self) {
+        try store.clearInterrupted(list) { url in
+            trashed.append(url.path)
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+    #expect(trashed == [partial.path])
+    for directory in [new, changed, completed, active] {
+        #expect(FileManager.default.fileExists(atPath: directory.path))
+    }
+}

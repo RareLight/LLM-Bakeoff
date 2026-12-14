@@ -94,6 +94,9 @@ struct ChatMessage: Sendable {
 }
 
 protocol CompletionClient: Sendable {
+    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad
+    func unload(instance: String) async throws
+    func loadedContext(model: String, isUnsloth: Bool) async -> Int?
     func complete(
         model: String, messages: [ChatMessage], parameters: [String: JSONValue], isUnsloth: Bool
     ) async throws -> CompletionResult
@@ -113,9 +116,16 @@ enum RuntimeError: LocalizedError {
     }
 }
 
-enum RuntimeProvider: String, Codable, Hashable, Sendable {
+enum RuntimeProvider: String, Codable, Hashable, Sendable, CaseIterable {
     case lmStudio = "lm-studio"
     case unsloth
+
+    var displayName: String {
+        switch self {
+        case .lmStudio: "LM Studio"
+        case .unsloth: "Unsloth Studio"
+        }
+    }
 }
 
 struct RuntimeEndpoint: Hashable, Sendable {
@@ -150,7 +160,7 @@ struct RuntimeEndpoint: Hashable, Sendable {
     }
 }
 
-private final class RuntimeRedirects: NSObject, URLSessionTaskDelegate {
+final class RuntimeRedirects: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest) async -> URLRequest? {
         guard let original = task.originalRequest?.url, let destination = request.url,
@@ -161,7 +171,61 @@ private final class RuntimeRedirects: NSObject, URLSessionTaskDelegate {
     }
 }
 
+extension CompletionClient {
+    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad { throw RuntimeError.invalidResponse }
+    func unload(instance: String) async throws {}
+    func loadedContext(model: String, isUnsloth: Bool) async -> Int? { nil }
+}
+
+private struct UnslothContext: Decodable {
+    let id: String
+    let loaded: Bool
+    let context_length: Int?
+    let quant: String?
+}
+
+struct LMStudioContexts: Decodable {
+    struct Model: Decodable {
+        struct Instance: Decodable {
+            struct Config: Decodable { let context_length: Int? }
+            let id: String
+            let config: Config?
+        }
+        let key: String
+        let loaded_instances: [Instance]
+    }
+    let models: [Model]
+}
+
 struct LocalRuntime: CompletionClient {
+    // Read the active window after auto-loading. Advertised model maxima can be much larger.
+    func loadedContext(model: String, isUnsloth: Bool) async -> Int? {
+        var probe = request(path: isUnsloth ? "v1/models/\(model)" : "api/v1/models")
+        probe.cachePolicy = .reloadIgnoringLocalCacheData
+        probe.timeoutInterval = 5
+        guard let (data, response) = try? await session.data(for: probe, delegate: redirects),
+              let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
+        let decoder = JSONDecoder()
+        let length: Int?
+        if isUnsloth {
+            guard let row = try? decoder.decode(UnslothContext.self, from: data), row.loaded,
+                  row.id.lowercased() == model.lowercased() else { return nil }
+            if let quant = row.quant, let pin = model.split(separator: ":").dropFirst().first,
+               quant.lowercased() != pin.lowercased() { return nil }
+            length = row.context_length
+        } else {
+            guard let list = try? decoder.decode(LMStudioContexts.self, from: data) else { return nil }
+            let instances = list.models.flatMap(\.loaded_instances)
+            let exact = instances.filter { $0.id == model }
+            let candidates = exact.isEmpty
+                ? list.models.filter { $0.key == model }.flatMap(\.loaded_instances) : exact
+            guard candidates.count == 1 else { return nil }
+            length = candidates.first?.config?.context_length
+        }
+        guard let length, length > 0 else { return nil }
+        return length
+    }
+
     let baseURL: URL
     let token: String?
     var timeoutSeconds: TimeInterval = 720
@@ -178,10 +242,11 @@ struct LocalRuntime: CompletionClient {
             return
         }
         #endif
-        self.session = session ?? .shared
+        self.session = session ?? Self.runtimeSession
     }
 
-    private let redirects = RuntimeRedirects()
+    private static let runtimeSession = URLSession(configuration: .ephemeral)
+    let redirects = RuntimeRedirects()
 
     static func effectiveParameters(_ parameters: [String: JSONValue], isUnsloth: Bool) -> [String: JSONValue] {
         var result: [String: JSONValue] = [:]
@@ -210,7 +275,7 @@ struct LocalRuntime: CompletionClient {
     }
 
     func request(path: String) -> URLRequest {
-        var request = URLRequest(url: baseURL.appending(path: path))
+        var request = URLRequest(url: baseURL.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData)
         if let token, !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         return request
     }
@@ -245,9 +310,15 @@ struct LocalRuntime: CompletionClient {
     }
 
     static func responseError(status: Int, data: Data, token: String?) -> RuntimeError {
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let details = object["error"] as? [String: Any],
-              var message = details["message"] as? String, !message.isEmpty else { return .http(status) }
+        let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let deferred = object?["_deferred_error"] as? [String: Any]
+        let status = deferred?["status_code"] as? Int ?? status
+        let detail = deferred?["detail"] ?? object?["detail"] ?? object?["error"]
+        let fields = detail as? [String: Any]
+        let nested = fields?["error"] as? [String: Any]
+        guard var message = (detail as? String) ?? (fields?["message"] as? String)
+                ?? (nested?["message"] as? String) ?? (object?["message"] as? String),
+              !message.isEmpty else { return .http(status) }
         if let token, !token.isEmpty { message = message.replacingOccurrences(of: token, with: "[redacted]") }
         return .server(status, String(message.prefix(1024)))
     }

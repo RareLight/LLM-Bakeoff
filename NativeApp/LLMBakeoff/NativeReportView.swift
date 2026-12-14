@@ -30,37 +30,39 @@ struct NativeReportView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("LLM Bakeoff Report").font(.largeTitle.bold())
+                    Text("LLM Bakeoff Report").zoomFont(.largeTitle.bold())
                     Text("\(report.questionCount) questions · \(report.models.count) models")
                         .foregroundStyle(.secondary)
-                    Text("Summary").font(.title2.bold())
+                    Text("Summary").zoomFont(.title2.bold())
                     Text(report.overview)
                     Text(report.scoringDescription)
                         .foregroundStyle(.secondary)
-                    Text("Rankings").font(.title2.bold())
+                    Text("Rankings").zoomFont(.title2.bold())
                     Picker("Sort rankings", selection: $rankingSort) {
                         ForEach(RankingSort.allCases, id: \.self) { option in Text(option.rawValue).tag(option) }
                     }.frame(maxWidth: 300)
-                    Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
-                        GridRow {
-                            Text("Model"); Text("Combined"); Text("Points"); Text("Scored / skipped"); Text("First output"); Text("Response"); Text("Wall rate")
-                        }.font(.headline)
-                        Divider().gridCellColumns(7)
-                        ForEach(sortedModels, id: \.id) { model in
+                    ScrollView(.horizontal) {
+                        Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
                             GridRow {
-                                Text(model.id).textSelection(.enabled)
-                                Text("\(model.combinedPercent, format: .number.precision(.fractionLength(1)))%")
-                                Text("\(reportPoints(model.earned)) / \(model.possible)")
-                                Text("\(model.scored) / \(model.skipped)")
-                                if let first = model.medianFirstOutput { Text("\(first, format: .number.precision(.fractionLength(2))) s") } else { Text("—") }
-                                if let elapsed = model.medianResponseTime { Text("\(elapsed, format: .number.precision(.fractionLength(2))) s") } else { Text("—") }
-                                if let rate = model.medianWallRate { Text("\(rate, format: .number.precision(.fractionLength(1))) tok/s") } else { Text("—") }
+                                Text("Model"); Text("Combined"); Text("Points"); Text("Scored / skipped"); Text("First output"); Text("Response"); Text("Wall rate")
+                            }.zoomFont(.headline)
+                            Divider().gridCellColumns(7)
+                            ForEach(sortedModels, id: \.id) { model in
+                                GridRow {
+                                    Text(model.id).textSelection(.enabled)
+                                    Text("\(model.combinedPercent, format: .number.precision(.fractionLength(1)))%")
+                                    Text("\(reportPoints(model.earned)) / \(model.possible)")
+                                    Text("\(model.scored) / \(model.skipped)")
+                                    if let first = model.medianFirstOutput { Text("\(first, format: .number.precision(.fractionLength(2))) s") } else { Text("—") }
+                                    if let elapsed = model.medianResponseTime { Text("\(elapsed, format: .number.precision(.fractionLength(2))) s") } else { Text("—") }
+                                    if let rate = model.medianWallRate { Text("\(rate, format: .number.precision(.fractionLength(1))) tok/s") } else { Text("—") }
+                                }
                             }
                         }
                     }
                     let plotted = report.models.filter { $0.medianWallRate != nil }
                     if !plotted.isEmpty {
-                        Text("Performance efficiency").font(.title2.bold())
+                        Text("Performance efficiency").zoomFont(.title2.bold())
                         Text(PerformanceSummary.explanation)
                             .foregroundStyle(.secondary)
                         Chart(plotted, id: \.id) { model in
@@ -74,7 +76,7 @@ struct NativeReportView: View {
                         .accessibilityLabel("Combined score versus median completion tokens per second")
                     }
                     if let scoring = report.scoringVersion, let ranking = report.rankingVersion {
-                        Text("Ranking policy").font(.title2.bold())
+                        Text("Ranking policy").zoomFont(.title2.bold())
                         Text("Scoring version \(scoring) · Ranking version \(ranking)")
                         Text(RankingPolicy.explanation).foregroundStyle(.secondary)
                         ForEach(report.models, id: \.id) { model in
@@ -86,7 +88,7 @@ struct NativeReportView: View {
                             }
                         }
                     }
-                    Text("Categories").font(.title2.bold())
+                    Text("Categories").zoomFont(.title2.bold())
                     ForEach(report.models, id: \.id) { model in
                         DisclosureGroup(model.id) {
                             if let vision = model.vision { Text(vision.summary) }
@@ -102,7 +104,7 @@ struct NativeReportView: View {
                             }
                         }
                     }
-                    Text("Questions").font(.title2.bold())
+                    Text("Questions").zoomFont(.title2.bold())
                     ForEach(report.questions, id: \.id) { question in
                         DisclosureGroup("\(question.id) · \(question.category) · \(question.rubric)") {
                             VStack(alignment: .leading, spacing: 10) {
@@ -111,7 +113,7 @@ struct NativeReportView: View {
                                 ForEach(question.answers, id: \.model) { answer in
                                     VStack(alignment: .leading, spacing: 4) {
                                         HStack {
-                                            Text(answer.model).font(.headline)
+                                            Text(answer.model).zoomFont(.headline)
                                             Spacer()
                                             if let earned = answer.earned { Text("\(reportPoints(earned)) / \(answer.possible)") }
                                             else { Text("Skipped · 0 / \(answer.possible)") }
@@ -127,6 +129,7 @@ struct NativeReportView: View {
                     }
                 }.padding(24).frame(maxWidth: .infinity, alignment: .leading)
             }
+            .zoomFont(.body)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
@@ -141,7 +144,7 @@ struct VisionPreview: View {
         HStack(alignment: .top) {
             ForEach(images.indices, id: \.self) { index in
                 VStack {
-                    if images.count > 1 { Text("Image \(index + 1)").font(.caption) }
+                    if images.count > 1 { Text("Image \(index + 1)").zoomFont(.caption) }
                     Image(nsImage: images[index])
                         .resizable().scaledToFit()
                         .frame(maxHeight: height)

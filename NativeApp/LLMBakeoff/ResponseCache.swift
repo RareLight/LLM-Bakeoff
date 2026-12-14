@@ -13,6 +13,19 @@ private struct CacheIdentity: Encodable {
 
 @ModelActor
 actor ResponseCache {
+    static func open(in folder: AppDataFolder?) throws -> ResponseCache {
+        let schema = Schema(versionedSchema: RunIndexSchemaV1.self)
+        let config: ModelConfiguration
+        if let folder {
+            try folder.checkAccess()
+            config = ModelConfiguration(schema: schema, url: folder.cache, cloudKitDatabase: .none)
+        } else {
+            config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        }
+        let container = try ModelContainer(for: schema, migrationPlan: RunIndexMigrationPlan.self, configurations: [config])
+        return ResponseCache(modelContainer: container)
+    }
+
     func key(provider: String, model: String, question: Question, systemPrompt: String,
              parameters: [String: JSONValue]) throws -> String {
         let encoder = JSONEncoder()

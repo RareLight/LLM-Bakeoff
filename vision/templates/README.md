@@ -4,7 +4,7 @@ Use your own photographs as a separate Vision benchmark. The sample about lemons
 
 ## Add your first photo
 
-1. In **New Test → Vision**, click **My Photos Folder…**. This opens `~/Library/Application Support/LLM Bakeoff/My Photos/` in Finder. The app creates an `images` folder, this guide and `metadata.json` if missing. It preserves existing files.
+1. In **New Test → Vision**, click **My Photos Folder…**. This opens My Photos in the selected app data folder. The examples use the default location. If you changed **Settings → App data**, substitute that folder in both commands. The app creates an `images` folder, this guide and `metadata.json` if missing. It preserves existing files.
 2. Export a copy of a photo as a single JPEG or PNG. Use a neutral filename such as `001.jpg` and place it directly in `images`. Bake in the correct orientation. Remove location, EXIF, captions, watermarks and other unintended clues before verifying. Review the actual exported file. Keep your original elsewhere.
 3. In Terminal run the following command. Change the filename if needed. Copy just the first 64 characters of the output, the lowercase SHA-256 hash, into `sha256`.
 
@@ -21,7 +21,7 @@ Use your own photographs as a separate Vision benchmark. The sample about lemons
 4. Open the local `metadata.json` in a plain-text editor. Keep the `format` value. Replace the example item using the field guide below. Use straight double quotes and no trailing comma. To add questions, duplicate the whole object inside `items`, separating objects with commas. Each item is one scored question. Multiple items may reference the same photograph.
 5. Check the answer and every fact against the exported image, record the review and set `human_verified` to `true`. Save the file. Keep drafts outside the active file. One incomplete entry prevents loading the collection.
 6. Choose **Use My Photos** in Vision. After changing a previously loaded collection, quit and reopen LLM Bakeoff. The app checks the files and opens your categories with up to 20 questions selected. Use **Customize…** for a subset or **Use All** for the full set. **Use Public Benchmark** returns to the original 200.
-7. Confirm the runtime address in Settings, refresh models, choose a vision model and start. Use **View Report** to inspect the expected answer and response. For a fair comparison, choose **Run This Question Set Again** or import the saved run’s `questions.json` via **Use Saved Question Set…**. The authoring file `metadata.json` belongs in My Photos and cannot be imported as a saved run.
+7. Confirm the runtime address in Settings, refresh models, choose a vision model and start. Use **View Report** to inspect the expected answer and response. For a fair comparison, choose **Run → Run This Question Set Again** or import the saved run’s `questions.json` via **Use Saved Question Set…**. The authoring file `metadata.json` belongs in My Photos and cannot be imported as a saved run.
 
 ## Field guide
 

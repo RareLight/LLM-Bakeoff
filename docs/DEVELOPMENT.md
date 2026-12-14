@@ -6,8 +6,8 @@ The app target and shared scheme are in `NativeApp/LLMBakeoff.xcodeproj`. `Nativ
 
 - `NativeApp/Resources/catalog.json` is the text catalog actually bundled with the app. The markdown files in `questions/` are reference sources; there is no native corpus compiler in this repository. Keep the catalog and its tests consistent when editing questions.
 - `NativeApp/Resources/generation-defaults.json` supplies prompts and generation defaults. `scoring-rubrics.json` supplies text scoring rubrics included in handoffs. The app validates imported scoring results before creating reports.
-- `vision/` is a folder resource included by the Xcode project. Manifests, answer keys, images and hashes are required for the public vision corpus and saved-set validation. Preserve the accompanying credits and licenses. The personal photo templates are copied to Application Support when a user opens My Photos.
-- Runs are independent snapshots under Application Support, not repository fixtures. Do not add user data, personal images, local tokens or exported reports to the repository.
+- `vision/` is a folder resource included by the Xcode project. Manifests, answer keys, images and hashes are required for the public vision corpus and saved-set validation. Preserve the accompanying credits and licenses. The personal photo templates are copied into My Photos in the selected app data folder when a user opens My Photos.
+- Runs are independent snapshots in the selected app data folder. The default is Application Support. Do not add user data, personal images, local tokens or exported reports to the repository.
 
 ## Checks
 

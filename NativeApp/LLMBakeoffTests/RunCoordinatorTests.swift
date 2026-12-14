@@ -182,3 +182,162 @@ private actor ResponseEvents {
     let disk = try RunStore.indexedResponses(store.loadResponses(in: run)).mapValues(\.text)
     #expect(await events.texts() == disk)
 }
+
+private actor LimitedContextClient: CompletionClient {
+    private(set) var steps: [String] = []
+    private(set) var requests: [[String: JSONValue]] = []
+
+    func loadedContext(model: String, isUnsloth: Bool) async -> Int? {
+        steps.append("context")
+        return 256
+    }
+
+    func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
+                  isUnsloth: Bool) async throws -> CompletionResult {
+        let warmup = messages.count == 1
+        steps.append(warmup ? "warmup" : "answer")
+        requests.append(parameters)
+        var result = CompletionResult()
+        result.finishReason = "length"
+        result.usage = StreamUsage(promptTokens: 190, completionTokens: 66)
+        return result
+    }
+}
+
+@Test func tinyContextWarnsBeforeQuestionsAndRepeatedCutoffsPersist() async throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let store = RunStore(root: root)
+    let source = QuestionSelectionProvenance(mode: "sampled", sourceNames: [], requestedCount: 3,
+        categoryAllocation: ["c0": 3], samplingSeed: nil, samplingVersion: nil)
+    let model = RunModel(id: "fixture", safeID: "fixture", queried: false, provider: "unsloth",
+                         generationParameters: ["enable_thinking": .bool(false)])
+    let dir = try store.create(questions: makeSet(sizes: [3]), models: [model], maxTokens: 0, provenance: source)
+    let client = LimitedContextClient()
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    try await RunCoordinator().execute(directory: dir, store: store, client: client, defaults: defaults) { event in
+        if case .started(_, _, 1, _) = event {
+            let saved = try? store.loadManifest(in: dir).models.first
+            #expect(saved?.truncationWarning?.contains("256") == true)
+        }
+    }
+    #expect(await client.steps == ["warmup", "context", "answer", "answer", "answer"])
+    let requests = await client.requests
+    #expect(requests.first?["max_tokens"] == .number(1))
+    #expect(requests.dropFirst().allSatisfy { $0["max_tokens"] == nil })
+    let saved = try store.loadManifest(in: dir)
+    #expect(saved.models.first?.loadedContextTokens == 256)
+    #expect(saved.models.first?.truncationWarning?.contains("Three answers") == true)
+    let responses = try store.loadResponses(in: dir)
+    #expect(PerformanceSummary(responses: responses).truncated == 3)
+    #expect(responses.allSatisfy { $0.completionTokens == 66 && $0.finishReason == "length" })
+}
+
+@Test func truncationStreakResetsAndDistinguishesOutputLimitFromContext() {
+    func answer(_ reason: String, _ count: Int?) -> StoredResponse {
+        StoredResponse(questionID: "q", modelID: "m", text: "Partial", finishReason: reason,
+                       elapsedSeconds: nil, firstOutputSeconds: nil, promptTokens: 180,
+                       completionTokens: count, outputTokens: nil, error: nil, cached: false)
+    }
+    var monitor = TruncationMonitor(limit: 8192)
+    #expect(monitor.preflight(context: nil) == nil)
+    #expect(monitor.preflight(context: 16384) == nil)
+    #expect(monitor.preflight(context: 8192) != nil)
+    for count in [74, 75] { #expect(monitor.observe(answer("length", count)) == nil) }
+    #expect(monitor.observe(answer("stop", 74)) == nil)
+    for count in [74, 75] { #expect(monitor.observe(answer("length", count)) == nil) }
+    #expect(monitor.observe(answer("length", 76))?.contains("256 total tokens") == true)
+    #expect(monitor.observe(answer("length", 76)) == nil)
+    for count in [8192, nil] as [Int?] {
+        var next = TruncationMonitor(limit: 8192)
+        for _ in 0..<2 { #expect(next.observe(answer("length", count)) == nil) }
+        let warning = next.observe(answer("length", count))
+        #expect(warning?.contains(count == nil ? "were truncated" : "response limit") == true)
+    }
+}
+
+private actor ContextClient: CompletionClient {
+    let refusals: Int
+    let error: RuntimeError
+    private(set) var sizes: [Int] = []
+    private(set) var queries: [String] = []
+    private(set) var unloaded: [String] = []
+
+    init(refusals: Int, error: RuntimeError = .server(400, "A context of this size does not fit in this Mac's unified memory.")) {
+        self.refusals = refusals
+        self.error = error
+    }
+
+    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
+        sizes.append(context)
+        if sizes.count <= refusals { throw error }
+        return ModelLoad(queryID: "instance-1", context: context, unloadAfterUse: true)
+    }
+
+    func unload(instance: String) async throws { unloaded.append(instance) }
+
+    func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
+                  isUnsloth: Bool) async throws -> CompletionResult {
+        queries.append(model)
+        #expect(parameters["max_tokens"] == .number(messages.count == 1 ? 1 : 8192))
+        #expect(parameters["context_length"] == nil)
+        return CompletionResult(content: String(repeating: "Answer ", count: 12), model: model,
+                                finishReason: "stop", identityVerified: true)
+    }
+}
+
+@Test(arguments: [0, 1, 2, 3, 4])
+func contextRetriesOnlyMemoryFailuresAndNeverFallsBackToProviderDefaults(refusals: Int) async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let model = RunModel(id: "fixture", safeID: "fixture", queried: false, provider: "lm-studio",
+                         generationParameters: ["max_tokens": .number(8192)])
+    let source = QuestionSelectionProvenance(mode: "sampled", sourceNames: [], requestedCount: 2,
+        categoryAllocation: ["c0": 2], samplingSeed: nil, samplingVersion: nil)
+    let directory = try store.create(questions: makeSet(sizes: [2]), models: [model], maxTokens: 8192,
+                                     provenance: source, contextTokens: 32_768)
+    let client = refusals == 4 ? ContextClient(refusals: 4, error: .http(401)) : ContextClient(refusals: refusals)
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    try await RunCoordinator().execute(directory: directory, store: store, client: client, defaults: defaults) { _ in }
+    let expected = Array([32_768, 24_576, 16_384].prefix(refusals == 4 ? 1 : refusals + 1))
+    #expect(await client.sizes == expected)
+    let saved = try store.loadManifest(in: directory)
+    #expect(saved.requestedContextTokens == 32_768)
+    #expect(saved.models.first?.attemptedContextTokens == expected)
+    let responses = try store.loadResponses(in: directory)
+    #expect(responses.count == 2)
+    if refusals < 3 {
+        #expect(saved.models.first?.loadedContextTokens == expected.last)
+        #expect(await client.queries == Array(repeating: "instance-1", count: 3))
+        #expect(await client.unloaded == ["instance-1"])
+        #expect(responses.allSatisfy { $0.error == nil })
+    } else {
+        #expect(saved.models.first?.warmupError != nil)
+        #expect(await client.queries.isEmpty)
+        #expect(responses.allSatisfy { $0.error != nil })
+    }
+}
+
+@Test func contextOverridesDoNotReuseDefaultOrReducedWindowAnswers() async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let model = RunModel(id: "fixture", safeID: "fixture", queried: false, provider: "unsloth",
+                         generationParameters: ["max_tokens": .number(8192)], artifactFingerprint: "verified")
+    let source = QuestionSelectionProvenance(mode: "sampled", sourceNames: [], requestedCount: 1,
+        categoryAllocation: ["c0": 1], samplingSeed: nil, samplingVersion: nil)
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    let cache = try ResponseCache.open(in: nil)
+    func run(context: Int?, refusals: Int) async throws -> Bool {
+        let directory = try store.create(questions: makeSet(sizes: [1]), models: [model], maxTokens: 8192,
+                                         provenance: source, contextTokens: context)
+        let client = ContextClient(refusals: refusals)
+        try await RunCoordinator().execute(directory: directory, store: store, client: client,
+                                           defaults: defaults, cache: cache) { _ in }
+        return try #require(store.loadResponses(in: directory).first).cached
+    }
+    #expect(try await !run(context: nil, refusals: 0))
+    #expect(try await !run(context: 16_384, refusals: 2))
+    #expect(try await !run(context: 16_384, refusals: 0))
+    #expect(try await run(context: 16_384, refusals: 0))
+    #expect(try await !run(context: 32_768, refusals: 0))
+}

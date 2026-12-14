@@ -23,6 +23,28 @@ final class UITestRuntime: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.badURL))
             return
         }
+        if url.path == "/load/api/v1/models" {
+            send(url: url, body: #"{"models":[{"key":"fixture-model","loaded_instances":[]}]}"#)
+            return
+        }
+        if url.path == "/load/api/v1/models/load" {
+            let body = request.httpBody ?? Self.readBody(request.httpBodyStream)
+            let fields = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+            if fields?["context_length"] as? Int == 8_192 {
+                send(url: url, body: #"{"status":"loaded","instance_id":"fixture-model","load_config":{"context_length":8192}}"#)
+            } else {
+                send(url: url, status: 400, body: #"{"error":{"message":"Insufficient memory"}}"#)
+            }
+            return
+        }
+        if url.path == "/load/api/v1/models/unload" {
+            send(url: url, body: #"{"instance_id":"fixture-model"}"#)
+            return
+        }
+        if request.httpMethod == "GET", url.path == "/tiny/api/v1/models" {
+            send(url: url, body: #"{"models":[{"key":"fixture-model","loaded_instances":[{"id":"fixture-model","config":{"context_length":256}}]}]}"#)
+            return
+        }
         if request.httpMethod == "GET" {
             send(url: url, body: #"{"data":[{"id":"fixture-model","type":"vlm"},{"id":"text-fixture","type":"llm"}]}"#)
             return
@@ -81,7 +103,7 @@ final class UITestRuntime: URLProtocol, @unchecked Sendable {
 
     private static func nextIndex(in state: String?) -> Int {
         guard let state else { return 0 }
-        let root = URL(filePath: state)
+        let root = URL(filePath: state).deletingLastPathComponent()
         let file = root.appendingPathComponent(".fixture-requests")
         let old = (try? String(contentsOf: file, encoding: .utf8)).flatMap(Int.init) ?? 0
         let index = old + 1

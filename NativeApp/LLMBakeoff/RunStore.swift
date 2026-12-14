@@ -36,6 +36,7 @@ struct RunManifest: Codable, Sendable {
     let systemPrompts: [String: String]?
     var reportFile: String?
     var state: String
+    var requestedContextTokens: Int? = nil
     var validation: [String: JSONValue]? = nil
 
     enum CodingKeys: String, CodingKey {
@@ -43,6 +44,7 @@ struct RunManifest: Codable, Sendable {
         case runID = "run_id", startedAt = "started_at", completedAt = "completed_at"
         case questionsFile = "questions_file", questionCount = "question_count"
         case byQuestionDir = "by_question_dir", scoresDir = "scores_dir", reportsDir = "reports_dir"
+        case requestedContextTokens = "requested_context_tokens"
         case generationMaxTokens = "generation_max_tokens"
         case queryTimeoutSeconds = "query_timeout_seconds"
         case questionFingerprint = "question_fingerprint", questionSelection = "question_selection"
@@ -61,6 +63,9 @@ struct RunModel: Codable, Sendable {
     var generationParameters: [String: JSONValue]? = nil
     var warmupSeconds: Double? = nil
     var warmupError: String? = nil
+    var attemptedContextTokens: [Int]? = nil
+    var loadedContextTokens: Int? = nil
+    var truncationWarning: String? = nil
     var artifactFingerprint: String? = nil
 
     enum CodingKeys: String, CodingKey {
@@ -69,6 +74,8 @@ struct RunModel: Codable, Sendable {
         case queryID = "query_id", generationParameters = "generation_params"
         case warmupSeconds = "warmup_seconds", warmupError = "warmup_error"
         case artifactFingerprint = "artifact_fingerprint"
+        case attemptedContextTokens = "attempted_context_tokens"
+        case loadedContextTokens = "loaded_context_tokens", truncationWarning = "truncation_warning"
     }
 }
 
@@ -102,26 +109,66 @@ struct RunStore: Sendable {
     /// Discover recoverable runs from their authoritative manifests, including after a crash.
     func interruptedRuns() throws -> [(directory: URL, manifest: RunManifest)] {
         guard FileManager.default.fileExists(atPath: root.path) else { return [] }
-        let directories = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])
+        let directories = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey])
         return directories.compactMap { directory in
-            guard let manifest = try? loadManifest(in: directory),
-                  ["preparing", "running", "interrupted", "failed", "scoring"].contains(manifest.state),
-                  (try? loadQuestions(in: directory, manifest: manifest)) != nil else { return nil }
+            guard let manifest = recoverableManifest(in: directory) else { return nil }
             return (directory, manifest)
         }.sorted { $0.manifest.startedAt > $1.manifest.startedAt }
+    }
+
+    private func recoverableManifest(in directory: URL) -> RunManifest? {
+        guard let values = try? directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+              values.isDirectory == true, values.isSymbolicLink != true,
+              let manifest = try? loadManifest(in: directory),
+              ["preparing", "running", "interrupted", "failed", "scoring"].contains(manifest.state),
+              (try? loadQuestions(in: directory, manifest: manifest)) != nil else { return nil }
+        return manifest
+    }
+
+    // Only act on the confirmed list. A different window or process may have resumed a run.
+    func clearInterrupted(_ confirmed: [RecoverableRun],
+                          trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) throws {
+        var skipped = 0
+        for saved in confirmed {
+            let directory = root.appending(component: saved.directory.lastPathComponent, directoryHint: .isDirectory)
+            guard directory.standardizedFileURL.path == saved.directory.standardizedFileURL.path,
+                  let lock = try? RunLock(directory: directory) else {
+                skipped += 1
+                continue
+            }
+            defer { lock.unlock() }
+            guard let current = recoverableManifest(in: directory),
+                  current.runID == saved.manifest.runID, current.questionFingerprint == saved.manifest.questionFingerprint,
+                  current.state == saved.manifest.state else {
+                skipped += 1
+                continue
+            }
+            try trash(directory)
+        }
+        if skipped > 0 {
+            throw CatalogError.invalid("Skipped \(skipped) runs that changed, are active or are no longer available.")
+        }
     }
 
     func create(
         questions: QuestionSet, models: [RunModel], maxTokens: Int,
         provenance: QuestionSelectionProvenance, timeoutSeconds: Int = 720, providerHost: String? = nil,
-        systemPrompts: [String: String]? = nil, validation: [String: JSONValue]? = nil
+        systemPrompts: [String: String]? = nil, validation: [String: JSONValue]? = nil,
+        contextTokens: Int? = nil, started: Date = .now
     ) throws -> URL {
         _ = try questions.validated()
         guard !models.isEmpty else { throw CatalogError.invalid("Select at least one model.") }
         let id = UUID().uuidString.lowercased()
-        let dir = root.appendingPathComponent(id, isDirectory: true)
+        let timestamp = started.ISO8601Format(.init(includingFractionalSeconds: true))
         let manager = FileManager.default
-        try manager.createDirectory(at: dir, withIntermediateDirectories: true)
+        try manager.createDirectory(at: root, withIntermediateDirectories: true)
+        var dir = root.appending(path: timestamp, directoryHint: .isDirectory)
+        do {
+            try manager.createDirectory(at: dir, withIntermediateDirectories: false)
+        } catch CocoaError.fileWriteFileExists {
+            dir = root.appending(path: timestamp + "-" + id, directoryHint: .isDirectory)
+            try manager.createDirectory(at: dir, withIntermediateDirectories: false)
+        }
         do {
             for folder in ["by_question", "responses", "scores", "reports", "logs"] {
                 try manager.createDirectory(at: dir.appendingPathComponent(folder), withIntermediateDirectories: true)
@@ -133,12 +180,13 @@ struct RunStore: Sendable {
             let fingerprint = SHA256.hash(data: snapshot).map { String(format: "%02x", $0) }.joined()
             var rules = validation ?? [:]
             if questions.isVision { rules["min_response_chars"] = .number(1) }
-            let manifest = RunManifest(version: 2, runID: id, startedAt: ISO8601DateFormatter().string(from: Date()),
+            let manifest = RunManifest(version: 2, runID: id, startedAt: timestamp,
                 questionsFile: "questions.json", questionCount: questions.questions.count, models: models,
                 byQuestionDir: "by_question", scoresDir: "scores", reportsDir: "reports",
                 generationMaxTokens: maxTokens, queryTimeoutSeconds: timeoutSeconds, questionFingerprint: fingerprint,
                 questionSelection: provenance, providerHost: providerHost, systemPrompts: systemPrompts,
-                reportFile: nil, state: "preparing", validation: questions.isVision ? rules : validation)
+                reportFile: nil, state: "preparing", requestedContextTokens: contextTokens,
+                validation: questions.isVision ? rules : validation)
             try encoder.encode(manifest).write(to: dir.appendingPathComponent("manifest.json"), options: .atomic)
         } catch {
             try? manager.removeItem(at: dir)
@@ -184,6 +232,7 @@ struct RunStore: Sendable {
             RunManifest.self, from: Data(contentsOf: directory.appendingPathComponent("manifest.json"))
         )
         guard (1...2).contains(manifest.version),
+              manifest.requestedContextTokens.map({ GenerationDefaults.contextSizes.contains($0) }) ?? true,
               manifest.questionCount > 0, !manifest.models.isEmpty,
               Set(manifest.models.map(\.id)).count == manifest.models.count,
               Set(manifest.models.map(\.safeID)).count == manifest.models.count else {
