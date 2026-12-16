@@ -271,10 +271,10 @@ private actor ContextClient: CompletionClient {
     func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
         sizes.append(context)
         if sizes.count <= refusals { throw error }
-        return ModelLoad(queryID: "instance-1", context: context, unloadAfterUse: true)
+        return ModelLoad(queryID: "instance-1", context: context, isUnsloth: isUnsloth)
     }
 
-    func unload(instance: String) async throws { unloaded.append(instance) }
+    func unload(instance: String, isUnsloth: Bool) async throws { unloaded.append(instance) }
 
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
                   isUnsloth: Bool) async throws -> CompletionResult {
@@ -340,4 +340,24 @@ func contextRetriesOnlyMemoryFailuresAndNeverFallsBackToProviderDefaults(refusal
     #expect(try await !run(context: 16_384, refusals: 0))
     #expect(try await run(context: 16_384, refusals: 0))
     #expect(try await !run(context: 32_768, refusals: 0))
+}
+
+@Test(arguments: [RuntimeError.http(409), .server(409, "Unsloth is no longer idle.")])
+func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict: RuntimeError) async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let models = ["one", "two"].map { RunModel(id: $0, safeID: $0, queried: false, provider: "unsloth") }
+    let source = QuestionSelectionProvenance(mode: "sampled", sourceNames: [], requestedCount: 2,
+        categoryAllocation: ["c0": 2], samplingSeed: nil, samplingVersion: nil)
+    let dir = try store.create(questions: makeSet(sizes: [2]), models: models, maxTokens: 8192,
+                               provenance: source, contextTokens: 65_536)
+    let client = ContextClient(refusals: 2, error: conflict)
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    await #expect(throws: CatalogError.self) {
+        try await RunCoordinator().execute(directory: dir, store: store, client: client, defaults: defaults) { _ in }
+    }
+    #expect(await client.sizes == [65_536])
+    #expect(await client.queries.isEmpty)
+    #expect(try store.loadResponses(in: dir).isEmpty)
+    #expect(try store.loadManifest(in: dir).state == "interrupted")
 }

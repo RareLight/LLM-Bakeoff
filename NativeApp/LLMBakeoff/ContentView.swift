@@ -49,7 +49,6 @@ struct ContentView: View {
     @Bindable var run: RunViewModel
     @State private var confirmStop = false
     @State private var showingReport = false
-    @State private var showingRunImporter = false
     @State private var showingHandoffDestination = false
     @State private var showingScoredHandoff = false
     @State private var handoffURL: URL?
@@ -160,7 +159,7 @@ struct ContentView: View {
                 }
                 HStack {
                     Button("Use Saved Question Set…", systemImage: "doc", action: { showingImporter = true })
-                    Button("Open Saved Run…", systemImage: "folder", action: { showingRunImporter = true })
+                    Button("Open Saved Run…", systemImage: "folder", action: chooseSavedRun)
                         .keyboardShortcut("o")
                 }
                 .disabled(!run.canOpen)
@@ -202,6 +201,8 @@ struct ContentView: View {
                     }.padding(6)
                 }
                 .disabled(!run.canStart)
+                Text("Before each load, Bakeoff unloads all models on the selected server, including models loaded by other apps.")
+                    .zoomFont(.caption).foregroundStyle(.secondary)
                 Toggle("Reuse compatible cached responses", isOn: $reuseCache)
                 if reuseCache {
                     Text("Reuse assumes the server has loaded the current cached model files. Restart or reload the model after changing them.")
@@ -277,7 +278,7 @@ struct ContentView: View {
                                         Text("Warmup: \(value, format: .number.precision(.fractionLength(2))) s")
                                     }
                                     if run.warmupFailures.contains(summary.id) {
-                                        Text("Warmup failed; timing may include loading")
+                                        Text("Load or warmup failed")
                                     }
                                     if let value = summary.medianFirstOutput {
                                         Text("Median first output: \(value, format: .number.precision(.fractionLength(2))) s")
@@ -422,12 +423,6 @@ struct ContentView: View {
                 }
             } catch { errorMessage = error.localizedDescription }
         }
-        .fileImporter(isPresented: $showingRunImporter, allowedContentTypes: [.folder]) { result in
-            do {
-                let directory = try result.get()
-                Task { await openRun(directory) }
-            } catch { errorMessage = error.localizedDescription }
-        }
         .fileImporter(isPresented: $showingHandoffDestination, allowedContentTypes: [.folder]) { result in
             do {
                 guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
@@ -561,6 +556,25 @@ struct ContentView: View {
                           responseLimit: responseLimit, contextSize: contextSize, reuseCache: reuseCache, operation: operation)
             launched = true
         } catch { errorMessage = error.localizedDescription }
+    }
+
+    static func savedRunPanel() -> NSOpenPanel {
+        let panel = NSOpenPanel()
+        panel.message = "Choose the saved run folder containing manifest.json."
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        return panel
+    }
+
+    private func chooseSavedRun() {
+        guard let window = NSApp.keyWindow else { return }
+        let panel = Self.savedRunPanel()
+        panel.beginSheetModal(for: window) { response in
+            guard response == .OK, let directory = panel.url else { return }
+            Task { await openRun(directory) }
+        }
     }
 
     private func openRun(_ directory: URL) async {

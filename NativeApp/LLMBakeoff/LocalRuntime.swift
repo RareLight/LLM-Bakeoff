@@ -94,8 +94,9 @@ struct ChatMessage: Sendable {
 }
 
 protocol CompletionClient: Sendable {
+    func prepareForLoad(model: String, isUnsloth: Bool) async throws -> String
     func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad
-    func unload(instance: String) async throws
+    func unload(instance: String, isUnsloth: Bool) async throws
     func loadedContext(model: String, isUnsloth: Bool) async -> Int?
     func complete(
         model: String, messages: [ChatMessage], parameters: [String: JSONValue], isUnsloth: Bool
@@ -172,8 +173,6 @@ final class RuntimeRedirects: NSObject, URLSessionTaskDelegate {
 }
 
 extension CompletionClient {
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad { throw RuntimeError.invalidResponse }
-    func unload(instance: String) async throws {}
     func loadedContext(model: String, isUnsloth: Bool) async -> Int? { nil }
 }
 

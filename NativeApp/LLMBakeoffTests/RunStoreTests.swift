@@ -95,11 +95,36 @@ private func makeInterrupted(_ store: RunStore, started: Date = .now) throws -> 
     let first = try makeInterrupted(store, started: time)
     let other = try makeInterrupted(store, started: time)
     let next = try makeInterrupted(store, started: time.addingTimeInterval(1))
-    #expect(first.lastPathComponent == "2023-11-14T22:13:20.125Z")
-    #expect(try store.loadManifest(in: first).startedAt == first.lastPathComponent)
+    #expect(first.lastPathComponent == "2023-11-14T22-13-20.125Z")
+    #expect(other.lastPathComponent.hasPrefix("2023-11-14T22-13-20.125Z-"))
+    #expect(try store.loadManifest(in: first).startedAt == "2023-11-14T22:13:20.125Z")
     #expect(first != other && other.lastPathComponent < next.lastPathComponent)
     #expect(try store.loadManifest(in: first).runID != store.loadManifest(in: other).runID)
 }
+
+@Test @MainActor func savedRunOpensLegacyDirectoryAndRejectsIndividualFiles() async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let directory = try makeInterrupted(store)
+    let legacy = store.root.appending(component: "2023-11-14T22:13:20.125Z", directoryHint: .isDirectory)
+    try FileManager.default.moveItem(at: directory, to: legacy)
+    let view = RunViewModel(inMemory: true, runsRoot: store.root)
+    await #expect(throws: CatalogError.self) {
+        try await view.open(directory: legacy.appending(component: "manifest.json"))
+    }
+    #expect(view.canOpen)
+    try await view.open(directory: legacy)
+    #expect(view.runDirectory == legacy)
+}
+
+#if !SWIFT_PACKAGE
+@Test @MainActor func savedRunPanelOnlyAcceptsOneDirectory() {
+    let panel = ContentView.savedRunPanel()
+    #expect(panel.canChooseDirectories)
+    #expect(!panel.canChooseFiles)
+    #expect(!panel.allowsMultipleSelection)
+}
+#endif
 
 @Test func clearOnlyTrashesConfirmedInactiveUnfinishedRuns() throws {
     let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))

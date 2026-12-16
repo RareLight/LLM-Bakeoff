@@ -240,6 +240,9 @@ final class RunViewModel {
         let (manifest, questions, index, savedReportURL, savedReport) = try await Task.detached {
             let scoped = directory.startAccessingSecurityScopedResource()
             defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+            guard try directory.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+                throw CatalogError.invalid("Choose the saved run folder containing manifest.json.")
+            }
             let store = RunStore(root: directory.deletingLastPathComponent())
             let (manifest, questions) = try store.loadSnapshot(in: directory)
             let saved = try store.loadResponses(in: directory)

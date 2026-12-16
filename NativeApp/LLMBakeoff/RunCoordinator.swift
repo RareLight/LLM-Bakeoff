@@ -95,7 +95,7 @@ actor RunCoordinator {
         try store.saveManifest(manifest, in: directory)
         let total = manifest.models.count * questions.questions.count
         var index = 0
-        var pendingUnload: String?
+        var pendingUnload: ModelLoad?
         do {
             for modelIndex in manifest.models.indices {
                 try Task.checkCancellation()
@@ -220,9 +220,9 @@ actor RunCoordinator {
                     }
 
                 }
-                if let id = pendingUnload {
-                    await releaseInstance(id, client: client, onEvent: onEvent)
+                if let loaded = pendingUnload {
                     pendingUnload = nil
+                    try await releaseInstance(loaded, client: client)
                 }
             }
             try Task.checkCancellation()
@@ -235,7 +235,10 @@ actor RunCoordinator {
             manifest.completedAt = ISO8601DateFormatter().string(from: Date())
             try store.saveManifest(manifest, in: directory)
         } catch {
-            if let id = pendingUnload { await releaseInstance(id, client: client, onEvent: onEvent) }
+            if let loaded = pendingUnload {
+                do { try await releaseInstance(loaded, client: client) }
+                catch { await onEvent(.warning(error.localizedDescription)) }
+            }
             manifest.state = "interrupted"
             try? store.saveManifest(manifest, in: directory)
             throw error
@@ -245,9 +248,9 @@ actor RunCoordinator {
     private func warmUp(
         _ model: RunModel, parameters: [String: JSONValue], context requested: Int?,
         monitor: TruncationMonitor, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void
-    ) async throws -> (model: RunModel, queryID: String, unload: String?, failure: String?) {
+    ) async throws -> (model: RunModel, queryID: String, unload: ModelLoad?, failure: String?) {
         var failure: String?
-        var pendingUnload: String?
+        var pendingUnload: ModelLoad?
         var query = model.queryID ?? model.id
         let isUnsloth = model.provider == "unsloth"
         await onEvent(.warming(model: model.id))
@@ -261,19 +264,27 @@ actor RunCoordinator {
         updated.truncationWarning = nil
         updated.attemptedContextTokens = nil
         let sizes = requested.map { [$0, $0 - $0 / 4, $0 / 2] } ?? [0]
+        var loadID = query
         for size in sizes {
+            try Task.checkCancellation()
+            let detail = size > 0 ? " with \(size.formatted()) context tokens" : ""
+            await onEvent(.warning("Unloading previous models before loading \(model.id)\(detail)…"))
+            do {
+                loadID = try await client.prepareForLoad(model: loadID, isUnsloth: isUnsloth)
+            } catch {
+                try Task.checkCancellation()
+                throw CatalogError.invalid("Could not clear the runtime before loading \(model.id). \(error.localizedDescription)")
+            }
             try Task.checkCancellation()
             let started = ContinuousClock.now
             do {
-                var loadContext: Int?
                 if size > 0 {
                     updated.attemptedContextTokens = (updated.attemptedContextTokens ?? []) + [size]
-                    await onEvent(.warning("Loading \(model.id) with \(size.formatted()) context tokens…"))
-                    let loaded = try await client.load(model: model.queryID ?? model.id, context: size, isUnsloth: isUnsloth)
-                    query = loaded.queryID
-                    loadContext = loaded.context
-                    pendingUnload = loaded.unloadAfterUse ? query : nil
                 }
+                await onEvent(.warning("Loading \(model.id)\(detail)…"))
+                let loaded = try await client.load(model: loadID, context: size, isUnsloth: isUnsloth)
+                pendingUnload = loaded
+                query = loaded.queryID
                 try Task.checkCancellation()
                 _ = try await client.complete(model: query,
                     messages: [ChatMessage(role: "user", text: "Reply with OK.")],
@@ -281,7 +292,7 @@ actor RunCoordinator {
                 let duration = started.duration(to: .now).components
                 updated.warmupSeconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
                 updated.warmupError = nil
-                let context = await client.loadedContext(model: query, isUnsloth: isUnsloth) ?? loadContext
+                let context = await client.loadedContext(model: query, isUnsloth: isUnsloth) ?? loaded.context
                 updated.loadedContextTokens = context
                 updated.truncationWarning = monitor.preflight(context: context)
                 if size > 0, context != size {
@@ -289,30 +300,37 @@ actor RunCoordinator {
                     updated.truncationWarning = "Requested \(size.formatted()) tokens, but the runtime reported \(actual)."
                 }
             } catch {
-                if let id = pendingUnload {
-                    await releaseInstance(id, client: client, onEvent: onEvent)
+                if let loaded = pendingUnload {
                     pendingUnload = nil
+                    try await releaseInstance(loaded, client: client)
                 }
                 if Task.isCancelled || error is CancellationError { throw CancellationError() }
-                if let runtimeError = error as? RuntimeError, runtimeError.isMemoryRefusal, size != sizes.last {
-                    continue
+                if let runtimeError = error as? RuntimeError {
+                    switch runtimeError {
+                    case _ where runtimeError.isMemoryRefusal:
+                        if size != sizes.last { continue }
+                    case .http(409), .server(409, _):
+                        throw CatalogError.invalid("The runtime is busy. Resume the test when it is idle. \(error.localizedDescription)")
+                    default: break
+                    }
                 }
                 updated.warmupError = error.localizedDescription
-                // A failed explicit load must never fall through to implicit per-question auto-loading.
-                if requested != nil || (error as? RuntimeError)?.isMemoryRefusal == true {
-                    failure = error.localizedDescription
-                } else if case RuntimeError.wrongModel = error {
-                    failure = error.localizedDescription
-                }
+                // Never let a chat request implicitly load after a failed load or released warmup.
+                failure = error.localizedDescription
             }
             break
         }
         return (updated, query, pendingUnload, failure)
     }
 
-    private func releaseInstance(_ id: String, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void) async {
+    private func releaseInstance(_ loaded: ModelLoad, client: any CompletionClient) async throws {
         // Stop Test cancels the benchmark task. Cleanup still needs a live request.
-        do { try await Task.detached { try await client.unload(instance: id) }.value }
-        catch { await onEvent(.warning("Could not unload \(id): \(error.localizedDescription)")) }
+        do {
+            try await Task.detached {
+                try await client.unload(instance: loaded.queryID, isUnsloth: loaded.isUnsloth)
+            }.value
+        } catch {
+            throw CatalogError.invalid("Could not unload \(loaded.queryID). \(error.localizedDescription)")
+        }
     }
 }

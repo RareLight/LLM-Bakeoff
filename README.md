@@ -39,7 +39,11 @@ Use **View → Zoom In** (⌘=), **Zoom Out** (⌘−) or **Actual Size** (⌘0)
 
 In **Settings → New tests → Response limit**, choose a per-answer ceiling from 512 to 131,072 tokens. The default is 8,192. **Runtime default** omits the output limit from benchmark requests and lets the provider decide. The one-token warmup is separate. The run records the limit in its manifest (zero means runtime default). Resuming or retrying uses the saved settings. To change the limit for the same questions, choose **Run → Run This Question Set Again**.
 
-**Settings → New tests → Model context** defaults to **Runtime default**, which leaves model loading to the provider. Choose 1,024–262,144 tokens to request a context window when loading each model. Bakeoff uses [LM Studio’s model load API](https://lmstudio.ai/docs/developer/rest/load) or Unsloth Studio’s `/api/inference/load`. The configured server must support these operations. LM Studio instances created by Bakeoff are released after use. Unsloth may switch the active model.
+**Settings → New tests → Model context** defaults to **Runtime default**, which lets the provider choose the context size. Choose 1,024–262,144 tokens to request a specific window.
+
+**Bakeoff runs one model at a time.** Before each fresh load, including retries, it unloads all models on the selected server, even ones loaded by another app. This can interrupt other work. Bakeoff checks that the server is empty, loads the requested model and unloads it after use. A model with only completed or reusable cached responses requires no runtime changes. If Bakeoff cannot clear the server, it stops and preserves completed answers. Once the server is available, use **Retry Failed Responses** or **Resume Test**.
+
+Both context modes need the provider’s model management API. Bakeoff uses LM Studio’s [list](https://lmstudio.ai/docs/developer/rest/list), [unload](https://lmstudio.ai/docs/developer/rest/unload) and [load](https://lmstudio.ai/docs/developer/rest/load) endpoints or Unsloth Studio’s `/api/inference/status`, `/api/inference/unload` and `/api/inference/load`. Unsloth’s idle check stays enabled during loading.
 
 If the provider refuses a load for lack of memory, Bakeoff retries with 75% and then 50% of the original request. For example, 32,768 becomes 24,576 and then 16,384. This leaves the answer limit unchanged. The run manifest records the request, attempts and reported context. A failed load skips requests for that model and leaves them available for retry. Authentication and other unrelated errors bypass the reductions. **Resume Test** uses the saved request.
 
@@ -80,7 +84,7 @@ To use your own human-verified photos, open **My Photos Folder…** in the Visio
 
 From **New Test**, open **Settings → App data → Choose Folder…** to select the folder for `Runs`, `My Photos` and the optional `Responses.store` cache. **Use Default** returns to `~/Library/Application Support/LLM Bakeoff`. Switching folders leaves existing files in place. Choose the previous folder to see its interrupted runs and verified photo collection again. **Open Saved Run…** can also open an older run directly. Reports and scoring audit copies stay inside their original run. You choose the destination for each exported handoff.
 
-New run folders use UTC timestamps such as `2026-12-14T15:57:34.123Z`. Older UUID folders remain readable. In **Interrupted tests**, **Clear** asks before moving the listed unfinished run folders to Trash. This includes any partial reports inside those folders. Completed runs and separately exported handoffs stay in place.
+New run folders use UTC timestamps such as `2026-12-14T15-57-34.123Z`. In **Open Saved Run…**, select the folder containing `manifest.json`. Older timestamp and UUID folders remain readable. In **Interrupted tests**, **Clear** asks before moving the listed unfinished run folders to Trash. This includes any partial reports inside those folders. Completed runs and separately exported handoffs stay in place.
 
 The app uses macOS preferences for settings and Keychain for tokens. The UI test runner has its own macOS container. The app no longer writes to SwiftData’s generic `default.store` or reuses its cached responses. Existing stores are left untouched.
 

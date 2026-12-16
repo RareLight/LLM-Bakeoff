@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 import SwiftData
 @testable import BenchmarkCore
@@ -224,6 +225,50 @@ func responseLimitOverridesTheBundledDefaultOrDefersToRuntime(isUnsloth: Bool) t
 }
 
 private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
+    struct Slot: Sendable {
+        var loaded: [String] = []
+        var events: [String] = []
+        var contexts: [Int?] = []
+
+        mutating func reply(_ path: String, _ body: [String: JSONValue]) -> (Int, String) {
+            switch path {
+            case "/serial/api/inference/status":
+                guard let id = loaded.first else { return (200, #"{"active_model":null,"loaded":[]}"#) }
+                return (200, #"{"model_identifier":"\#(id)","active_model":"label","loaded":["label"]}"#)
+            case "/serial/api/v1/models":
+                let instances = loaded.map { #"{"id":"\#($0)"}"# }.joined(separator: ",")
+                return (200, #"{"models":[{"key":"other","loaded_instances":[\#(instances)]}]}"#)
+            case "/serial/api/inference/unload", "/serial/api/v1/models/unload":
+                let unsloth = path.contains("/inference/")
+                let id = body[unsloth ? "model_path" : "instance_id"]?.string ?? ""
+                events.append("unload " + id)
+                guard body["force_cancel_active"] != .bool(true), loaded.contains(id) else { return (400, "{}") }
+                if id != "stuck" { loaded.removeAll { $0 == id } }
+                return (200, #"{"status":"unloaded","model":"\#(id)","instance_id":"\#(id)"}"#)
+            case "/serial/api/inference/load", "/serial/api/v1/models/load":
+                let unsloth = path.contains("/inference/")
+                let quant = body["gguf_variant"]?.string ?? ""
+                let id = unsloth ? (body["model_path"]?.string ?? "") + ":" + quant : body["model"]?.string ?? ""
+                events.append("load " + id)
+                guard loaded.isEmpty else { return (409, #"{"detail":"Unsloth is no longer idle. Run the command again."}"#) }
+                if unsloth && body["require_idle"] != .bool(true) { return (400, "{}") }
+                if case .number(let size) = body[unsloth ? "max_seq_length" : "context_length"] {
+                    contexts.append(Int(size))
+                } else { contexts.append(nil) }
+                loaded = [id]
+                return (200, #"{"status":"loaded","instance_id":"\#(id)","gguf_variant":"\#(quant)"}"#)
+            case "/serial/v1/chat/completions":
+                guard let id = loaded.first, body["model"] == .string(id) else {
+                    events.append("unexpected chat")
+                    return (409, "{}")
+                }
+                return (200, #"data: {"model":"\#(id)","choices":[{"delta":{"content":"A complete answer that is sufficiently long to qualify for reuse."},"finish_reason":"stop"}]}"# + "\n\n")
+            default: return (404, "{}")
+            }
+        }
+    }
+    static let slot = OSAllocatedUnfairLock(initialState: Slot())
+
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "load.invalid" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func stopLoading() {}
@@ -243,9 +288,10 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
         }
         let body = try? JSONDecoder().decode([String: JSONValue].self, from: data)
         let reply: String
+        var status = 200
         switch (request.httpMethod, url.path) {
-        case ("GET", "/api/v1/models"):
-            reply = #"{"models":[{"key":"org/test","loaded_instances":[{"id":"original","config":{"context_length":8192}}]}]}"#
+        case (_, let path) where path.hasPrefix("/serial/"):
+            (status, reply) = Self.slot.withLock { $0.reply(path, body ?? [:]) }
         case ("POST", "/api/v1/models/load") where body == [
             "model": .string("org/test"), "context_length": .number(16384), "echo_load_config": .bool(true)
         ]:
@@ -264,24 +310,22 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
             return
         }
-        guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { return }
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else { return }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(reply.utf8))
         client?.urlProtocolDidFinishLoading(self)
     }
 }
 
-@Test func providerLoadsPinQuantizationAndRespectExistingInstances() async throws {
+@Test func providerLoadsPinQuantizationAndUseReturnedInstanceIDs() async throws {
     let config = URLSessionConfiguration.ephemeral
     config.protocolClasses = [LoadFixtureProtocol.self]
     let session = URLSession(configuration: config)
     defer { session.invalidateAndCancel() }
     let runtime = LocalRuntime(baseURL: try #require(URL(string: "http://load.invalid")), token: "fixture", session: session)
-    let reuse = try await runtime.load(model: "org/test", context: 8_192, isUnsloth: false)
-    #expect(reuse.queryID == "original" && !reuse.unloadAfterUse)
-    let fresh = try await runtime.load(model: "original", context: 16_384, isUnsloth: false)
-    #expect(fresh.queryID == "new-instance" && fresh.unloadAfterUse && fresh.context == 16_384)
-    try await runtime.unload(instance: fresh.queryID)
+    let fresh = try await runtime.load(model: "org/test", context: 16_384, isUnsloth: false)
+    #expect(fresh.queryID == "new-instance" && !fresh.isUnsloth && fresh.context == 16_384)
+    try await runtime.unload(instance: fresh.queryID, isUnsloth: fresh.isUnsloth)
     do {
         _ = try await runtime.load(model: "org/test:Q4", context: 16_384, isUnsloth: true)
         Issue.record("Expected a delayed memory refusal")
@@ -290,7 +334,56 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
         #expect(!error.localizedDescription.contains("fixture"))
     }
     let loaded = try await runtime.load(model: "org/test:Q4", context: 12_288, isUnsloth: true)
-    #expect(loaded.context == 12_288 && loaded.queryID == "org/test:Q4" && !loaded.unloadAfterUse)
+    #expect(loaded.context == 12_288 && loaded.queryID == "org/test:Q4" && loaded.isUnsloth)
     #expect(!RuntimeError.server(400, "Context length exceeded").isMemoryRefusal)
     #expect(!RuntimeError.server(403, "Insufficient memory").isMemoryRefusal)
+}
+
+@Test func bothProvidersEjectExternalModelsAndSwitchSerially() async throws {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [LoadFixtureProtocol.self]
+    let session = URLSession(configuration: config)
+    defer { session.invalidateAndCancel() }
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    let source = QuestionSelectionProvenance(mode: "sampled", sourceNames: [], requestedCount: 1,
+        categoryAllocation: ["c0": 1], samplingSeed: nil, samplingVersion: nil)
+    for provider in RuntimeProvider.allCases {
+        let unsloth = provider == .unsloth
+        let ids = unsloth ? ["org/test:Q4", "org/test:Q8"] : ["first", "second"]
+        let models = ids.enumerated().map { index, id in
+            RunModel(id: id, safeID: "m\(index)", queried: false, queryID: id, provider: provider.rawValue)
+        }
+        let initial = unsloth ? ["external"] : ["external", "another"]
+        for context in [nil, 65_536] as [Int?] {
+            LoadFixtureProtocol.slot.withLock { $0 = .init(loaded: initial) }
+            let runtime = LocalRuntime(baseURL: URL(string: "http://load.invalid/serial")!, token: "fixture", session: session)
+            let dir = try store.create(questions: makeSet(sizes: [1]), models: models, maxTokens: 100,
+                                       provenance: source, contextTokens: context)
+            try await RunCoordinator().execute(directory: dir, store: store, client: runtime, defaults: defaults) { _ in }
+            let rows = try store.loadResponses(in: dir)
+            #expect(rows.count == 2 && rows.allSatisfy { $0.error == nil })
+            let state = LoadFixtureProtocol.slot.withLock { $0 }
+            #expect(state.loaded.isEmpty)
+            #expect(state.events == initial.map { "unload " + $0 } + ids.flatMap { ["load " + $0, "unload " + $0] })
+            #expect(state.contexts == [context, context])
+
+            // A fully answered run must not evict a model that arrived later.
+            LoadFixtureProtocol.slot.withLock { $0 = .init(loaded: ["external"]) }
+            try await RunCoordinator().execute(directory: dir, store: store, client: runtime, defaults: defaults) { _ in }
+            #expect(LoadFixtureProtocol.slot.withLock { $0.events }.isEmpty)
+        }
+
+        // A nominally successful unload can leave a resident behind. Never try a load or chat then.
+        LoadFixtureProtocol.slot.withLock { $0 = .init(loaded: ["stuck"]) }
+        let runtime = LocalRuntime(baseURL: URL(string: "http://load.invalid/serial")!, token: "fixture", session: session)
+        let dir = try store.create(questions: makeSet(sizes: [1]), models: models, maxTokens: 100, provenance: source)
+        await #expect(throws: CatalogError.self) {
+            try await RunCoordinator().execute(directory: dir, store: store, client: runtime, defaults: defaults) { _ in }
+        }
+        #expect(LoadFixtureProtocol.slot.withLock { $0.events } == ["unload stuck"])
+        #expect(try store.loadResponses(in: dir).isEmpty)
+        #expect(try store.loadManifest(in: dir).state == "interrupted")
+    }
 }

@@ -23,7 +23,7 @@ final class UITestRuntime: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didFailWithError: URLError(.badURL))
             return
         }
-        if url.path == "/load/api/v1/models" {
+        if url.path.hasSuffix("/api/v1/models") {
             send(url: url, body: #"{"models":[{"key":"fixture-model","loaded_instances":[]}]}"#)
             return
         }
@@ -37,12 +37,13 @@ final class UITestRuntime: URLProtocol, @unchecked Sendable {
             }
             return
         }
-        if url.path == "/load/api/v1/models/unload" {
+        if url.path.hasSuffix("/api/v1/models/unload") {
             send(url: url, body: #"{"instance_id":"fixture-model"}"#)
             return
         }
-        if request.httpMethod == "GET", url.path == "/tiny/api/v1/models" {
-            send(url: url, body: #"{"models":[{"key":"fixture-model","loaded_instances":[{"id":"fixture-model","config":{"context_length":256}}]}]}"#)
+        if url.path.hasSuffix("/api/v1/models/load") {
+            let context = url.path.hasPrefix("/tiny/") ? 256 : 16384
+            send(url: url, body: #"{"status":"loaded","instance_id":"fixture-model","load_config":{"context_length":\#(context)}}"#)
             return
         }
         if request.httpMethod == "GET" {

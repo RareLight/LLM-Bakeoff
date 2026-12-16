@@ -3,7 +3,7 @@ import Foundation
 struct ModelLoad: Sendable {
     let queryID: String
     let context: Int?
-    var unloadAfterUse = false
+    let isUnsloth: Bool
 }
 
 extension RuntimeError {
@@ -23,49 +23,89 @@ extension RuntimeError {
     }
 }
 
+private struct UnslothStatus: Decodable {
+    let model_identifier: String?
+    let active_model: String?
+    let loaded: [String]
+    let serving_checkpoints: [String]?
+    let loading: [String]?
+    let load_in_flight: Bool?
+}
+
 extension LocalRuntime {
+    private func residents(isUnsloth: Bool) async throws -> [(id: String, key: String)] {
+        let (data, response) = try await data(path: isUnsloth ? "api/inference/status" : "api/v1/models")
+        guard let http = response as? HTTPURLResponse else { throw RuntimeError.invalidResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            throw Self.responseError(status: http.statusCode, data: data, token: token)
+        }
+        if isUnsloth {
+            let status = try JSONDecoder().decode(UnslothStatus.self, from: data)
+            guard status.load_in_flight != true, status.loading?.isEmpty != false else {
+                throw CatalogError.invalid("Unsloth is still loading a model. Wait for it to finish and resume the test.")
+            }
+            // A display label can differ from the checkpoint required by /unload.
+            let checkpoints = status.serving_checkpoints ?? []
+            if !checkpoints.isEmpty { return checkpoints.map { ($0, $0) } }
+            if let id = status.model_identifier ?? status.active_model { return [(id, id)] }
+            return status.loaded.map { ($0, $0) }
+        }
+        let list = try JSONDecoder().decode(LMStudioContexts.self, from: data)
+        return list.models.flatMap { row in row.loaded_instances.map { ($0.id, row.key) } }
+    }
+
+    func prepareForLoad(model: String, isUnsloth: Bool) async throws -> String {
+        let existing = try await residents(isUnsloth: isUnsloth)
+        // Resolve an LM Studio instance alias before unloading it, including for memory retries.
+        let key = isUnsloth ? model : existing.first { $0.id == model }?.key ?? model
+        for instance in existing {
+            try Task.checkCancellation()
+            try await unload(instance: instance.id, isUnsloth: isUnsloth)
+        }
+        // Some servers acknowledge an unload even when the supplied identifier was a no-op.
+        if !existing.isEmpty, try await !residents(isUnsloth: isUnsloth).isEmpty {
+            throw CatalogError.invalid("The previous model is still loaded. Check the runtime and resume the test.")
+        }
+        return key
+    }
+
     func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
         if isUnsloth {
             let parts = model.split(separator: ":", maxSplits: 1)
             guard let repo = parts.first else { throw RuntimeError.wrongModel }
             var body: [String: JSONValue] = [
-                "model_path": .string(String(repo)), "max_seq_length": .number(Double(context)),
+                "model_path": .string(String(repo)),
                 "use_saved_settings": .bool(true), "require_idle": .bool(true)
             ]
+            if context > 0 { body["max_seq_length"] = .number(Double(context)) }
             if parts.count == 2 { body["gguf_variant"] = .string(String(parts[1])) }
             let result = try await postModelRequest("api/inference/load", body)
             guard ["loaded", "already_loaded"].contains(result["status"]?.string) else { throw RuntimeError.invalidResponse }
             if parts.count == 2, let quant = result["gguf_variant"]?.string,
                quant.lowercased() != parts[1].lowercased() { throw RuntimeError.wrongModel }
-            return ModelLoad(queryID: model, context: Self.contextLength(result))
+            return ModelLoad(queryID: model, context: Self.contextLength(result), isUnsloth: true)
         }
 
-        // Avoid loading a duplicate or unloading an instance that was already in use.
-        let (data, response) = try await data(path: "api/v1/models")
-        guard let http = response as? HTTPURLResponse else { throw RuntimeError.invalidResponse }
-        guard (200..<300).contains(http.statusCode) else {
-            throw Self.responseError(status: http.statusCode, data: data, token: token)
-        }
-        let list = try JSONDecoder().decode(LMStudioContexts.self, from: data)
-        let existing = list.models.flatMap(\.loaded_instances)
-        let selected = list.models.first { row in row.loaded_instances.contains { $0.id == model } }
-        let key = selected?.key ?? model
-        if let match = list.models.first(where: { $0.key == key })?.loaded_instances.first(where: { $0.config?.context_length == context }) {
-            return ModelLoad(queryID: match.id, context: context)
-        }
-        let result = try await postModelRequest("api/v1/models/load", [
-            "model": .string(key), "context_length": .number(Double(context)), "echo_load_config": .bool(true)
-        ])
+        var body: [String: JSONValue] = ["model": .string(model), "echo_load_config": .bool(true)]
+        if context > 0 { body["context_length"] = .number(Double(context)) }
+        let result = try await postModelRequest("api/v1/models/load", body)
         guard result["status"] == .string("loaded"), let id = result["instance_id"]?.string, !id.isEmpty else {
             throw RuntimeError.invalidResponse
         }
         var length: Int?
         if case .object(let config) = result["load_config"] { length = Self.contextLength(config) }
-        return ModelLoad(queryID: id, context: length, unloadAfterUse: !existing.contains { $0.id == id })
+        return ModelLoad(queryID: id, context: length, isUnsloth: false)
     }
 
-    func unload(instance: String) async throws {
-        _ = try await postModelRequest("api/v1/models/unload", ["instance_id": .string(instance)])
+    func unload(instance: String, isUnsloth: Bool) async throws {
+        guard !instance.isEmpty else { throw RuntimeError.invalidResponse }
+        if isUnsloth {
+            let result = try await postModelRequest("api/inference/unload", ["model_path": .string(instance)])
+            guard result["status"] == .string("unloaded") else { throw RuntimeError.invalidResponse }
+        } else {
+            let result = try await postModelRequest("api/v1/models/unload", ["instance_id": .string(instance)])
+            guard result["instance_id"] == .string(instance) else { throw RuntimeError.invalidResponse }
+        }
     }
 
     private static func contextLength(_ result: [String: JSONValue]) -> Int? {

@@ -160,13 +160,15 @@ struct RunStore: Sendable {
         guard !models.isEmpty else { throw CatalogError.invalid("Select at least one model.") }
         let id = UUID().uuidString.lowercased()
         let timestamp = started.ISO8601Format(.init(includingFractionalSeconds: true))
+        // Finder displays colons as slashes. Keep the ISO timestamp intact in the manifest.
+        let folderName = timestamp.replacingOccurrences(of: ":", with: "-").replacingOccurrences(of: "/", with: "-")
         let manager = FileManager.default
         try manager.createDirectory(at: root, withIntermediateDirectories: true)
-        var dir = root.appending(path: timestamp, directoryHint: .isDirectory)
+        var dir = root.appending(component: folderName, directoryHint: .isDirectory)
         do {
             try manager.createDirectory(at: dir, withIntermediateDirectories: false)
         } catch CocoaError.fileWriteFileExists {
-            dir = root.appending(path: timestamp + "-" + id, directoryHint: .isDirectory)
+            dir = root.appending(component: folderName + "-" + id, directoryHint: .isDirectory)
             try manager.createDirectory(at: dir, withIntermediateDirectories: false)
         }
         do {
