@@ -6,9 +6,11 @@ struct SettingsView: View {
     @AppStorage("defaultProvider") private var defaultProvider = RuntimeProvider.lmStudio
     @State private var choosingFolder = false
     @AppStorage("modelContextSize") private var contextSize = 0
+    @AppStorage("queryTimeoutSeconds") private var timeoutSeconds = GenerationDefaults.defaultTimeoutSeconds
     @AppStorage("responseTokenLimit") private var responseLimit = GenerationDefaults.defaultResponseLimit
     @AppStorage("lmStudioHost") private var lmStudioHost = "http://localhost:12042"
     @AppStorage("unslothHost") private var unslothHost = "http://127.0.0.1:8888"
+    @AppStorage("reuseScoringReferences") private var reuseScoringReferences = false
     @AppStorage("huggingFaceCache") private var cachePath = NSHomeDirectory() + "/.cache/huggingface/hub"
     @State private var token = ""
     @State private var tokenSaved = false
@@ -40,7 +42,12 @@ struct SettingsView: View {
                 }
                 .accessibilityLabel("Model context")
                 .accessibilityIdentifier("model-context")
-                Text("Context holds the prompt and answer. If the model needs too much memory, Bakeoff retries at 75% and then 50% of the selected context. Resuming keeps the saved settings.")
+                TextField("Time limit (seconds)", value: $timeoutSeconds, format: .number.grouping(.never))
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityIdentifier("question-timeout")
+                Text("The response limit counts visible answer tokens only. Thinking uses context and time. Each question has its own timer. Resuming keeps the saved limits.")
+                    .zoomFont(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("If the model needs too much memory, Bakeoff retries at 75% and then 50% of the selected context.")
                     .zoomFont(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("App data") {
@@ -59,6 +66,9 @@ struct SettingsView: View {
                      ? "Runs, reports, My Photos and the response cache use this folder. Switching leaves existing files in place."
                      : "Return to New Test to change folders.")
                     .zoomFont(.callout).foregroundStyle(.secondary)
+                Toggle("Save and reuse scoring references", isOn: $reuseScoringReferences)
+                Text("Keep scorer research in this folder and include matching guidance in future handoffs. Scores are always assessed again.")
+                    .zoomFont(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("Local runtimes") {
                 TextField("LM Studio URL", text: $lmStudioHost)
@@ -74,7 +84,8 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 580, height: 600)
+        .frame(minWidth: 440, minHeight: 360)
+        .background(WindowResizeAnchor())
         .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
             do { try run.setDataFolder(result.get()) }
             catch { errorMessage = error.localizedDescription }

@@ -52,6 +52,7 @@ final class RunViewModel {
     var responses: [StoredResponse] { Array(responseIndex.values) }
     private var savedManifest: RunManifest?
     var requestedContext: Int? { savedManifest?.requestedContextTokens }
+    var questionTimeout: Int? { savedManifest?.queryTimeoutSeconds }
     var responseLimit: Int? { savedManifest?.generationMaxTokens }
     var checkedModels: [RunModel] {
         savedManifest?.models.filter { $0.warmupSeconds != nil || $0.truncationWarning != nil || $0.attemptedContextTokens != nil } ?? []
@@ -144,7 +145,8 @@ final class RunViewModel {
 
     func start(
         questionSet: QuestionSet, models: [LocalModel], provider: String, runtime: LocalRuntime,
-        provenance: QuestionSelectionProvenance, responseLimit: Int, contextSize: Int = 0, reuseCache: Bool, operation id: UUID
+        provenance: QuestionSelectionProvenance, responseLimit: Int, contextSize: Int = 0,
+        timeoutSeconds: Int = GenerationDefaults.defaultTimeoutSeconds, reuseCache: Bool, operation id: UUID
     ) async throws {
         guard operation == id, state == .ready else { throw CatalogError.invalid("The test is no longer ready to start.") }
         _ = try questionSet.runnable()
@@ -158,11 +160,14 @@ final class RunViewModel {
         guard contextSize == 0 || GenerationDefaults.contextSizes.contains(contextSize) else {
             throw CatalogError.invalid("Select a context size in Settings.")
         }
+        guard timeoutSeconds > 0 else {
+            throw CatalogError.invalid("Enter a positive time limit in seconds in Settings.")
+        }
         let runModels = models.map { model in
             let id = provider == "unsloth" ? "unsloth-studio/" + model.id : model.id
             let safeID = String(id.replacingOccurrences(of: #"[^\w\-.]"#, with: "_", options: .regularExpression).prefix(200))
             return RunModel(id: id, safeID: safeID, queried: false, queryID: model.id,
-                provider: provider, generationParameters: LocalRuntime.effectiveParameters(defaults.parameters(for: model.id, responseLimit: responseLimit), isUnsloth: provider == "unsloth"),
+                provider: provider, generationParameters: LocalRuntime.effectiveParameters(defaults.parameters(for: model.id), isUnsloth: provider == "unsloth"),
                 artifactFingerprint: model.fingerprint(vision: questionSet.isVision))
         }
         guard Set(runModels.map(\.safeID)).count == runModels.count else {
@@ -171,7 +176,7 @@ final class RunViewModel {
         let store = try defaultRunStore()
         let directory = try await Task.detached {
             try store.create(questions: questionSet, models: runModels, maxTokens: responseLimit,
-                             provenance: provenance, providerHost: runtime.baseURL.absoluteString,
+                             provenance: provenance, timeoutSeconds: timeoutSeconds, providerHost: runtime.baseURL.absoluteString,
                              systemPrompts: defaults.systemPrompts, validation: defaults.validation,
                              contextTokens: contextSize == 0 ? nil : contextSize)
         }.value
@@ -249,7 +254,9 @@ final class RunViewModel {
             let index = try RunStore.indexedResponses(saved)
             let url = try WorkReportImporter.latestReport(in: directory, manifest: manifest, responses: saved)
             let report = try url.map {
-                try JSONDecoder().decode(NativeReport.self, from: Data(contentsOf: $0.deletingLastPathComponent().appendingPathComponent("report.json")))
+                var saved = try JSONDecoder().decode(NativeReport.self, from: Data(contentsOf: $0))
+                saved.restoreGroups(from: questions)
+                return saved
             }
             return (manifest, questions, index, url, report)
         }.value

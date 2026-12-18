@@ -10,7 +10,8 @@ enum RunEvent: Sendable {
 }
 
 private struct QuestionTimeout: LocalizedError {
-    var errorDescription: String? { "The model request timed out." }
+    let seconds: Int
+    var errorDescription: String? { "The question exceeded its \(seconds.formatted())-second time limit, including thinking." }
 }
 
 struct TruncationMonitor {
@@ -24,10 +25,10 @@ struct TruncationMonitor {
     func preflight(context: Int?) -> String? {
         guard let context else { return nil }
         if context < 1_024 {
-            return "Only \(context.formatted()) context tokens are loaded for the prompt and answer together. Check the runtime’s memory settings and reload with a larger context."
+            return "Only \(context.formatted()) context tokens are loaded for the prompt, thinking and answer together. Check the runtime’s memory settings and reload with a larger context."
         }
         if limit >= context {
-            return "The \(context.formatted())-token context also holds the prompt. The full \(limit.formatted())-token response limit won’t fit."
+            return "The \(context.formatted())-token context also holds the prompt and thinking. The full \(limit.formatted())-token response limit won’t fit."
         }
         return nil
     }
@@ -43,11 +44,10 @@ struct TruncationMonitor {
         }
         consecutive += 1
         guard consecutive <= 3 else { return nil }
-        if let completion = response.completionTokens, completion >= 0 {
-            if limit > 0 && completion >= limit { reachedLimit += 1 }
-            if let prompt = response.promptTokens, prompt > 0, completion <= Int.max - prompt {
-                totals.append(prompt + completion)
-            }
+        if limit > 0, response.outputTokens == limit { reachedLimit += 1 }
+        if let completion = response.completionTokens, completion >= 0,
+           let prompt = response.promptTokens, prompt > 0, completion <= Int.max - prompt {
+            totals.append(prompt + completion)
         }
         guard consecutive == 3 else { return nil }
         if reachedLimit == 3 {
@@ -102,12 +102,18 @@ actor RunCoordinator {
                 manifest.models[modelIndex].queried = true
                 try store.saveManifest(manifest, in: directory)
                 let model = manifest.models[modelIndex]
-                let parameters = model.generationParameters ?? defaults.parameters(for: model.queryID ?? model.id)
+                var parameters = model.generationParameters ?? defaults.parameters(for: model.queryID ?? model.id)
+                // Old snapshots include a provider-wide max_tokens. Its value
+                // is now the local visible answer budget, even on retry.
+                parameters.removeValue(forKey: "max_tokens")
+                let maximum = ResponseEligibility.maxTokens(for: model, manifest: manifest)
                 var cacheParameters = parameters
+                cacheParameters["visible_output_limit"] = .number(Double(maximum))
+                cacheParameters["output_tokenizer"] = .string(AnswerTokenizer.name)
+                cacheParameters["query_timeout_seconds"] = .number(Double(manifest.queryTimeoutSeconds))
                 if let requested = manifest.requestedContextTokens {
                     cacheParameters["context_length"] = .number(Double(requested))
                 }
-                let maximum = ResponseEligibility.maxTokens(for: model, manifest: manifest)
                 let validation = manifest.validation
                 func isComplete(_ question: Question, in index: [ResponseKey: StoredResponse]) -> Bool {
                     ResponseEligibility.classify(index[ResponseKey(question: question.id, model: model.id)],
@@ -120,13 +126,14 @@ actor RunCoordinator {
                         do {
                             let key = try await cache.key(provider: (model.provider ?? "") + "|" + (manifest.providerHost ?? ""), model: model.id + ":" + fingerprint,
                                 question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: cacheParameters)
-                            hit = try await cache.lookup(key, validation: manifest.validation, maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
+                            hit = try await cache.lookup(key, validation: manifest.validation, maxTokens: maximum)
                         } catch { await onEvent(.warning("Cache read failed: \(error.localizedDescription)")) }
                         if let hit {
                             let cached = StoredResponse(questionID: question.id, modelID: model.id, text: hit.text,
                                 finishReason: hit.finishReason, elapsedSeconds: hit.elapsedSeconds,
                                 firstOutputSeconds: hit.firstOutputSeconds, promptTokens: hit.promptTokens,
-                                completionTokens: hit.completionTokens, outputTokens: hit.outputTokens, error: nil, cached: true, reportedModelID: hit.reportedModelID,
+                                completionTokens: hit.completionTokens, outputTokens: hit.outputTokens, error: nil, cached: true, outputTokenizer: hit.outputTokenizer,
+                                reportedModelID: hit.reportedModelID,
                                 modelIdentityVerified: hit.modelIdentityVerified, answerProcessingVersion: hit.answerProcessingVersion)
                             try store.saveResponse(cached, in: directory)
                             responses[cached.key] = cached
@@ -165,14 +172,15 @@ actor RunCoordinator {
                         let queryID = query
                         let timeout = manifest.queryTimeoutSeconds
                         let result = try await withThrowingTaskGroup(of: CompletionResult.self) { group in
-                            group.addTask {
+                            group.addTask { [parameters] in
                                 try await client.complete(model: queryID, messages: messages,
-                                                          parameters: parameters, isUnsloth: isUnsloth)
+                                                          parameters: parameters, isUnsloth: isUnsloth,
+                                                          purpose: .question(outputLimit: maximum, timeoutSeconds: timeout))
                             }
                             if timeout > 0 {
                                 group.addTask {
                                     try await Task.sleep(for: .seconds(timeout))
-                                    throw QuestionTimeout()
+                                    throw QuestionTimeout(seconds: timeout)
                                 }
                             }
                             guard let response = try await group.next() else { throw RuntimeError.invalidResponse }
@@ -188,8 +196,10 @@ actor RunCoordinator {
                             finishReason: result.finishReason, elapsedSeconds: result.elapsedSeconds,
                             firstOutputSeconds: answer == result.content ? result.firstOutputSeconds : nil,
                             promptTokens: result.usage?.promptTokens, completionTokens: result.usage?.completionTokens,
-                            outputTokens: nil, error: empty ? "The model reached its token limit before producing a visible answer." : nil,
-                            cached: false, reportedModelID: result.model.isEmpty ? nil : result.model,
+                            outputTokens: result.outputTokens,
+                            error: empty ? "The runtime reached its context or generation token limit before producing a visible answer." : nil,
+                            cached: false, outputTokenizer: result.outputTokens == nil ? nil : AnswerTokenizer.name,
+                            reportedModelID: result.model.isEmpty ? nil : result.model,
                             modelIdentityVerified: result.identityVerified, answerProcessingVersion: ThinkingFilter.version)
                     } catch is CancellationError {
                         throw CancellationError()
@@ -215,7 +225,7 @@ actor RunCoordinator {
                         do {
                             let key = try await cache.key(provider: (model.provider ?? "") + "|" + (manifest.providerHost ?? ""), model: model.id + ":" + fingerprint,
                                 question: question, systemPrompt: runDefaults.systemPrompt(for: question), parameters: cacheParameters)
-                            try await cache.save(stored, key: key, validation: manifest.validation, maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
+                            try await cache.save(stored, key: key, validation: manifest.validation, maxTokens: maximum)
                         } catch { await onEvent(.warning("Cache write failed: \(error.localizedDescription)")) }
                     }
 
@@ -229,7 +239,7 @@ actor RunCoordinator {
             if questions.isVision {
                 let (report, folder) = try VisionScoring.generate(in: directory, manifest: manifest,
                     set: questions, responses: Array(responses.values))
-                await onEvent(.report(report, folder.appending(path: "report.html")))
+                await onEvent(.report(report, folder.appending(path: "report.json")))
             }
             manifest.state = "inference_complete"
             manifest.completedAt = ISO8601DateFormatter().string(from: Date())
@@ -255,7 +265,6 @@ actor RunCoordinator {
         let isUnsloth = model.provider == "unsloth"
         await onEvent(.warming(model: model.id))
         var warmupParameters = parameters
-        warmupParameters["max_tokens"] = .number(1)
         warmupParameters["thinking"] = .bool(false)
         warmupParameters["enable_thinking"] = .bool(false)
         var updated = model
@@ -288,7 +297,7 @@ actor RunCoordinator {
                 try Task.checkCancellation()
                 _ = try await client.complete(model: query,
                     messages: [ChatMessage(role: "user", text: "Reply with OK.")],
-                    parameters: warmupParameters, isUnsloth: isUnsloth)
+                    parameters: warmupParameters, isUnsloth: isUnsloth, purpose: .warmup)
                 let duration = started.duration(to: .now).components
                 updated.warmupSeconds = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
                 updated.warmupError = nil

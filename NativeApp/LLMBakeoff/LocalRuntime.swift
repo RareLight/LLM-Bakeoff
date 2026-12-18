@@ -66,11 +66,31 @@ struct CompletionResult: Sendable {
     var content = ""
     var model = ""
     var finishReason: String?
+    var outputTokens: Int?
     var usage: StreamUsage?
     var firstOutputSeconds: Double?
     var elapsedSeconds: Double = 0
     var visibleOutputFiltered = false
     var identityVerified: Bool?
+
+    /// Only commit the filtered text on a cutoff or at end of stream. Legacy
+    /// reasoning headers may still need the next chunk to reveal the answer.
+    fileprivate mutating func measureAnswer(limit: Int, final: Bool) throws -> Int {
+        let answer = ThinkingFilter.stripLegacy(content)
+        let ends = try AnswerTokenizer.shared.get().boundaries(answer, through: limit)
+        let cutoff = limit > 0 && (ends.count > limit || (!final && ends.count == limit))
+        if final || cutoff {
+            if answer != content { firstOutputSeconds = nil }
+            content = answer
+            outputTokens = ends.count
+            if cutoff {
+                content = AnswerTokenizer.prefix(answer, byteCount: ends[limit - 1])
+                outputTokens = limit
+                finishReason = "length"
+            }
+        }
+        return ends.count
+    }
 }
 
 struct ChatMessage: Sendable {
@@ -93,13 +113,19 @@ struct ChatMessage: Sendable {
     }
 }
 
+enum CompletionPurpose: Sendable, Equatable {
+    case warmup
+    case question(outputLimit: Int, timeoutSeconds: Int)
+}
+
 protocol CompletionClient: Sendable {
     func prepareForLoad(model: String, isUnsloth: Bool) async throws -> String
     func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad
     func unload(instance: String, isUnsloth: Bool) async throws
     func loadedContext(model: String, isUnsloth: Bool) async -> Int?
     func complete(
-        model: String, messages: [ChatMessage], parameters: [String: JSONValue], isUnsloth: Bool
+        model: String, messages: [ChatMessage], parameters: [String: JSONValue], isUnsloth: Bool,
+        purpose: CompletionPurpose
     ) async throws -> CompletionResult
 }
 
@@ -227,7 +253,7 @@ struct LocalRuntime: CompletionClient {
 
     let baseURL: URL
     let token: String?
-    var timeoutSeconds: TimeInterval = 720
+    let timeoutSeconds: TimeInterval
     var session: URLSession
 
     init(baseURL: URL, token: String?, timeoutSeconds: TimeInterval = 720, session: URLSession? = nil) {
@@ -252,9 +278,6 @@ struct LocalRuntime: CompletionClient {
         for key in ["temperature", "top_p", "top_k", "min_p", "repetition_penalty",
                     "presence_penalty", "frequency_penalty"] {
             result[key] = parameters[key]
-        }
-        if case .number(let maximum) = parameters["max_tokens"], maximum > 0 {
-            result["max_tokens"] = .number(maximum)
         }
         if isUnsloth {
             result["enable_tools"] = .bool(false)
@@ -333,7 +356,7 @@ struct LocalRuntime: CompletionClient {
 
     func complete(
         model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-        isUnsloth: Bool
+        isUnsloth: Bool, purpose: CompletionPurpose
     ) async throws -> CompletionResult {
         var request = request(path: "v1/chat/completions")
         request.httpMethod = "POST"
@@ -346,10 +369,24 @@ struct LocalRuntime: CompletionClient {
             "stream_options": .object(["include_usage": .bool(true)])
         ]
         body.merge(Self.effectiveParameters(parameters, isUnsloth: isUnsloth)) { _, value in value }
+        // Both providers can charge reasoning against max_tokens. Only the
+        // one-token warmup should ever send that field.
+        let limit: Int
+        switch purpose {
+        case .warmup:
+            body["max_tokens"] = .number(1)
+            limit = 0
+        case .question(let outputLimit, let seconds):
+            limit = outputLimit
+            // The coordinator enforces the absolute deadline, even for a
+            // continuously streaming response. Don't impose a shorter idle limit.
+            request.timeoutInterval = max(timeoutSeconds, Double(seconds))
+        }
         request.httpBody = try JSONEncoder().encode(body)
         let clock = ContinuousClock()
         let start = clock.now
         let (bytes, response) = try await session.bytes(for: request, delegate: redirects)
+        defer { bytes.task.cancel() }
         guard let http = response as? HTTPURLResponse else { throw RuntimeError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {
             var body = Data()
@@ -363,7 +400,8 @@ struct LocalRuntime: CompletionClient {
         var filter = ThinkingFilter.Stream()
         var pendingTime: Double?
         var confirmedQuant = false
-        for try await line in bytes.lines {
+        var nextCheck = limit
+        stream: for try await line in bytes.lines {
             try Task.checkCancellation()
             guard line.hasPrefix("data:") else { continue }
             let value = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
@@ -385,6 +423,17 @@ struct LocalRuntime: CompletionClient {
                     }
                     pendingTime = filter.hasPending ? time : nil
                     result.content += visible
+                    if limit > 0, !visible.isEmpty, result.content.utf8.count >= nextCheck,
+                       choice.finishReason == nil {
+                        let count = try result.measureAnswer(limit: limit, final: false)
+                        if count >= limit {
+                            bytes.task.cancel()
+                            break stream
+                        }
+                        // Check in batches while far from the limit. Every
+                        // additional token needs at least one byte.
+                        nextCheck = result.content.utf8.count + (limit - count)
+                    }
                 }
                 if let finish = choice.finishReason { result.finishReason = finish }
             }
@@ -403,9 +452,9 @@ struct LocalRuntime: CompletionClient {
             result.firstOutputSeconds = pendingTime
         }
         result.content += tail
-        let cleaned = ThinkingFilter.stripLegacy(result.content)
-        if cleaned != result.content { result.firstOutputSeconds = nil }
-        result.content = cleaned
+        if purpose != .warmup, result.outputTokens == nil {
+            _ = try result.measureAnswer(limit: limit, final: true)
+        }
         result.visibleOutputFiltered = true
         result.identityVerified = true
         return result

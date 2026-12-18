@@ -91,6 +91,7 @@ struct StoredResponse: Codable, Sendable {
     let outputTokens: Int?
     let error: String?
     let cached: Bool
+    var outputTokenizer: String? = nil
     var reportedModelID: String? = nil
     var modelIdentityVerified: Bool? = nil
     var answerProcessingVersion: Int? = nil
@@ -152,7 +153,7 @@ struct RunStore: Sendable {
 
     func create(
         questions: QuestionSet, models: [RunModel], maxTokens: Int,
-        provenance: QuestionSelectionProvenance, timeoutSeconds: Int = 720, providerHost: String? = nil,
+        provenance: QuestionSelectionProvenance, timeoutSeconds: Int = GenerationDefaults.defaultTimeoutSeconds, providerHost: String? = nil,
         systemPrompts: [String: String]? = nil, validation: [String: JSONValue]? = nil,
         contextTokens: Int? = nil, started: Date = .now
     ) throws -> URL {

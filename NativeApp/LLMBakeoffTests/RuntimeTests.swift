@@ -81,7 +81,7 @@ func thinkingFilterRemovesReasoning(input: String, expected: String) {
         "max_tokens": .number(50), "temperature": .number(0.5)]
     let lm = LocalRuntime.effectiveParameters(defaults, isUnsloth: false)
     let unsloth = LocalRuntime.effectiveParameters(defaults, isUnsloth: true)
-    #expect(lm == ["max_tokens": .number(50), "temperature": .number(0.5)])
+    #expect(lm == ["temperature": .number(0.5)])
     #expect(unsloth["enable_thinking"] == .bool(true))
     #expect(unsloth["thinking_inflation"] == nil)
 }
@@ -127,7 +127,27 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
             return
         }
         let chunks: [String]
-        if url.path.hasPrefix("/switch") {
+        if url.path.hasPrefix("/waiting") {
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            let event = #"data: {"model":"benchmark","choices":[{"delta":{"reasoning_content":"Still thinking"}}]}"#
+            client?.urlProtocol(self, didLoad: Data((event + "\n\n").utf8))
+            // No visible answer or finish event. Stop Test or the timer must interrupt the read.
+            return
+        } else if url.path.hasPrefix("/budget") {
+            guard request.timeoutInterval >= 1200 else {
+                client?.urlProtocol(self, didFailWithError: URLError(.timedOut))
+                return
+            }
+            chunks = [
+                #"{"model":"benchmark","choices":[{"delta":{"reasoning_content":"Long hidden reasoning has its own budget."}}]}"#,
+                #"{"model":"benchmark","choices":[{"delta":{"reasoning":"A different reasoning field","content":"<thi"}}]}"#,
+                #"{"model":"benchmark","choices":[{"delta":{"content":"nk>many words many words many words many words</thi"}}]}"#,
+                #"{"model":"benchmark","choices":[{"delta":{"content":"nk>One"}}]}"#,
+                #"{"model":"benchmark","choices":[{"delta":{"content":" two three four five"}}]}"#,
+                #"{"model":"benchmark","choices":[{"delta":{},"finish_reason":"stop"}]}"#,
+                #"{"choices":[],"usage":{"prompt_tokens":10,"completion_tokens":4096}}"#
+            ]
+        } else if url.path.hasPrefix("/switch") {
             chunks = [
                 #"{"model":"benchmark","choices":[{"delta":{"content":"Partial answer"},"finish_reason":null}]}"#,
                 #"{"model":"incorrect","choices":[{"delta":{"content":"Wrong answer"},"finish_reason":"stop"}]}"#
@@ -154,13 +174,15 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
     defer { session.invalidateAndCancel() }
     let base = try #require(URL(string: "http://bakeoff-fixture.invalid"))
     let fixture = LocalRuntime(baseURL: base, token: nil, session: session)
-    let result = try await fixture.complete(model: "benchmark", messages: [], parameters: [:], isUnsloth: false)
+    let result = try await fixture.complete(model: "benchmark", messages: [], parameters: [:], isUnsloth: false,
+                                            purpose: .question(outputLimit: 0, timeoutSeconds: 600))
     #expect(result.content.trimmingCharacters(in: .whitespacesAndNewlines) == "Visible answer")
     #expect(result.firstOutputSeconds != nil && result.identityVerified == true)
     #expect(result.usage?.completionTokens == 14)
     let changed = LocalRuntime(baseURL: base.appending(path: "switch"), token: nil, session: session)
     await #expect(throws: RuntimeError.self) {
-        try await changed.complete(model: "benchmark", messages: [], parameters: [:], isUnsloth: false)
+        try await changed.complete(model: "benchmark", messages: [], parameters: [:], isUnsloth: false,
+                                            purpose: .question(outputLimit: 0, timeoutSeconds: 600))
     }
 }
 
@@ -212,16 +234,14 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
 }
 
 @Test(arguments: [true, false])
-func responseLimitOverridesTheBundledDefaultOrDefersToRuntime(isUnsloth: Bool) throws {
+func providerParametersOmitCombinedLimitsEvenForLegacyRuns(isUnsloth: Bool) throws {
     let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
-    let model = "gemma-4"
-    #expect(defaults.parameters(for: model)["max_tokens"] == .number(Double(GenerationDefaults.defaultResponseLimit)))
-    for limit in [0, 512, 16_384] {
-        let parameters = defaults.parameters(for: model, responseLimit: limit)
-        let wire = LocalRuntime.effectiveParameters(parameters, isUnsloth: isUnsloth)
-        let expected: JSONValue? = limit == 0 ? nil : .number(Double(limit))
-        #expect(wire["max_tokens"] == expected)
-    }
+    var parameters = defaults.parameters(for: "gemma-4")
+    #expect(parameters["max_tokens"] == nil)
+    parameters["max_tokens"] = .number(512)
+    parameters["max_completion_tokens"] = .number(512)
+    let wire = LocalRuntime.effectiveParameters(parameters, isUnsloth: isUnsloth)
+    #expect(wire["max_tokens"] == nil && wire["max_completion_tokens"] == nil)
 }
 
 private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
@@ -261,6 +281,10 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
                 guard let id = loaded.first, body["model"] == .string(id) else {
                     events.append("unexpected chat")
                     return (409, "{}")
+                }
+                let warmup = body["messages"] == .array([.object(["role": .string("user"), "content": .string("Reply with OK.")])])
+                guard body["max_tokens"] == (warmup ? .number(1) : nil), body["max_completion_tokens"] == nil else {
+                    return (400, "{}")
                 }
                 return (200, #"data: {"model":"\#(id)","choices":[{"delta":{"content":"A complete answer that is sufficiently long to qualify for reuse."},"finish_reason":"stop"}]}"# + "\n\n")
             default: return (404, "{}")
@@ -364,6 +388,8 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
             try await RunCoordinator().execute(directory: dir, store: store, client: runtime, defaults: defaults) { _ in }
             let rows = try store.loadResponses(in: dir)
             #expect(rows.count == 2 && rows.allSatisfy { $0.error == nil })
+            #expect(rows.allSatisfy { ($0.outputTokens ?? 0) > 0 && $0.outputTokenizer == "cl100k_base" })
+            #expect(try store.loadManifest(in: dir).queryTimeoutSeconds == 600)
             let state = LoadFixtureProtocol.slot.withLock { $0 }
             #expect(state.loaded.isEmpty)
             #expect(state.events == initial.map { "unload " + $0 } + ids.flatMap { ["load " + $0, "unload " + $0] })
@@ -386,4 +412,71 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
         #expect(try store.loadResponses(in: dir).isEmpty)
         #expect(try store.loadManifest(in: dir).state == "interrupted")
     }
+}
+
+@Test func offlineTokenizerMatchesCl100kAndKeepsUnicodeIntact() throws {
+    let tokenizer = try AnswerTokenizer.shared.get()
+    // Byte boundaries from tiktoken.encode_ordinary, including split scalars.
+    for (text, expected) in [
+        ("Hello, world!", [5, 6, 12, 13]),
+        ("antidisestablishmentarianism", [3, 7, 16, 20, 25, 28]),
+        ("a\n\n café 😁解答", [1, 3, 9, 13, 14, 17, 19, 20]),
+        ("こんにちは世界🌷", [15, 17, 18, 21, 23, 24, 25]),
+        ("hello\r\n  1 + 2 = 3.", [5, 7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19]),
+        (String(repeating: "x", count: 1024), Array(stride(from: 8, through: 1024, by: 8)))
+    ] {
+        #expect(try tokenizer.boundaries(text) == expected)
+    }
+    #expect(AnswerTokenizer.prefix("A😀B", byteCount: 4) == "A")
+    #expect(AnswerTokenizer.prefix("A😀B", byteCount: 5) == "A😀")
+}
+
+@Test(arguments: [false, true])
+func answerBudgetIgnoresReasoningAndCancelsLongAnswers(isUnsloth: Bool) async throws {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StreamFixtureProtocol.self]
+    let session = URLSession(configuration: configuration)
+    defer { session.invalidateAndCancel() }
+    let base = try #require(URL(string: "http://bakeoff-fixture.invalid/budget"))
+    let runtime = LocalRuntime(baseURL: base, token: nil, session: session)
+    func generate(_ limit: Int) async throws -> CompletionResult {
+        try await runtime.complete(model: "benchmark", messages: [],
+            parameters: ["enable_thinking": .bool(true), "max_tokens": .number(2)],
+            isUnsloth: isUnsloth, purpose: .question(outputLimit: limit, timeoutSeconds: 1200))
+    }
+    for limit in [0, 6] {
+        let result = try await generate(limit)
+        #expect(result.content == "One two three four five")
+        #expect(result.outputTokens == 5)
+        #expect(result.usage?.completionTokens == 4096)
+        #expect(result.finishReason == "stop")
+    }
+    let clipped = try await generate(3)
+    #expect(clipped.content == "One two three")
+    #expect(clipped.outputTokens == 3 && clipped.finishReason == "length")
+    #expect(clipped.usage == nil)
+}
+
+@Test(.timeLimit(.minutes(1))) func cancellationInterruptsAReasoningOnlyStream() async throws {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StreamFixtureProtocol.self]
+    let session = URLSession(configuration: configuration)
+    defer { session.invalidateAndCancel() }
+    let base = try #require(URL(string: "http://bakeoff-fixture.invalid/waiting"))
+    let runtime = LocalRuntime(baseURL: base, token: nil, session: session)
+    let request = Task {
+        try await runtime.complete(model: "benchmark", messages: [], parameters: [:], isUnsloth: true,
+                                   purpose: .question(outputLimit: 512, timeoutSeconds: 600))
+    }
+    try await Task.sleep(for: .milliseconds(100))
+    request.cancel()
+    // A fallback network cancellation makes a broken implementation fail instead of hanging.
+    let fallback = Task {
+        try await Task.sleep(for: .seconds(3))
+        session.invalidateAndCancel()
+    }
+    defer { fallback.cancel() }
+    let start = ContinuousClock.now
+    await #expect(throws: (any Error).self) { try await request.value }
+    #expect(start.duration(to: .now) < .seconds(2))
 }
