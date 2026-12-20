@@ -429,6 +429,59 @@ import CryptoKit
         XCTAssertTrue(window.waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    private func exportHandoff(_ app: XCUIApplication, in directory: URL) throws -> URL {
+        let destination = directory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+        app.menuButtons["Scoring"].click()
+        app.menuItems["Export ChatGPT Work Handoff…"].click()
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(destination.path)
+        app.typeKey(.return, modifierFlags: [])
+        let exportOpen = app.buttons["OKButton"]
+        XCTAssertTrue(exportOpen.waitForExistence(timeout: 10))
+        exportOpen.click()
+        let exported = expectation(description: "Handoff folder is written")
+        let deadline = Date().addingTimeInterval(10)
+        var handoff: URL?
+        while handoff == nil && Date() < deadline {
+            handoff = try FileManager.default.contentsOfDirectory(at: destination, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+                .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("PROMPT.md").path) }
+            if handoff == nil { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+        }
+        if handoff != nil { exported.fulfill() }
+        wait(for: [exported], timeout: 1)
+        app.activate()
+        return try XCTUnwrap(handoff)
+    }
+
+    func testRetryInvalidatesExportedHandoff() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid").deletingLastPathComponent()
+        // Start at the fixture's transient failure, skipping its hanging request.
+        try "3".write(to: root.appending(path: ".fixture-requests"), atomically: true, encoding: .utf8)
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        let retry = app.buttons["Retry Failed Responses"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 25))
+        let previous = try exportHandoff(app, in: root)
+        app.menuButtons["Run"].click()
+        XCTAssertTrue(app.menuItems["Show Exported Handoff"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        retry.click()
+        XCTAssertTrue(app.staticTexts["20 responses · 0 errors"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Export Handoff…"].waitForExistence(timeout: 5))
+        app.menuButtons["Run"].click()
+        XCTAssertFalse(app.menuItems["Show Exported Handoff"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: previous.appending(path: "PROMPT.md").path))
+        let replacement = try exportHandoff(app, in: root)
+        XCTAssertNotEqual(previous.lastPathComponent, replacement.lastPathComponent)
+        XCTAssertTrue(app.buttons["Import Scores…"].waitForExistence(timeout: 5))
+    }
+
     func testSavedRunOffersHandoffAndNativeReport() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("llm-ui-run-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("responses"), withIntermediateDirectories: true)
@@ -463,27 +516,7 @@ import CryptoKit
         XCTAssertTrue(app.menuButtons["Scoring"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Try PCC Directly"].exists)
 
-        let destination = directory.appendingPathComponent("handoff-destination")
-        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
-        app.menuButtons["Scoring"].click()
-        app.menuItems["Export ChatGPT Work Handoff…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(destination.path)
-        app.typeKey(.return, modifierFlags: [])
-        let exportOpen = app.buttons["OKButton"]
-        XCTAssertTrue(exportOpen.waitForExistence(timeout: 10))
-        exportOpen.click()
-        let exported = expectation(description: "Handoff folder is written")
-        let deadline = Date().addingTimeInterval(10)
-        var handoff: URL?
-        while handoff == nil && Date() < deadline {
-            handoff = try FileManager.default.contentsOfDirectory(at: destination, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-                .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("PROMPT.md").path) }
-            if handoff == nil { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
-        }
-        if handoff != nil { exported.fulfill() }
-        wait(for: [exported], timeout: 1)
-        let folder = try XCTUnwrap(handoff)
+        let folder = try exportHandoff(app, in: directory)
         let questionURL = folder.appendingPathComponent("questions/0001.json")
         let input = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: questionURL)) as? [String: Any])
         let contestants = try XCTUnwrap(input["contestants"] as? [[String: Any]])

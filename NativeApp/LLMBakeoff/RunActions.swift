@@ -2,7 +2,6 @@ import SwiftUI
 
 struct RunActions: View {
     let run: RunViewModel
-    let handoffURL: URL?
     let processing: Bool
     let resume: (URL) async -> Void
     let export: () -> Void
@@ -16,7 +15,7 @@ struct RunActions: View {
                 if let directory = run.runDirectory {
                     Button("Open Run Folder", systemImage: "folder") { NSWorkspace.shared.open(directory) }
                 }
-                if let handoffURL {
+                if let handoffURL = run.handoffURL {
                     Button("Show Exported Handoff", systemImage: "folder.badge.arrow.up") {
                         NSWorkspace.shared.activateFileViewerSelecting([handoffURL])
                     }
@@ -55,7 +54,7 @@ struct RunActions: View {
                     } else if let directory = run.runDirectory, run.canResume {
                         resumeButton(directory)
                     } else if run.canHandoff {
-                        if handoffURL == nil {
+                        if run.handoffURL == nil {
                             Button("Export Handoff…", systemImage: "square.and.arrow.up", action: export)
                         } else {
                             Button("Import Scores…", systemImage: "square.and.arrow.down", action: importScores)

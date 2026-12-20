@@ -43,6 +43,13 @@ final class RunViewModel {
     var canReset: Bool { state != .ready && !isBusy }
     var canStop: Bool { state == .running && task != nil }
     private(set) var isVision = false
+    private(set) var handoffURL: URL?
+
+    func recordHandoff(_ url: URL, directory: URL, operation id: UUID) {
+        guard operation == id, runDirectory == directory else { return }
+        handoffURL = url
+    }
+
     var canHandoff: Bool { canReset && runDirectory != nil && !isVision }
     var canResume: Bool {
         guard canReset, runDirectory != nil else { return false }
@@ -133,7 +140,13 @@ final class RunViewModel {
     }
 
     var summaries: [ModelMetrics] {
-        Dictionary(grouping: responses, by: \.modelID).map { ModelMetrics(id: $0.key, responses: $0.value) }
+        guard let manifest = savedManifest else { return [] }
+        let grouped = Dictionary(grouping: responses, by: \.modelID)
+        return manifest.models.compactMap { model -> ModelMetrics? in
+            guard let samples = grouped[model.id] else { return nil }
+            return ModelMetrics(id: model.id, responses: samples,
+                                maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
+        }
             .sorted { $0.id < $1.id }
     }
 
@@ -325,6 +338,7 @@ final class RunViewModel {
         latestResponse = nil
         currentModel = ""
         currentQuestion = ""
+        handoffURL = nil
         reportURL = nil
         nativeReport = nil
         state = .running
@@ -370,6 +384,7 @@ final class RunViewModel {
         currentQuestion = ""
         total = 0
         runDirectory = nil
+        handoffURL = nil
         reportURL = nil
         nativeReport = nil
         responseIndex = [:]

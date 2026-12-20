@@ -54,7 +54,6 @@ struct ContentView: View {
     @Environment(\.textZoom) private var zoom
     @State private var showingHandoffDestination = false
     @State private var showingScoredHandoff = false
-    @State private var handoffURL: URL?
     @State private var processingHandoff = false
 
     private var activeCatalog: QuestionCatalog? { visionMode ? visionCatalog : catalog }
@@ -323,7 +322,7 @@ struct ContentView: View {
                             if !run.isVision, run.reportURL == nil {
                                 Divider()
                                 Label("Text scoring", systemImage: "checklist").zoomFont(.headline)
-                                Text(handoffURL == nil
+                                Text(run.handoffURL == nil
                                      ? "Export the handoff for scoring. Use Scoring to import an existing handoff and generate the report."
                                      : "Share PROMPT.md, score.py and grading with the scorer. Put returned JSON files in results, then import the original handoff folder.")
                                     .foregroundStyle(.secondary)
@@ -359,7 +358,7 @@ struct ContentView: View {
                             .disabled(!run.canStop)
                     }
                 } else {
-                    RunActions(run: run, handoffURL: handoffURL, processing: processingHandoff,
+                    RunActions(run: run, processing: processingHandoff,
                                resume: resumeRun, export: { showingHandoffDestination = true },
                                importScores: { showingScoredHandoff = true },
                                viewReport: { if let url = run.reportURL { openWindow(id: "report", value: url) } }, repeatSet: repeatQuestionSet)
@@ -416,7 +415,6 @@ struct ContentView: View {
         .onChange(of: run.state) {
             if run.state == .ready { Task { await run.findInterruptedRuns() } }
         }
-        .onChange(of: run.runDirectory) { handoffURL = nil }
         .sheet(isPresented: $showingCustomize) {
             if let activeCatalog {
                 CustomizeView(catalog: activeCatalog, selected: visionMode ? $visionSelected : $selected)
@@ -456,7 +454,7 @@ struct ContentView: View {
                             return try exporter.export(runDirectory: runDirectory, to: destination)
                         }.value
                         if run.operation == operation, run.runDirectory == runDirectory {
-                            handoffURL = exported
+                            run.recordHandoff(exported, directory: runDirectory, operation: operation)
                             NSWorkspace.shared.activateFileViewerSelecting([exported])
                         }
                     } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }

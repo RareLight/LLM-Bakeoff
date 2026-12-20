@@ -250,7 +250,7 @@ import SwiftData
             outputTokens: nil, error: nil, cached: cached)
     }
     let result = PerformanceSummary(responses: [response(1, 2, 20), response(2, 1, 30), response(3, 0, nil),
-        response(4, 1, 1000, cached: true), response(5, 1, 1000, reason: "length")])
+        response(4, 1, 1000, cached: true), response(5, 1, 1000, reason: "length")], maxTokens: 0)
     #expect(result.medianWallRate == 20)
     #expect(result.medianResponseTime == 1)
     #expect(result.medianFirstOutput == nil)
@@ -275,4 +275,54 @@ import SwiftData
     #expect(ScoringRubrics.rubric(for: question) == "factual")
     #expect(ScoringRubrics.graderFields(for: question)["scoring_note"] == nil)
     #expect(question.fields["scoring_note"] == note)
+}
+
+@Test func performanceUsesSavedVisibleLimit() {
+    func sample(_ count: Int?, _ time: Double = 20, cached: Bool = false, reason: String = "stop",
+                tokenizer: String? = AnswerTokenizer.name) -> StoredResponse {
+        StoredResponse(questionID: "q", modelID: "m", text: "yes", finishReason: reason,
+            elapsedSeconds: time, firstOutputSeconds: time / 2, promptTokens: 20, completionTokens: 1024,
+            outputTokens: count, error: nil, cached: cached, outputTokenizer: tokenizer)
+    }
+    let records = [sample(511, 2), sample(512), sample(513), sample(0, reason: "length"), sample(512, cached: true)]
+    let timing = PerformanceSummary(responses: records, maxTokens: 512)
+    #expect(timing.fresh == 1 && timing.truncated == 4 && timing.cached == 1)
+    #expect(timing.medianResponseTime == 2)
+    #expect(timing.medianFirstOutput == 1)
+    #expect(timing.medianWallRate == 512)
+    let unlimited = PerformanceSummary(responses: records, maxTokens: 0)
+    #expect(unlimited.fresh == 3 && unlimited.truncated == 1)
+    let legacy = PerformanceSummary(responses: [sample(nil), sample(512, tokenizer: nil)], maxTokens: 512)
+    #expect(legacy.fresh == 2 && legacy.truncated == 0)
+}
+
+@MainActor @Test func reopenedRunUsesModelLimitAndRetainsHandoffAfterRejectedResume() async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let set = try makeSet(sizes: [1])
+    let model = RunModel(id: "m", safeID: "m", queried: true, generationParameters: ["max_tokens": .number(512)])
+    let directory = try store.create(questions: set, models: [model], maxTokens: 1024,
+        provenance: QuestionSelectionProvenance(mode: "imported", sourceNames: [], requestedCount: 1,
+            categoryAllocation: ["c0": 1], samplingSeed: nil, samplingVersion: nil))
+    try store.saveResponse(StoredResponse(questionID: set.questions[0].id, modelID: "m",
+        text: String(repeating: " hello", count: 512), finishReason: "stop", elapsedSeconds: 20,
+        firstOutputSeconds: 1, promptTokens: nil, completionTokens: 512, outputTokens: 512,
+        error: nil, cached: false, outputTokenizer: AnswerTokenizer.name), in: directory)
+    let run = RunViewModel(inMemory: true)
+    try await run.open(directory: directory)
+    #expect(run.summaries.first?.truncated == 1)
+    #expect(run.summaries.first?.medianResponseTime == nil)
+    let operation = try run.reserveOperation()
+    let url = directory.appending(path: "export")
+    run.recordHandoff(url, directory: directory, operation: operation)
+    run.releaseOperation(operation)
+    // The legacy fixture has no provider and must fail before any network request.
+    do {
+        try await run.resume(directory: directory, reuseCache: false, cacheRoot: store.root,
+                             lmStudioHost: "", unslothHost: "")
+        Issue.record("Expected resume validation failure")
+    } catch is CatalogError {}
+    #expect(run.handoffURL == url && !run.isBusy)
+    run.reset()
+    #expect(run.handoffURL == nil)
 }

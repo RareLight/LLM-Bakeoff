@@ -75,7 +75,8 @@ enum VisionScoring {
                 pair.allSatisfy { correctIDs.contains($0.id) }
             }.count
             var result = WorkReportImporter.summarize(model: model, questions: set.questions,
-                                                       rows: rows, responses: responses)
+                                                       rows: rows, responses: responses,
+                                                       maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
             result.vision = metrics[model.id]
             return result
         }

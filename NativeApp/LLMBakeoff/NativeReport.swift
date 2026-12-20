@@ -278,7 +278,8 @@ struct WorkReportImporter: Sendable {
         }
         var models: [ReportModel] = []
         for model in reportableModels {
-            models.append(Self.summarize(model: model, questions: questions.questions, rows: rows, responses: responses))
+            models.append(Self.summarize(model: model, questions: questions.questions, rows: rows, responses: responses,
+                                         maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest)))
         }
         models.sort { first, second in
             if first.combinedPercent == second.combinedPercent { return first.id < second.id }
@@ -365,7 +366,8 @@ struct WorkReportImporter: Sendable {
         return score
     }
 
-    static func summarize(model: RunModel, questions: [Question], rows: [ReportQuestion], responses: [StoredResponse]) -> ReportModel {
+    static func summarize(model: RunModel, questions: [Question], rows: [ReportQuestion], responses: [StoredResponse],
+                          maxTokens: Int) -> ReportModel {
         var categories: [String: (Double, Int)] = [:]
         var buckets: [String: (Double, Int)] = [:]
         var earned = 0.0; var possible = 0; var scored = 0
@@ -385,7 +387,7 @@ struct WorkReportImporter: Sendable {
             buckets[name].map { ReportCategory(name: name, earned: $0.0, possible: $0.1) }
         }
         let samples = responses.filter { $0.modelID == model.id }
-        let speed = PerformanceSummary(responses: samples)
+        let speed = PerformanceSummary(responses: samples, maxTokens: maxTokens)
         let identity = if model.artifactFingerprint != nil {
             "Local artifact fingerprint recorded. Server-loaded bytes were not independently verified."
         } else if samples.contains(where: { $0.modelIdentityVerified == true }) {

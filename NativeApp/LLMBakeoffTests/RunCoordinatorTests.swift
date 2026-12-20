@@ -229,7 +229,7 @@ private actor LimitedContextClient: CompletionClient {
     #expect(saved.models.first?.loadedContextTokens == 256)
     #expect(saved.models.first?.truncationWarning?.contains("Three answers") == true)
     let responses = try store.loadResponses(in: dir)
-    #expect(PerformanceSummary(responses: responses).truncated == 3)
+    #expect(PerformanceSummary(responses: responses, maxTokens: 0).truncated == 3)
     #expect(responses.allSatisfy { $0.completionTokens == 66 && $0.finishReason == "length" })
 }
 
