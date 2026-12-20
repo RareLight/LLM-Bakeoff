@@ -441,57 +441,10 @@ struct ContentView: View {
                 }
             } catch { errorMessage = error.localizedDescription }
         }
-        .fileImporter(isPresented: $showingHandoffDestination, allowedContentTypes: [.folder]) { result in
-            do {
-                guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
-                let destination = try result.get()
-                let exporter = try ChatGPTHandoff.bundled(referenceDirectory: referenceDirectory)
-                let operation = try run.reserveOperation()
-                let accessed = destination.startAccessingSecurityScopedResource()
-                processingHandoff = true
-                Task {
-                    defer { if accessed { destination.stopAccessingSecurityScopedResource() }; processingHandoff = false; run.releaseOperation(operation) }
-                    do {
-                        let exported = try await Task.detached {
-                            let scoped = runDirectory.startAccessingSecurityScopedResource()
-                            defer { if scoped { runDirectory.stopAccessingSecurityScopedResource() } }
-                            return try exporter.export(runDirectory: runDirectory, to: destination)
-                        }.value
-                        if run.operation == operation, run.runDirectory == runDirectory {
-                            run.recordHandoff(exported, directory: runDirectory, operation: operation)
-                            NSWorkspace.shared.activateFileViewerSelecting([exported])
-                        }
-                    } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }
-                }
-            } catch { errorMessage = error.localizedDescription }
-        }
-        .fileImporter(isPresented: $showingScoredHandoff, allowedContentTypes: [.folder]) { result in
-            do {
-                guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
-                let folder = try result.get()
-                let importer = WorkReportImporter(referenceDirectory: referenceDirectory)
-                let operation = try run.reserveOperation()
-                let accessed = folder.startAccessingSecurityScopedResource()
-                processingHandoff = true
-                Task {
-                    defer { if accessed { folder.stopAccessingSecurityScopedResource() }; processingHandoff = false; run.releaseOperation(operation) }
-                    do {
-                        let (report, reportFolder) = try await Task.detached {
-                            let scoped = runDirectory.startAccessingSecurityScopedResource()
-                            defer { if scoped { runDirectory.stopAccessingSecurityScopedResource() } }
-                            return try importer.importResults(handoffDirectory: folder, runDirectory: runDirectory)
-                        }.value
-                        if run.operation == operation, run.runDirectory == runDirectory {
-                            run.nativeReport = report
-                            let url = reportFolder.appendingPathComponent("report.json")
-                            run.reportURL = url
-                            run.message = "Report generated from the scored handoff."
-                            openWindow(id: "report", value: url)
-                        }
-                    } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }
-                }
-            } catch { errorMessage = error.localizedDescription }
-        }
+        .modifier(ScoringHandoffModifier(run: run, referenceDirectory: referenceDirectory,
+                                         showingDestination: $showingHandoffDestination,
+                                         showingScores: $showingScoredHandoff,
+                                         processing: $processingHandoff, errorMessage: $errorMessage))
         .alert("Unable to continue", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }

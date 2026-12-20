@@ -470,17 +470,21 @@ import CryptoKit
         XCTAssertTrue(window.waitForExistence(timeout: 5), app.debugDescription)
     }
 
-    private func exportHandoff(_ app: XCUIApplication, in directory: URL) throws -> URL {
-        let destination = directory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+    private func selectScoringFolder(_ app: XCUIApplication, action: String, destination: URL) {
         app.menuButtons["Scoring"].click()
-        app.menuItems["Export ChatGPT Work Handoff…"].click()
+        app.menuItems[action].click()
         app.typeKey("g", modifierFlags: [.command, .shift])
         app.typeText(destination.path)
         app.typeKey(.return, modifierFlags: [])
-        let exportOpen = app.buttons["OKButton"]
-        XCTAssertTrue(exportOpen.waitForExistence(timeout: 10))
-        exportOpen.click()
+        let open = app.buttons["OKButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.click()
+    }
+
+    private func exportHandoff(_ app: XCUIApplication, in directory: URL) throws -> URL {
+        let destination = directory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+        selectScoringFolder(app, action: "Export ChatGPT Work Handoff…", destination: destination)
         let exported = expectation(description: "Handoff folder is written")
         let deadline = Date().addingTimeInterval(10)
         var handoff: URL?
@@ -557,7 +561,30 @@ import CryptoKit
         XCTAssertTrue(app.menuButtons["Scoring"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Try PCC Directly"].exists)
 
+        let scoring = app.menuButtons["Scoring"]
+        scoring.click()
+        app.menuItems["Export ChatGPT Work Handoff…"].click()
+        XCTAssertTrue(app.buttons["OKButton"].waitForExistence(timeout: 5))
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(app.buttons["OKButton"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(scoring.isEnabled)
+
+        // A file in place of the issued directory forces a failure after staging.
+        let blocked = directory.appending(path: "issued-handoffs")
+        try Data().write(to: blocked)
+        selectScoringFolder(app, action: "Export ChatGPT Work Handoff…", destination: directory)
+        let ok = app.buttons["OK"].firstMatch
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
+        ok.click()
+        XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        try FileManager.default.removeItem(at: blocked)
         let folder = try exportHandoff(app, in: directory)
+        // No results exist yet. A rejected import must release the run for retry.
+        selectScoringFolder(app, action: "Import Scored Handoff and Generate Report…", destination: folder)
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
+        ok.click()
+        XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertFalse(app.staticTexts["LLM Bakeoff Report"].exists)
         let questionURL = folder.appendingPathComponent("questions/0001.json")
         let input = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: questionURL)) as? [String: Any])
         let contestants = try XCTUnwrap(input["contestants"] as? [[String: Any]])
@@ -571,14 +598,7 @@ import CryptoKit
         result["scores"] = scores
         try JSONSerialization.data(withJSONObject: result).write(to: folder.appendingPathComponent("results/0001.json"))
         app.activate()
-        app.menuButtons["Scoring"].click()
-        app.menuItems["Import Scored Handoff and Generate Report…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(folder.path)
-        app.typeKey(.return, modifierFlags: [])
-        let importOpen = app.buttons["OKButton"]
-        XCTAssertTrue(importOpen.waitForExistence(timeout: 10))
-        importOpen.click()
+        selectScoringFolder(app, action: "Import Scored Handoff and Generate Report…", destination: folder)
         XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(app.staticTexts["Rankings"].exists)
         XCTAssertFalse(app.sheets.firstMatch.exists)
