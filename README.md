@@ -107,6 +107,8 @@ To use your own human-verified photos, open **My Photos Folder…** in the Visio
 
 ## Your data and privacy
 
+Bakeoff saves each response immediately in the run’s `responses` folder. It refreshes the human-readable Markdown files in `by_question` when the run finishes, when you stop it, or when it handles an interruption. During a run or after a crash, those summaries can be out of date. Resuming the run rebuilds them at the next stop or completion. Scoring reads the saved JSON directly.
+
 From **New Test**, open **Settings → App data → Choose Folder…** to select the folder for `Runs`, `My Photos` and the optional `Responses.store` cache. **Use Default** returns to `~/Library/Application Support/LLM Bakeoff`. Switching folders leaves existing files in place. Choose the previous folder to see its interrupted runs and verified photo collection again. **Open Saved Run…** can also open an older run directly. Reports and scoring audit copies stay inside their original run. You choose the destination for each exported handoff.
 
 New run folders use UTC timestamps such as `2026-12-14T15-57-34.123Z`. In **Open Saved Run…**, select the folder containing `manifest.json`. Older timestamp and UUID folders remain readable. In **Interrupted tests**, **Clear** asks before moving the listed unfinished run folders to Trash. This includes any partial reports inside those folders. Completed runs and separately exported handoffs stay in place.

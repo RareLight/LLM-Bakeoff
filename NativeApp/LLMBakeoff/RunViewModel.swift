@@ -96,6 +96,7 @@ final class RunViewModel {
     var warmupFailures = Set<String>()
     var reportURL: URL?
     var nativeReport: NativeReport?
+    private(set) var markdownWarning: String?
     var cacheMessage: String?
     var resumeIdentityWarning: String?
     var recoverableRuns: [RecoverableRun] = []
@@ -340,6 +341,7 @@ final class RunViewModel {
         latestResponse = nil
         currentModel = ""
         currentQuestion = ""
+        markdownWarning = nil
         handoffURL = nil
         reportURL = nil
         nativeReport = nil
@@ -386,6 +388,7 @@ final class RunViewModel {
         currentQuestion = ""
         total = 0
         runDirectory = nil
+        markdownWarning = nil
         handoffURL = nil
         reportURL = nil
         nativeReport = nil
@@ -422,6 +425,8 @@ final class RunViewModel {
             if let error = response.error {
                 message = ResponseFailure(modelID: response.modelID, detail: error).summary ?? error
             }
+        case let .markdownWarning(warning):
+            markdownWarning = warning
         case let .warning(warning):
             message = warning
         case let .report(report, url):

@@ -224,6 +224,10 @@ struct ContentView: View {
                 GroupBox("Test Progress") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(run.message)
+                        if let warning = run.markdownWarning {
+                            Label(warning, systemImage: "exclamationmark.triangle")
+                                .foregroundStyle(.orange).textSelection(.enabled)
+                        }
                         if let limit = run.responseLimit {
                             Text("Response limit: \(GenerationDefaults.responseLimitLabel(limit))")
                                 .foregroundStyle(.secondary)

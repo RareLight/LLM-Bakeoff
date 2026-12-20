@@ -263,6 +263,19 @@ struct RunStore: Sendable {
         try encoder.encode(manifest).write(to: directory.appendingPathComponent("manifest.json"), options: .atomic)
     }
 
+    func refreshMarkdown(questions: QuestionSet, manifest: RunManifest,
+                         responses: [ResponseKey: StoredResponse], in directory: URL) throws {
+        let folder = directory.appendingPathComponent("by_question", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard try folder.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
+            throw CatalogError.invalid("Use a local by_question folder inside the run.")
+        }
+        for question in questions.questions {
+            let related = manifest.models.compactMap { responses[ResponseKey(question: question.id, model: $0.id)] }
+            try writeScoringInput(question: question, manifest: manifest, responses: related, in: directory)
+        }
+    }
+
     func writeScoringInput(
         question: Question, manifest: RunManifest, responses: [StoredResponse], in directory: URL
     ) throws {
@@ -274,7 +287,10 @@ struct RunStore: Sendable {
             return ResponseEligibility.isUsable(response, model: model, manifest: manifest)
         }
         if related.isEmpty {
-            if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+            if FileManager.default.fileExists(atPath: file.path),
+               try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
+                try FileManager.default.removeItem(at: file)
+            }
             return
         }
         let matchingModels = manifest.models.filter { model in related.contains { $0.modelID == model.id } }
