@@ -185,6 +185,18 @@ struct VisionTests {
         #expect(throws: CatalogError.self) { try load([item, negative]) }
     }
 
+    @Test func reportPreviewUsesSnapshotImagesInOrder() throws {
+        let sample = try #require(pool.questions.first { $0.category == "comparison" })
+        let first = try #require(sample.fields["vision_data"]?.string)
+        let second = try #require(sample.fields["second_vision_data"]?.string)
+        let expected = try [#require(Data(base64Encoded: first)), #require(Data(base64Encoded: second))]
+        let source = pool.previewQuestions
+        #expect(source[sample.id]?.images == expected)
+        let empty = try makeSet(sizes: [1]).previewQuestions
+        #expect(empty.isEmpty)
+        #expect(source["photo-unknown"] == nil)
+    }
+
     @Test func matchingRespectsPunctuationAndShortAnswers() {
         #expect(VisionScoring.matches("  GIOCONDA\n belli ", expected: "gioconda belli"))
         #expect(VisionScoring.matches("0.570", expected: "0.57"))
@@ -234,7 +246,16 @@ struct VisionTests {
         #expect(url.lastPathComponent == "report.json")
         #expect(!FileManager.default.fileExists(atPath: url.deletingLastPathComponent().appending(path: "report.html").path))
         let pair = try #require(report.questions.first { $0.id == "v186" })
-        #expect(VisionCorpus.images(for: pair.id).count == 2)
+        let window = viewModel.previewQuestions
+        let original = try #require(pool.questions.first { $0.id == pair.id })
+        #expect(window[pair.id]?.images.count == 2)
+        #expect(window[pair.id]?.images == original.images)
+        let savedReport = try String(contentsOf: url, encoding: .utf8)
+        #expect(!savedReport.contains("vision_data"))
+        #expect(!savedReport.contains(String(original.images[0].base64EncodedString().prefix(100))))
+        viewModel.reset()
+        #expect(viewModel.previewQuestions.isEmpty)
+        #expect(window[pair.id]?.images == original.images)
         #expect(!report.scoringDescription.contains("ChatGPT Work"))
         let firstSnapshot = try Data(contentsOf: first.appending(path: "questions.json"))
         let imported = try JSONDecoder().decode(QuestionSet.self, from: firstSnapshot).runnable()

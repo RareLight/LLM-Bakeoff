@@ -21,6 +21,12 @@ extension Question {
 
 extension QuestionSet {
     var isVision: Bool { version == 2 }
+
+    // Validated snapshots have unique IDs. Question values share encoded image storage.
+    var previewQuestions: [String: Question] {
+        guard isVision else { return [:] }
+        return Dictionary(uniqueKeysWithValues: questions.map { ($0.id, $0) })
+    }
 }
 
 enum VisionCorpus {
@@ -143,10 +149,6 @@ enum VisionCorpus {
                         categories: [["slug": .string(category)]], questions: groups[category] ?? [])
         }
         return QuestionCatalog(sets: sets)
-    }
-
-    static func images(for id: String) -> [Data] {
-        (try? index(personal: id.hasPrefix("photo-"))[id]?.images) ?? []
     }
 
     static func validate(_ questions: [Question]) throws {

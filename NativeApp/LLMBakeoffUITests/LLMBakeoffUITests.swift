@@ -184,23 +184,45 @@ import CryptoKit
         XCTAssertEqual(snapshots.first, snapshots.last)
     }
 
-    func testMyPhotosUsesSeparateVerifiedQuestionsAndReplays() throws {
-        let app = XCUIApplication()
-        let root = launch(app, host: "http://bakeoff-ui.invalid")
-        let folder = root.deletingLastPathComponent().appending(path: "My Photos")
+    private func preparePhotoCollection(in root: URL, comparison: Bool) throws {
+        let folder = root.appending(path: "My Photos")
         try FileManager.default.createDirectory(at: folder.appending(path: "images"), withIntermediateDirectories: true)
         let sample = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appending(path: "vision/images/c3c0082f9ab37f4b.jpg")
         let image = try Data(contentsOf: sample)
         try image.write(to: folder.appending(path: "images/001.jpg"))
-        let item: [String: Any] = [
+        var item: [String: Any] = [
             "id": "photo-001", "category_slug": "recognition", "image": "001.jpg",
             "sha256": SHA256.hash(data: image).map { String(format: "%02x", $0) }.joined(),
             "text": "Is this a dog? Reply yes or no.", "answer": "yes",
             "evidence": ["human_verified": true, "facts": ["A dog is visible."]] as [String: Any]
         ]
+        if comparison {
+            let other = try Data(contentsOf: sample.deletingLastPathComponent().appending(path: "03a860a903b04a3b.jpg"))
+            try other.write(to: folder.appending(path: "images/002.jpg"))
+            item["category_slug"] = "comparison"
+            item["text"] = "Are these two images different?"
+            item["second_image"] = "002.jpg"
+            item["second_sha256"] = SHA256.hash(data: other).map { String(format: "%02x", $0) }.joined()
+        }
         let metadata: [String: Any] = ["format": "bakeoff-my-photos-v1", "items": [item]]
         try JSONSerialization.data(withJSONObject: metadata).write(to: folder.appending(path: "metadata.json"))
+    }
+
+    private func chooseDataFolder(_ app: XCUIApplication, _ destination: URL) {
+        app.typeKey(",", modifierFlags: .command)
+        XCTAssertTrue(app.buttons["Choose Folder…"].waitForExistence(timeout: 5))
+        app.buttons["Choose Folder…"].click()
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(destination.path)
+        app.typeKey(.return, modifierFlags: [])
+        let open = app.buttons["OKButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.click()
+        app.typeKey("w", modifierFlags: .command)
+    }
+
+    private func runPersonalPhotos(_ app: XCUIApplication) {
         let vision = app.radioButtons["Vision"]
         XCTAssertTrue(vision.wait(for: \.isEnabled, toEqual: true, timeout: 10))
         vision.click()
@@ -215,6 +237,34 @@ import CryptoKit
         XCTAssertTrue(app.buttons["Start Test"].wait(for: \.isEnabled, toEqual: true, timeout: 5), app.debugDescription)
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 15))
+    }
+
+    func testOpenVisionReportKeepsOriginalPhotosAcrossFolderChanges() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid").deletingLastPathComponent()
+        let other = root.appending(path: "Second collection")
+        try preparePhotoCollection(in: root, comparison: true)
+        try preparePhotoCollection(in: other, comparison: false)
+        runPersonalPhotos(app)
+        app.buttons["View Report"].click()
+        XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 8))
+        app.buttons["New Test"].click()
+        chooseDataFolder(app, other)
+        app.typeKey("`", modifierFlags: .command)
+        app.radioButtons["Answers"].click()
+        let question = app.descendants(matching: .any)["report-question-photo-001"].firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 5), app.debugDescription)
+        question.click()
+        XCTAssertTrue(app.staticTexts["Image 2"].waitForExistence(timeout: 5))
+        question.click()
+        XCTAssertTrue(app.staticTexts["Image 2"].waitForNonExistence(timeout: 3))
+    }
+
+    func testMyPhotosUsesSeparateVerifiedQuestionsAndReplays() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid")
+        try preparePhotoCollection(in: root.deletingLastPathComponent(), comparison: false)
+        runPersonalPhotos(app)
         app.menuButtons["Run"].click()
         app.menuItems["Run This Question Set Again"].click()
         XCTAssertTrue(app.staticTexts["Saved question set"].waitForExistence(timeout: 8))
@@ -274,16 +324,7 @@ import CryptoKit
         let root = launch(app, host: "http://bakeoff-ui.invalid")
         let destination = root.deletingLastPathComponent().appending(path: "Benchmarks")
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
-        app.typeKey(",", modifierFlags: .command)
-        XCTAssertTrue(app.buttons["Choose Folder…"].waitForExistence(timeout: 5))
-        app.buttons["Choose Folder…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(destination.path)
-        app.typeKey(.return, modifierFlags: [])
-        let open = app.buttons["OKButton"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10))
-        open.click()
-        app.typeKey("w", modifierFlags: .command)
+        chooseDataFolder(app, destination)
         app.buttons["Refresh Models"].click()
         let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
         XCTAssertTrue(model.waitForExistence(timeout: 10))

@@ -258,7 +258,7 @@ struct ContentView: View {
                             Text("\(run.currentModel) · \(run.currentQuestion)").foregroundStyle(.secondary)
                         }
                         if run.isVision, run.state == .running, !run.currentQuestion.isEmpty {
-                            VisionPreview(id: run.currentQuestion, height: 160)
+                            VisionPreview(question: run.previewQuestions[run.currentQuestion], height: 160)
                         }
                         if let report = run.nativeReport, report.isVision {
                             ForEach(report.models, id: \.id) { model in

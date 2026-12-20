@@ -42,7 +42,8 @@ final class RunViewModel {
     var canOpen: Bool { canStart }
     var canReset: Bool { state != .ready && !isBusy }
     var canStop: Bool { state == .running && task != nil }
-    private(set) var isVision = false
+    private(set) var previewQuestions: [String: Question] = [:]
+    var isVision: Bool { !previewQuestions.isEmpty }
     private(set) var handoffURL: URL?
 
     func recordHandoff(_ url: URL, directory: URL, operation id: UUID) {
@@ -223,7 +224,7 @@ final class RunViewModel {
             ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
             : nil
         savedManifest = try store.loadManifest(in: directory)
-        isVision = questionSet.isVision
+        previewQuestions = questionSet.previewQuestions
         beginExecution(directory: directory, store: store, runtime: runtime, defaults: defaults,
                        total: questionSet.questions.count * models.count, reuseCache: reuseCache, operation: id)
     }
@@ -273,6 +274,7 @@ final class RunViewModel {
         }
         savedManifest = manifest
         responseIndex = responses
+        previewQuestions = questions.previewQuestions
         beginExecution(directory: directory, store: store, runtime: runtime, defaults: try GenerationDefaults.load(),
                        total: questions.questions.count * manifest.models.count, reuseCache: reuseCache, operation: id)
     }
@@ -303,7 +305,7 @@ final class RunViewModel {
             ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
             : nil
         runDirectory = directory
-        isVision = questions.isVision
+        previewQuestions = questions.previewQuestions
         responseIndex = index
         savedManifest = manifest
         total = questions.questions.count * manifest.models.count
@@ -378,7 +380,7 @@ final class RunViewModel {
     func reset() {
         guard canReset else { return }
         state = .ready
-        isVision = false
+        previewQuestions = [:]
         message = ""
         currentModel = ""
         currentQuestion = ""

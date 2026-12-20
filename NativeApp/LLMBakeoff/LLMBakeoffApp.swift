@@ -74,7 +74,8 @@ struct LLMBakeoffApp: App {
         }
         WindowGroup("Results", id: "report", for: URL.self) { $url in
             if let url {
-                ReportWindow(url: url, report: run.reportURL == url ? run.nativeReport : nil)
+                ReportWindow(url: url, report: run.reportURL == url ? run.nativeReport : nil,
+                             previewQuestions: run.reportURL == url ? run.previewQuestions : [:])
                     .zoomFont(.body)
                     .environment(\.textZoom, zoom)
                     .frame(minWidth: 480, minHeight: 360)
