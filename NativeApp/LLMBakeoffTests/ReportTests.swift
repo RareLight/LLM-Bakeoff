@@ -54,3 +54,20 @@ import Testing
     #expect(!text.contains("Private"))
     #expect(!text.contains("Secret"))
 }
+
+@Test func skippedSummaryPreservesDenominatorAndExcludesCutoffTiming() throws {
+    let model = RunModel(id: "m", safeID: "m", queried: true, artifactFingerprint: "verified")
+    let q = try question("q", "fixture")
+    let row = ReportQuestion(id: q.id, text: q.text, category: q.category, rubric: "standard",
+        answers: [ReportAnswer(model: model.id, earned: nil, possible: 30, notes: "CUTOFF", response: nil)])
+    let sample = StoredResponse(questionID: q.id, modelID: model.id, text: "Visible answer",
+        finishReason: "stop", elapsedSeconds: 3, firstOutputSeconds: 1, promptTokens: 10,
+        completionTokens: 1024, outputTokens: 512, error: nil, cached: false, outputTokenizer: AnswerTokenizer.name)
+    let summary = ReportAggregation.summarize(model: model, questions: [q], rows: [row],
+                                               responses: [sample], maxTokens: 512)
+    #expect(summary.skipped == 1 && summary.scored == 0)
+    #expect(summary.possible == 30 && summary.earned == 0 && summary.combinedPercent == 0)
+    #expect(summary.categories.first?.possible == 30)
+    #expect(summary.medianWallRate == nil && summary.medianResponseTime == nil)
+    #expect(summary.identityQualification?.contains("fingerprint") == true)
+}
