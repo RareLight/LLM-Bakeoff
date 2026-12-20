@@ -12,6 +12,27 @@ enum RunState: String {
     case inferenceComplete = "inference_complete"
 }
 
+/// Keep the original, token-redacted error for diagnostics and for older saved runs.
+struct ResponseFailure: Hashable {
+    let modelID: String
+    let detail: String
+
+    var summary: String? {
+        guard modelID.hasPrefix("unsloth-studio/"), detail.localizedCaseInsensitiveContains("unified memory") else {
+            return nil
+        }
+        if detail.localizedCaseInsensitiveContains("no context fits") {
+            return "Unsloth needs more memory. Close other apps or use a smaller model."
+        }
+        if let match = detail.firstMatch(of: /The largest that fits is ([0-9,]+) tokens/) {
+            return "Unsloth estimates that up to \(match.1) context tokens will fit in memory."
+        }
+        return nil
+    }
+
+    var diagnostic: String { "\(modelID): \(detail)" }
+}
+
 @MainActor @Observable
 final class RunViewModel {
     private(set) var state: RunState = .ready
@@ -50,6 +71,11 @@ final class RunViewModel {
     var runDirectory: URL?
     private var responseIndex: [ResponseKey: StoredResponse] = [:]
     var responses: [StoredResponse] { Array(responseIndex.values) }
+    var failures: [ResponseFailure] {
+        Set(responseIndex.values.compactMap { response in
+            response.error.map { ResponseFailure(modelID: response.modelID, detail: $0) }
+        }).sorted { ($0.modelID, $0.detail) < ($1.modelID, $1.detail) }
+    }
     private var savedManifest: RunManifest?
     var requestedContext: Int? { savedManifest?.requestedContextTokens }
     var questionTimeout: Int? { savedManifest?.queryTimeoutSeconds }
@@ -376,7 +402,9 @@ final class RunViewModel {
         case let .saved(response):
             responseIndex[response.key] = response
             latestResponse = response.cached || response.error != nil ? nil : response
-            if let error = response.error { message = error }
+            if let error = response.error {
+                message = ResponseFailure(modelID: response.modelID, detail: error).summary ?? error
+            }
         case let .warning(warning):
             message = warning
         case let .report(report, url):

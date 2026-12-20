@@ -120,7 +120,7 @@ enum CompletionPurpose: Sendable, Equatable {
 
 protocol CompletionClient: Sendable {
     func prepareForLoad(model: String, isUnsloth: Bool) async throws -> String
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad
     func unload(instance: String, isUnsloth: Bool) async throws
     func loadedContext(model: String, isUnsloth: Bool) async -> Int?
     func complete(

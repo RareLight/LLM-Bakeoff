@@ -14,6 +14,11 @@ private actor ImageClient: CompletionClient {
         })
     }
 
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
+        #expect(vision)
+        return ModelLoad(queryID: model, context: nil, isUnsloth: isUnsloth)
+    }
+
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
                   isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         if messages.last?.text == "Reply with OK." { return CompletionResult() }

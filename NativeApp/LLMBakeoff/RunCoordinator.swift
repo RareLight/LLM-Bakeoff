@@ -149,7 +149,7 @@ actor RunCoordinator {
                 if questions.questions.contains(where: { !isComplete($0, in: responses) }) {
                     try Task.checkCancellation()
                     let result = try await warmUp(model, parameters: parameters, context: manifest.requestedContextTokens,
-                                                  monitor: monitor, client: client, onEvent: onEvent)
+                                                  vision: questions.isVision, monitor: monitor, client: client, onEvent: onEvent)
                     manifest.models[modelIndex] = result.model
                     query = result.queryID
                     failure = result.failure
@@ -257,7 +257,7 @@ actor RunCoordinator {
 
     private func warmUp(
         _ model: RunModel, parameters: [String: JSONValue], context requested: Int?,
-        monitor: TruncationMonitor, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void
+        vision: Bool, monitor: TruncationMonitor, client: any CompletionClient, onEvent: @Sendable (RunEvent) async -> Void
     ) async throws -> (model: RunModel, queryID: String, unload: ModelLoad?, failure: String?) {
         var failure: String?
         var pendingUnload: ModelLoad?
@@ -291,7 +291,7 @@ actor RunCoordinator {
                     updated.attemptedContextTokens = (updated.attemptedContextTokens ?? []) + [size]
                 }
                 await onEvent(.warning("Loading \(model.id)\(detail)…"))
-                let loaded = try await client.load(model: loadID, context: size, isUnsloth: isUnsloth)
+                let loaded = try await client.load(model: loadID, context: size, isUnsloth: isUnsloth, vision: vision)
                 pendingUnload = loaded
                 query = loaded.queryID
                 try Task.checkCancellation()

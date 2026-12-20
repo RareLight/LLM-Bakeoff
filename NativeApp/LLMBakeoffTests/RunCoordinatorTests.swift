@@ -268,7 +268,7 @@ private actor ContextClient: CompletionClient {
         self.error = error
     }
 
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
         sizes.append(context)
         if sizes.count <= refusals { throw error }
         return ModelLoad(queryID: "instance-1", context: context, isUnsloth: isUnsloth)

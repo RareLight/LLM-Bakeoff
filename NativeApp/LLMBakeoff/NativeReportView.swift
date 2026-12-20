@@ -382,10 +382,8 @@ private struct ReportQuestionDetail: View {
     let question: ReportQuestion
     let models: [ReportModel]
     let vision: Bool
-    @State private var expanded = false
-
     var body: some View {
-        DisclosureGroup(isExpanded: $expanded) {
+        DisclosureGroup {
             VStack(alignment: .leading, spacing: 10) {
                 Text(question.text).textSelection(.enabled)
                 Text("Rubric · \(ReportQuestion.title(question.rubric))").foregroundStyle(.secondary)
@@ -405,6 +403,7 @@ private struct ReportQuestionDetail: View {
                         Text(answer.notes).foregroundStyle(.secondary).textSelection(.enabled)
                         if let response = answer.response, !response.isEmpty {
                             DisclosureGroup("Response") { Text(response).textSelection(.enabled) }
+                                .disclosureGroupStyle(ReportDisclosureStyle(identifier: "report-response-" + answer.model))
                         }
                     }
                 }
@@ -415,9 +414,38 @@ private struct ReportQuestionDetail: View {
                 Text(question.text).lineLimit(2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .onTapGesture { expanded.toggle() }
         }
-        .padding(.leading, 24)
+        .disclosureGroupStyle(ReportDisclosureStyle(identifier: "report-question-" + question.id))
+        .padding(.leading, 8)
+    }
+}
+
+private struct ReportDisclosureStyle: DisclosureGroupStyle {
+    let identifier: String
+
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                configuration.isExpanded.toggle()
+            } label: {
+                HStack(spacing: 0) {
+                    Image(systemName: configuration.isExpanded ? "chevron.down" : "chevron.right")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32)
+                        .accessibilityHidden(true)
+                    configuration.label
+                }
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(identifier)
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+
+            if configuration.isExpanded {
+                configuration.content.padding(.leading, 16)
+            }
+        }
     }
 }

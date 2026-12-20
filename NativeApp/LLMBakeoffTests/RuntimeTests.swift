@@ -19,6 +19,22 @@ import SwiftData
     #expect(LocalRuntime.responseError(status: 500, data: Data(), token: nil).localizedDescription.contains("500"))
 }
 
+@Test func unslothMemoryFailuresKeepRedactedDetailsAndSummarizeTheAvailableRemedy() {
+    let id = "unsloth-studio/org/model:Q4"
+    let data = Data(#"{"detail":"Failed to load model: No context fits in this Mac's unified memory with this model. UNSLOTH_ALLOW_METAL_CTX_OVERCOMMIT=1 secret-value"}"#.utf8)
+    let error = LocalRuntime.responseError(status: 500, data: data, token: "secret-value")
+    let failure = ResponseFailure(modelID: id, detail: error.localizedDescription)
+    #expect(error.isMemoryRefusal)
+    #expect(failure.summary == "Unsloth needs more memory. Close other apps or use a smaller model.")
+    #expect(failure.diagnostic.contains("HTTP 500"))
+    #expect(failure.diagnostic.contains("[redacted]"))
+    #expect(!failure.diagnostic.contains("secret-value"))
+    let smaller = ResponseFailure(modelID: id, detail: "A context of 32,768 tokens does not fit in this Mac's unified memory. The largest that fits is 4,864 tokens.")
+    #expect(smaller.summary?.contains("4,864") == true)
+    #expect(ResponseFailure(modelID: id, detail: "Model not found").summary == nil)
+    #expect(ResponseFailure(modelID: "lm-studio", detail: failure.detail).summary == nil)
+}
+
 @Test func generationDefaultsPreserveOverrideOrderAndPromptSelection() throws {
     let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
     #expect(defaults.parameters(for: "qwen3.6-35b-a3b-optiq")["thinking"] == .bool(false))
@@ -272,6 +288,7 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
                 events.append("load " + id)
                 guard loaded.isEmpty else { return (409, #"{"detail":"Unsloth is no longer idle. Run the command again."}"#) }
                 if unsloth && body["require_idle"] != .bool(true) { return (400, "{}") }
+                guard body["disable_vision"] == (unsloth ? .bool(true) : nil) else { return (400, "{}") }
                 if case .number(let size) = body[unsloth ? "max_seq_length" : "context_length"] {
                     contexts.append(Int(size))
                 } else { contexts.append(nil) }
@@ -325,9 +342,9 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
         case ("POST", "/api/inference/load") where request.value(forHTTPHeaderField: "Authorization") == "Bearer fixture" &&
             body?["model_path"] == .string("org/test") && body?["gguf_variant"] == .string("Q4") &&
             body?["use_saved_settings"] == .bool(true) && body?["require_idle"] == .bool(true):
-            if body?["max_seq_length"] == .number(16_384) {
+            if body?["max_seq_length"] == .number(16_384), body?["disable_vision"] == .bool(true) {
                 reply = #"{"_deferred_error":{"status_code":400,"detail":"A context of 16,384 tokens does not fit in this Mac's unified memory. fixture"}}"#
-            } else if body?["max_seq_length"] == .number(12_288) {
+            } else if body?["max_seq_length"] == .number(12_288), body?["disable_vision"] == nil {
                 reply = #"{"status":"loaded","model":"org/test","gguf_variant":"Q4","context_length":12288}"#
             } else { reply = "{}" }
         default:
@@ -347,17 +364,17 @@ private final class LoadFixtureProtocol: URLProtocol, @unchecked Sendable {
     let session = URLSession(configuration: config)
     defer { session.invalidateAndCancel() }
     let runtime = LocalRuntime(baseURL: try #require(URL(string: "http://load.invalid")), token: "fixture", session: session)
-    let fresh = try await runtime.load(model: "org/test", context: 16_384, isUnsloth: false)
+    let fresh = try await runtime.load(model: "org/test", context: 16_384, isUnsloth: false, vision: false)
     #expect(fresh.queryID == "new-instance" && !fresh.isUnsloth && fresh.context == 16_384)
     try await runtime.unload(instance: fresh.queryID, isUnsloth: fresh.isUnsloth)
     do {
-        _ = try await runtime.load(model: "org/test:Q4", context: 16_384, isUnsloth: true)
+        _ = try await runtime.load(model: "org/test:Q4", context: 16_384, isUnsloth: true, vision: false)
         Issue.record("Expected a delayed memory refusal")
     } catch let error as RuntimeError {
         #expect(error.isMemoryRefusal)
         #expect(!error.localizedDescription.contains("fixture"))
     }
-    let loaded = try await runtime.load(model: "org/test:Q4", context: 12_288, isUnsloth: true)
+    let loaded = try await runtime.load(model: "org/test:Q4", context: 12_288, isUnsloth: true, vision: true)
     #expect(loaded.context == 12_288 && loaded.queryID == "org/test:Q4" && loaded.isUnsloth)
     #expect(!RuntimeError.server(400, "Context length exceeded").isMemoryRefusal)
     #expect(!RuntimeError.server(403, "Insufficient memory").isMemoryRefusal)

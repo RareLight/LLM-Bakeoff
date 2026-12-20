@@ -305,11 +305,17 @@ struct ContentView: View {
                         if run.state == .complete || run.state == .inferenceComplete || run.state == .interrupted || run.state == .failed {
                             let errors = run.responses.filter { $0.error != nil }.count
                             Text("\(run.responses.count - errors) responses · \(errors) errors")
-                            let errorMessages = Set(run.responses.compactMap { response in
-                                response.error.map { "\(response.modelID): \($0)" }
-                            }).sorted()
-                            ForEach(Array(errorMessages.prefix(5)), id: \.self) { error in
-                                Text(error).zoomFont(.caption).foregroundStyle(.red).textSelection(.enabled)
+                            ForEach(run.failures.prefix(5), id: \.self) { failure in
+                                if let summary = failure.summary {
+                                    DisclosureGroup {
+                                        Text(failure.diagnostic).zoomFont(.caption).textSelection(.enabled)
+                                    } label: {
+                                        let model = failure.modelID.split(separator: "/").last ?? ""
+                                        Text("\(model) — \(summary)").zoomFont(.caption).foregroundStyle(.red)
+                                    }
+                                } else {
+                                    Text(failure.diagnostic).zoomFont(.caption).foregroundStyle(.red).textSelection(.enabled)
+                                }
                             }
                             if run.canResume, let warning = run.resumeIdentityWarning {
                                 Text(warning).zoomFont(.callout).foregroundStyle(.secondary)
