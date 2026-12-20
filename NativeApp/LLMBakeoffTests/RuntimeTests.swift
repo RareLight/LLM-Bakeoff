@@ -149,6 +149,18 @@ private final class StreamFixtureProtocol: URLProtocol, @unchecked Sendable {
             client?.urlProtocol(self, didLoad: Data((event + "\n\n").utf8))
             // No visible answer or finish event. Stop Test or the timer must interrupt the read.
             return
+        } else if url.path.hasPrefix("/exact-limit") {
+            let answer = String(repeating: " hello", count: 512)
+            if url.path.hasPrefix("/exact-limit/combined") {
+                chunks = [
+                    #"{"model":"benchmark","choices":[{"delta":{"content":"\#(answer)"},"finish_reason":"stop"}]}"#
+                ]
+            } else {
+                chunks = [
+                    #"{"model":"benchmark","choices":[{"delta":{"content":"\#(answer)"}}]}"#,
+                    #"{"model":"benchmark","choices":[{"delta":{},"finish_reason":"stop"}]}"#
+                ]
+            }
         } else if url.path.hasPrefix("/budget") {
             guard request.timeoutInterval >= 1200 else {
                 client?.urlProtocol(self, didFailWithError: URLError(.timedOut))
@@ -472,6 +484,21 @@ func answerBudgetIgnoresReasoningAndCancelsLongAnswers(isUnsloth: Bool) async th
     #expect(clipped.content == "One two three")
     #expect(clipped.outputTokens == 3 && clipped.finishReason == "length")
     #expect(clipped.usage == nil)
+}
+
+@Test(arguments: ["combined", "separate"], [false, true])
+func exactAnswerLimitIsACutoff(stopEvent: String, isUnsloth: Bool) async throws {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [StreamFixtureProtocol.self]
+    let session = URLSession(configuration: configuration)
+    defer { session.invalidateAndCancel() }
+    let base = try #require(URL(string: "http://bakeoff-fixture.invalid/exact-limit/\(stopEvent)"))
+    let runtime = LocalRuntime(baseURL: base, token: nil, session: session)
+    let result = try await runtime.complete(model: "benchmark", messages: [], parameters: [:],
+        isUnsloth: isUnsloth, purpose: .question(outputLimit: 512, timeoutSeconds: 600))
+    #expect(result.content == String(repeating: " hello", count: 512))
+    #expect(result.outputTokens == 512)
+    #expect(result.finishReason == "length")
 }
 
 @Test(.timeLimit(.minutes(1))) func cancellationInterruptsAReasoningOnlyStream() async throws {

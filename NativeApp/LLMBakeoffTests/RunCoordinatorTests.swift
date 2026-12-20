@@ -363,6 +363,14 @@ func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict
     #expect(try store.loadManifest(in: dir).state == "interrupted")
 }
 
+@Test func savedExactLimitStopIsACutoffOnlyWhenLimited() {
+    let saved = StoredResponse(questionID: "q", modelID: "m", text: String(repeating: " hello", count: 512),
+        finishReason: "stop", elapsedSeconds: 20, firstOutputSeconds: 12, promptTokens: 190,
+        completionTokens: 1024, outputTokens: 512, error: nil, cached: true, outputTokenizer: AnswerTokenizer.name)
+    #expect(ResponseEligibility.classify(saved, validation: nil, maxTokens: 512) == .cutoff)
+    #expect(ResponseEligibility.classify(saved, validation: nil, maxTokens: 0) == .usable)
+}
+
 @Test func reasoningCannotTriggerVisibleCutoffWarningsOrDisqualifyACompletedAnswer() {
     var monitor = TruncationMonitor(limit: 512)
     let stopped = StoredResponse(questionID: "q", modelID: "m", text: String(repeating: "word ", count: 511),

@@ -34,10 +34,9 @@ enum ResponseEligibility {
         }
         let minimum = integer("min_response_chars", fallback: 50)
         if text.unicodeScalars.count < minimum { return .short }
-        // Tokenized answers carry an explicit length stop. Preserve the old
-        // near-limit heuristic only for records without that distinction.
-        if response.outputTokenizer != nil { return .usable }
-        let buffer = integer("cutoff_token_buffer", fallback: 10)
+        // Earlier builds could save a "stop" at the exact visible limit.
+        // Only records without a visible tokenizer need the legacy buffer.
+        let buffer = response.outputTokenizer == nil ? integer("cutoff_token_buffer", fallback: 10) : 0
         if maxTokens > 0, let output = response.outputTokens, output >= max(1, maxTokens - buffer) { return .cutoff }
         return .usable
     }

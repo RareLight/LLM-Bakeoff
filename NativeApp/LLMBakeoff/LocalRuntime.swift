@@ -78,7 +78,8 @@ struct CompletionResult: Sendable {
     fileprivate mutating func measureAnswer(limit: Int, final: Bool) throws -> Int {
         let answer = ThinkingFilter.stripLegacy(content)
         let ends = try AnswerTokenizer.shared.get().boundaries(answer, through: limit)
-        let cutoff = limit > 0 && (ends.count > limit || (!final && ends.count == limit))
+        // The provider may send "stop" with the last token or in the next event.
+        let cutoff = limit > 0 && ends.count >= limit
         if final || cutoff {
             if answer != content { firstOutputSeconds = nil }
             content = answer
