@@ -7,7 +7,7 @@ actor FixtureClient: CompletionClient {
     var calls = 0
     var lastSystemPrompt: String?
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         if messages.last?.text != "Reply with OK." {
             calls += 1
             lastSystemPrompt = messages.first(where: { $0.role == "system" })?.text
@@ -41,7 +41,7 @@ actor FixtureClient: CompletionClient {
 private actor InterruptedClient: CompletionClient {
     var calls = 0
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         if messages.last?.text == "Reply with OK." {
             var result = CompletionResult()
             result.model = model
@@ -61,7 +61,7 @@ private actor InterruptedClient: CompletionClient {
 
 private struct SlowClient: CompletionClient {
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         if messages.last?.text != "Reply with OK." { try await Task.sleep(for: .seconds(3)) }
         return CompletionResult()
     }
@@ -69,7 +69,7 @@ private struct SlowClient: CompletionClient {
 
 private struct EmptyTruncatedClient: CompletionClient {
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         var result = CompletionResult()
         result.finishReason = "length"
         return result
@@ -193,7 +193,7 @@ private actor LimitedContextClient: CompletionClient {
     }
 
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         let warmup = messages.count == 1
         steps.append(warmup ? "warmup" : "answer")
         requests.append(parameters)
@@ -223,7 +223,7 @@ private actor LimitedContextClient: CompletionClient {
     }
     #expect(await client.steps == ["warmup", "context", "answer", "answer", "answer"])
     let requests = await client.requests
-    #expect(requests.first?["max_tokens"] == .number(1))
+    #expect(requests.first?["max_tokens"] == nil)
     #expect(requests.dropFirst().allSatisfy { $0["max_tokens"] == nil })
     let saved = try store.loadManifest(in: dir)
     #expect(saved.models.first?.loadedContextTokens == 256)
@@ -237,7 +237,7 @@ private actor LimitedContextClient: CompletionClient {
     func answer(_ reason: String, _ count: Int?) -> StoredResponse {
         StoredResponse(questionID: "q", modelID: "m", text: "Partial", finishReason: reason,
                        elapsedSeconds: nil, firstOutputSeconds: nil, promptTokens: 180,
-                       completionTokens: count, outputTokens: nil, error: nil, cached: false)
+                       completionTokens: count, outputTokens: count, error: nil, cached: false)
     }
     var monitor = TruncationMonitor(limit: 8192)
     #expect(monitor.preflight(context: nil) == nil)
@@ -268,7 +268,7 @@ private actor ContextClient: CompletionClient {
         self.error = error
     }
 
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
         sizes.append(context)
         if sizes.count <= refusals { throw error }
         return ModelLoad(queryID: "instance-1", context: context, isUnsloth: isUnsloth)
@@ -277,9 +277,10 @@ private actor ContextClient: CompletionClient {
     func unload(instance: String, isUnsloth: Bool) async throws { unloaded.append(instance) }
 
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         queries.append(model)
-        #expect(parameters["max_tokens"] == .number(messages.count == 1 ? 1 : 8192))
+        #expect(parameters["max_tokens"] == nil)
+        #expect(purpose == (messages.count == 1 ? .warmup : .question(outputLimit: 8192, timeoutSeconds: 600)))
         #expect(parameters["context_length"] == nil)
         return CompletionResult(content: String(repeating: "Answer ", count: 12), model: model,
                                 finishReason: "stop", identityVerified: true)
@@ -360,4 +361,25 @@ func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict
     #expect(await client.queries.isEmpty)
     #expect(try store.loadResponses(in: dir).isEmpty)
     #expect(try store.loadManifest(in: dir).state == "interrupted")
+}
+
+@Test func savedExactLimitStopIsACutoffOnlyWhenLimited() {
+    let saved = StoredResponse(questionID: "q", modelID: "m", text: String(repeating: " hello", count: 512),
+        finishReason: "stop", elapsedSeconds: 20, firstOutputSeconds: 12, promptTokens: 190,
+        completionTokens: 1024, outputTokens: 512, error: nil, cached: true, outputTokenizer: AnswerTokenizer.name)
+    #expect(ResponseEligibility.classify(saved, validation: nil, maxTokens: 512) == .cutoff)
+    #expect(ResponseEligibility.classify(saved, validation: nil, maxTokens: 0) == .usable)
+}
+
+@Test func reasoningCannotTriggerVisibleCutoffWarningsOrDisqualifyACompletedAnswer() {
+    var monitor = TruncationMonitor(limit: 512)
+    let stopped = StoredResponse(questionID: "q", modelID: "m", text: String(repeating: "word ", count: 511),
+        finishReason: "stop", elapsedSeconds: 20, firstOutputSeconds: 12, promptTokens: 190,
+        completionTokens: 16_384, outputTokens: 511, error: nil, cached: false, outputTokenizer: AnswerTokenizer.name)
+    #expect(ResponseEligibility.classify(stopped, validation: nil, maxTokens: 512) == .usable)
+    let cutoff = StoredResponse(questionID: "q", modelID: "m", text: "", finishReason: "length",
+        elapsedSeconds: 20, firstOutputSeconds: nil, promptTokens: 190, completionTokens: 16_384,
+        outputTokens: 0, error: nil, cached: false, outputTokenizer: AnswerTokenizer.name)
+    for _ in 0..<2 { #expect(monitor.observe(cutoff) == nil) }
+    #expect(monitor.observe(cutoff)?.contains("context") == true)
 }

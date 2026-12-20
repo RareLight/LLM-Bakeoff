@@ -1,6 +1,7 @@
 import Foundation
 
 struct GenerationDefaults: Decodable, Sendable {
+    static let defaultTimeoutSeconds = 600
     static let defaultResponseLimit = 8_192
     static let contextSizes = [1_024, 2_048, 4_096, 8_192, 16_384, 32_768, 65_536, 131_072, 262_144]
     static let responseLimits = [512, 1_024, 2_048, 4_096, defaultResponseLimit, 16_384, 32_768, 65_536, 131_072]
@@ -32,7 +33,7 @@ struct GenerationDefaults: Decodable, Sendable {
         return try JSONDecoder().decode(GenerationDefaults.self, from: Data(contentsOf: url))
     }
 
-    func parameters(for modelID: String, responseLimit: Int? = nil) -> [String: JSONValue] {
+    func parameters(for modelID: String) -> [String: JSONValue] {
         var result: [String: JSONValue] = [:]
         for item in modelOverrides where modelID.localizedCaseInsensitiveContains(item.pattern) {
             result.merge(item.values) { _, newer in newer }
@@ -42,11 +43,6 @@ struct GenerationDefaults: Decodable, Sendable {
             if result[key] == nil { result[key] = generation[key] }
         }
         if result["thinking"] == nil { result["thinking"] = .bool(false) }
-        if let responseLimit {
-            result["max_tokens"] = responseLimit > 0 ? .number(Double(responseLimit)) : nil
-        } else {
-            result["max_tokens"] = generation["max_tokens"]
-        }
         return result
     }
 

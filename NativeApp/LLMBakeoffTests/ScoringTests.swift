@@ -119,19 +119,25 @@ import SwiftData
     try Data("{}".utf8).write(to: inputFile)
     #expect(throws: CatalogError.self) { try importer.importResults(handoffDirectory: folder, runDirectory: run) }
     try originalInput.write(to: inputFile)
+    let compact = folder.appendingPathComponent("grading/0001.json")
+    let originalCompact = try Data(contentsOf: compact)
+    try Data("{}".utf8).write(to: compact)
+    #expect(throws: CatalogError.self) { try importer.importResults(handoffDirectory: folder, runDirectory: run) }
+    try originalCompact.write(to: compact)
     let (report, output) = try importer.importResults(handoffDirectory: folder, runDirectory: run)
     let first = try #require(report.models.first { $0.id == models[0].id })
     let second = try #require(report.models.first { $0.id == models[1].id })
     #expect(first.earned == 24 && first.possible == 60 && first.scored == 2)
     #expect(second.earned == 24 && second.possible == 60 && second.skipped == 1)
     #expect(first.combinedPercent == 40 && first.medianFirstOutput == 0.4 && first.medianWallRate == 10)
-    let html = try String(contentsOf: output.appendingPathComponent("report.html"), encoding: .utf8)
-    #expect(html.contains("model&lt;script&gt;") && !html.contains("model<script>"))
-    #expect(html.contains("24/60") && html.contains("Fixture grade"))
+    #expect(!FileManager.default.fileExists(atPath: output.appendingPathComponent("report.html").path))
+    let saved = try JSONDecoder().decode(NativeReport.self, from: Data(contentsOf: output.appendingPathComponent("report.json")))
+    #expect(saved.models.contains { $0.id == "model<script>" })
+    #expect(saved.questions.flatMap(\.answers).contains { $0.notes.contains("Fixture grade") })
     #expect(FileManager.default.fileExists(atPath: output.appendingPathComponent("imported-results/0001.json").path))
     let (manifest, _) = try store.loadSnapshot(in: run)
     let foundReport = try WorkReportImporter.latestReport(in: run, manifest: manifest, responses: store.loadResponses(in: run))
-    #expect(foundReport?.resolvingSymlinksInPath().path == output.appendingPathComponent("report.html").resolvingSymlinksInPath().path)
+    #expect(foundReport?.resolvingSymlinksInPath().path == output.appendingPathComponent("report.json").resolvingSymlinksInPath().path)
     let changed = StoredResponse(questionID: set.questions[0].id, modelID: models[0].id, text: "Changed answer", finishReason: "stop", elapsedSeconds: nil, firstOutputSeconds: nil, promptTokens: nil, completionTokens: nil, outputTokens: nil, error: nil, cached: false)
     try store.saveResponse(changed, in: run)
     #expect(try WorkReportImporter.latestReport(in: run, manifest: manifest, responses: store.loadResponses(in: run)) == nil)
@@ -178,12 +184,12 @@ import SwiftData
         result["scores"] = .object([label: .object(score)])
         try encoder.encode(result).write(to: folder.appendingPathComponent("results/" + filename))
     }
-    let (report, output) = try WorkReportImporter().importResults(handoffDirectory: folder, runDirectory: run)
+    let (report, _) = try WorkReportImporter().importResults(handoffDirectory: folder, runDirectory: run)
     let result = try #require(report.models.first)
     #expect(result.earned == 75 && result.possible == 120)
     #expect(result.combinedPercent == 50)
-    let html = try String(contentsOf: output.appendingPathComponent("report.html"), encoding: .utf8)
-    #expect(html.contains("Performance efficiency") && html.contains("<svg"))
+    #expect(result.medianWallRate == 10)
+    #expect(report.questions.map(\.groupTitle) == ["C0", "Coding", "Agentic reasoning", "Tool execution"])
 }
 
 @Test func categoricalMaximumMustBeAttainable() throws {
@@ -256,6 +262,10 @@ import SwiftData
     #expect(try WorkReportImporter.decodeScore(valid, filename: "0001.json")["scores"] != nil)
     let invalid = Data(#"{"scores":{"contestant_01":{"notes":"one"},"contestant_\u00301":{"notes":"two"}}}"#.utf8)
     #expect(throws: CatalogError.self) { try WorkReportImporter.decodeScore(invalid, filename: "0001.json") }
+    let utf16 = try #require(String(decoding: invalid, as: UTF8.self).data(using: .utf16LittleEndian))
+    for prefix in [Data(), Data([0xff, 0xfe])] {
+        #expect(throws: CatalogError.self) { try WorkReportImporter.decodeScore(prefix + utf16, filename: "0001.json") }
+    }
 }
 
 

@@ -4,9 +4,11 @@ import AppKit
 
 struct ContentView: View {
     @AppStorage("modelContextSize") private var contextSize = 0
+    @AppStorage("queryTimeoutSeconds") private var timeoutSeconds = GenerationDefaults.defaultTimeoutSeconds
     @AppStorage("responseTokenLimit") private var responseLimit = GenerationDefaults.defaultResponseLimit
     @AppStorage("lmStudioHost") private var lmStudioHost = "http://localhost:12042"
     @AppStorage("unslothHost") private var unslothHost = "http://127.0.0.1:8888"
+    @AppStorage("reuseScoringReferences") private var reuseScoringReferences = false
     @AppStorage("huggingFaceCache") private var cachePath = NSHomeDirectory() + "/.cache/huggingface/hub"
     @AppStorage("reuseCache") private var reuseCache = false
     @AppStorage("selectedQuestionSets") private var savedQuestionSets = ""
@@ -48,7 +50,8 @@ struct ContentView: View {
     private var loadingModels: Bool { discoveryID != nil }
     @Bindable var run: RunViewModel
     @State private var confirmStop = false
-    @State private var showingReport = false
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.textZoom) private var zoom
     @State private var showingHandoffDestination = false
     @State private var showingScoredHandoff = false
     @State private var handoffURL: URL?
@@ -64,6 +67,10 @@ struct ContentView: View {
         if imported != nil { return true }
         return requestedCount > 0 && requestedCount <= (pool?.questions.count ?? 0)
             && (!pairsOnly || requestedCount.isMultiple(of: 2))
+    }
+
+    private var referenceDirectory: URL? {
+        reuseScoringReferences ? run.dataFolder.root.appendingPathComponent("Scoring References", isDirectory: true) : nil
     }
 
     var body: some View {
@@ -138,7 +145,7 @@ struct ContentView: View {
                             HStack {
                                 Text("Number of questions")
                                 TextField("Number of questions", value: visionMode ? $visionCount : $count, format: .number)
-                                    .labelsHidden().frame(width: 70)
+                                    .labelsHidden().frame(width: 70 * zoom)
                                 Stepper("Number of questions", value: visionMode ? $visionCount : $count,
                                         in: (pairsOnly ? 2 : 1)...max(pool?.questions.count ?? 1, pairsOnly ? 2 : 1), step: pairsOnly ? 2 : 1)
                                     .labelsHidden()
@@ -222,6 +229,9 @@ struct ContentView: View {
                             Text("Response limit: \(GenerationDefaults.responseLimitLabel(limit))")
                                 .foregroundStyle(.secondary)
                         }
+                        if let seconds = run.questionTimeout, seconds > 0 {
+                            Text("Time limit · \(seconds.formatted()) seconds per question").foregroundStyle(.secondary)
+                        }
                         if let requested = run.requestedContext {
                             Text("Requested context · \(requested.formatted()) tokens").foregroundStyle(.secondary)
                         }
@@ -295,11 +305,17 @@ struct ContentView: View {
                         if run.state == .complete || run.state == .inferenceComplete || run.state == .interrupted || run.state == .failed {
                             let errors = run.responses.filter { $0.error != nil }.count
                             Text("\(run.responses.count - errors) responses · \(errors) errors")
-                            let errorMessages = Set(run.responses.compactMap { response in
-                                response.error.map { "\(response.modelID): \($0)" }
-                            }).sorted()
-                            ForEach(Array(errorMessages.prefix(5)), id: \.self) { error in
-                                Text(error).zoomFont(.caption).foregroundStyle(.red).textSelection(.enabled)
+                            ForEach(run.failures.prefix(5), id: \.self) { failure in
+                                if let summary = failure.summary {
+                                    DisclosureGroup {
+                                        Text(failure.diagnostic).zoomFont(.caption).textSelection(.enabled)
+                                    } label: {
+                                        let model = failure.modelID.split(separator: "/").last ?? ""
+                                        Text("\(model) — \(summary)").zoomFont(.caption).foregroundStyle(.red)
+                                    }
+                                } else {
+                                    Text(failure.diagnostic).zoomFont(.caption).foregroundStyle(.red).textSelection(.enabled)
+                                }
                             }
                             if run.canResume, let warning = run.resumeIdentityWarning {
                                 Text(warning).zoomFont(.callout).foregroundStyle(.secondary)
@@ -309,7 +325,7 @@ struct ContentView: View {
                                 Label("Text scoring", systemImage: "checklist").zoomFont(.headline)
                                 Text(handoffURL == nil
                                      ? "Export the handoff for scoring. Use Scoring to import an existing handoff and generate the report."
-                                     : "After scoring, import the handoff folder to generate the report.")
+                                     : "Share PROMPT.md, score.py and grading with the scorer. Put returned JSON files in results, then import the original handoff folder.")
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -327,7 +343,7 @@ struct ContentView: View {
                             .labelStyle(.iconOnly).help("Test settings and data folder")
                         VStack(alignment: .leading) {
                             Text("Response limit: \(GenerationDefaults.responseLimitLabel(responseLimit))")
-                            Text("Context · \(GenerationDefaults.responseLimitLabel(contextSize))")
+                            Text("Context · \(GenerationDefaults.responseLimitLabel(contextSize))   Time · \(timeoutSeconds.formatted()) s")
                         }
                         .foregroundStyle(.secondary)
                         Spacer()
@@ -346,7 +362,7 @@ struct ContentView: View {
                     RunActions(run: run, handoffURL: handoffURL, processing: processingHandoff,
                                resume: resumeRun, export: { showingHandoffDestination = true },
                                importScores: { showingScoredHandoff = true },
-                               viewReport: { showingReport = true }, repeatSet: repeatQuestionSet)
+                               viewReport: { if let url = run.reportURL { openWindow(id: "report", value: url) } }, repeatSet: repeatQuestionSet)
                 }
             }
             .padding(.horizontal, 24)
@@ -427,7 +443,7 @@ struct ContentView: View {
             do {
                 guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
                 let destination = try result.get()
-                let exporter = try ChatGPTHandoff.bundled()
+                let exporter = try ChatGPTHandoff.bundled(referenceDirectory: referenceDirectory)
                 let operation = try run.reserveOperation()
                 let accessed = destination.startAccessingSecurityScopedResource()
                 processingHandoff = true
@@ -451,7 +467,7 @@ struct ContentView: View {
             do {
                 guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
                 let folder = try result.get()
-                let importer = WorkReportImporter()
+                let importer = WorkReportImporter(referenceDirectory: referenceDirectory)
                 let operation = try run.reserveOperation()
                 let accessed = folder.startAccessingSecurityScopedResource()
                 processingHandoff = true
@@ -465,9 +481,10 @@ struct ContentView: View {
                         }.value
                         if run.operation == operation, run.runDirectory == runDirectory {
                             run.nativeReport = report
-                            run.reportURL = reportFolder.appendingPathComponent("report.html")
+                            let url = reportFolder.appendingPathComponent("report.json")
+                            run.reportURL = url
                             run.message = "Report generated from the scored handoff."
-                            showingReport = true
+                            openWindow(id: "report", value: url)
                         }
                     } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }
                 }
@@ -479,13 +496,6 @@ struct ContentView: View {
         .confirmationDialog("Stop this test?", isPresented: $confirmStop) {
             Button("Stop and Save", role: .destructive) { run.stop() }
         } message: { Text("Completed responses will be saved.") }
-        .sheet(isPresented: $showingReport) {
-            if let report = run.nativeReport {
-                NativeReportView(report: report).frame(minWidth: 760, minHeight: 560)
-            } else if let report = run.reportURL {
-                ReportView(url: report).frame(minWidth: 760, minHeight: 560)
-            }
-        }
     }
 
     private func switchVisionSource() async {
@@ -553,7 +563,8 @@ struct ContentView: View {
             }
             try await run.start(questionSet: questionSet, models: chosen,
                           provider: configuration.provider.rawValue, runtime: runtime, provenance: provenance,
-                          responseLimit: responseLimit, contextSize: contextSize, reuseCache: reuseCache, operation: operation)
+                          responseLimit: responseLimit, contextSize: contextSize,
+                          timeoutSeconds: timeoutSeconds, reuseCache: reuseCache, operation: operation)
             launched = true
         } catch { errorMessage = error.localizedDescription }
     }
@@ -690,7 +701,10 @@ struct CustomizeView: View {
             }
         }
         .zoomFont(.body)
-        .padding(20).frame(width: 500, height: 460)
+        .padding(20).frame(minWidth: 390, idealWidth: 520, maxWidth: .infinity,
+                           minHeight: 300, idealHeight: 480, maxHeight: .infinity)
+        .background(WindowResizeAnchor())
+        .presentationSizing(.fitted)
         .onAppear { draft = selected }
     }
 }

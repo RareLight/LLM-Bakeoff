@@ -14,8 +14,13 @@ private actor ImageClient: CompletionClient {
         })
     }
 
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
+        #expect(vision)
+        return ModelLoad(queryID: model, context: nil, isUnsloth: isUnsloth)
+    }
+
     func complete(model: String, messages: [ChatMessage], parameters: [String: JSONValue],
-                  isUnsloth: Bool) async throws -> CompletionResult {
+                  isUnsloth: Bool, purpose: CompletionPurpose) async throws -> CompletionResult {
         if messages.last?.text == "Reply with OK." { return CompletionResult() }
         let message = try #require(messages.last)
         let expected = try #require(answers[message.images])
@@ -225,10 +230,12 @@ struct VisionTests {
         #expect(report.models.first?.vision?.pairsCorrect == 10)
         #expect(!viewModel.canHandoff)
         #expect(!viewModel.canResume)
-        let html = try String(contentsOf: #require(viewModel.reportURL), encoding: .utf8)
-        #expect(html.contains("data:image/png;base64,"))
-        #expect(html.contains("Benchmark sample v186 Image 2"))
-        #expect(!html.contains("ChatGPT Work"))
+        let url = try #require(viewModel.reportURL)
+        #expect(url.lastPathComponent == "report.json")
+        #expect(!FileManager.default.fileExists(atPath: url.deletingLastPathComponent().appending(path: "report.html").path))
+        let pair = try #require(report.questions.first { $0.id == "v186" })
+        #expect(VisionCorpus.images(for: pair.id).count == 2)
+        #expect(!report.scoringDescription.contains("ChatGPT Work"))
         let firstSnapshot = try Data(contentsOf: first.appending(path: "questions.json"))
         let imported = try JSONDecoder().decode(QuestionSet.self, from: firstSnapshot).runnable()
         let second = try create(imported)

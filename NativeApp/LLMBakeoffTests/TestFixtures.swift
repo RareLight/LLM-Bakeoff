@@ -38,7 +38,7 @@ func decodeFixture<T: Decodable>(_ name: String) throws -> T {
 // Test clients that only exercise answer handling have no resident models.
 extension CompletionClient {
     func prepareForLoad(model: String, isUnsloth: Bool) async throws -> String { model }
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
         guard context == 0 else { throw RuntimeError.invalidResponse }
         return ModelLoad(queryID: model, context: nil, isUnsloth: isUnsloth)
     }

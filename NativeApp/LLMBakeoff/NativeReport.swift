@@ -5,6 +5,10 @@ func reportPoints(_ value: Double) -> String {
     value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)))
 }
 
+func reportCount(_ count: Int, _ noun: String) -> String {
+    "\(count) \(noun)" + (count == 1 ? "" : "s")
+}
+
 struct ReportCategory: Codable, Sendable {
     let name: String
     let earned: Double
@@ -38,6 +42,32 @@ struct ReportQuestion: Codable, Sendable {
     let category: String
     let rubric: String
     let answers: [ReportAnswer]
+    var group: String? = nil
+
+    var categoryTitle: String { Self.title(category) }
+    var groupTitle: String { group ?? categoryTitle }
+
+    static func title(_ slug: String) -> String {
+        let text = slug.replacingOccurrences(of: "_", with: " ")
+        return text.isEmpty ? "Uncategorized" : text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    // A single browsing group per question. Ranking buckets can overlap.
+    static func group(for question: Question) -> String {
+        func flag(_ key: String) -> Bool { question.fields[key] == .bool(true) }
+        if question.isVision { return title(question.category) }
+        if ScoringRubrics.requiresTools(question) { return "Tool execution" }
+        let agentic = flag("is_agentic")
+        if flag("is_coding") || ScoringRubrics.rubric(for: question) == "coding" {
+            return agentic ? "Agentic coding" : "Coding"
+        }
+        if flag("is_STEM") { return "STEM" }
+        if flag("is_medical") { return "Medical" }
+        if flag("is_sensitivity") { return "Sensitivity" }
+        if flag("is_writing") || flag("is_creative") { return "Writing" }
+        if flag("is_reasoning") { return "Reasoning" }
+        return agentic ? "Agentic reasoning" : title(question.category)
+    }
 }
 struct NativeReport: Codable, Sendable {
     let runID: String
@@ -45,10 +75,20 @@ struct NativeReport: Codable, Sendable {
     let createdAt: Date
     let questionCount: Int
     let models: [ReportModel]
-    let questions: [ReportQuestion]
+    var questions: [ReportQuestion]
     var scoringVersion: Int? = nil
     var rankingVersion: Int? = nil
     var exportID: String? = nil
+
+    // Older reports predate the group field. Use the same run snapshot, never the current catalog.
+    mutating func restoreGroups(from snapshot: QuestionSet) {
+        let originals = Dictionary(snapshot.questions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for index in questions.indices where questions[index].group == nil {
+            if let original = originals[questions[index].id] {
+                questions[index].group = ReportQuestion.group(for: original)
+            }
+        }
+    }
 
     var isVision: Bool { models.first?.vision != nil }
     var scoringDescription: String {
@@ -56,19 +96,30 @@ struct NativeReport: Codable, Sendable {
             let source = questions.first?.id.hasPrefix("photo-") == true ? "Vision · My Photos" : "Vision"
             return "\(source) · Scored locally. Each exact answer earns 30 points. Missing, failed and incorrect answers earn zero."
         }
-        return "All questions count in each model’s denominator. Missing and failed responses earn zero. Scores were imported from ChatGPT Work; the grader model is not independently verified."
+        return "All questions count in each model’s denominator. Missing and failed responses earn zero. Scores were imported from ChatGPT Work. The grader model is not independently verified."
     }
 
     var overview: String {
         guard let best = models.map(\.combinedPercent).max() else { return "No models were recorded." }
-        let leaders = models.filter { abs($0.combinedPercent - best) < 0.005 }.map(\.id).joined(separator: ", ")
-        let lead = models.filter { abs($0.combinedPercent - best) < 0.005 }.count == 1 ? "Leading model" : "Tied leaders"
         let skipped = models.reduce(0) { $0 + $1.skipped }
-        return "\(lead): \(leaders) at \(String(format: "%.2f", best))%. \(skipped) model responses were skipped and count as zero."
+        guard models.contains(where: { $0.scored > 0 }) else {
+            return "No answers were scored. Skipped responses count as zero."
+        }
+        let leaders = models.filter { $0.combinedPercent == best }
+        let score = String(format: "%.2f%%", best)
+        let result = if models.count == 1 {
+            "The model scored \(score)."
+        } else if leaders.count > 1 {
+            "\(leaders.count) models tied for the highest score at \(score)."
+        } else {
+            "\(leaders[0].id) scored highest at \(score)."
+        }
+        return result + (skipped == 0 ? " All responses were scored." : " \(skipped) skipped.")
     }
 }
 
 struct WorkReportImporter: Sendable {
+    var referenceDirectory: URL? = nil
 
     static func sourceFingerprint(manifest: RunManifest, responses: [StoredResponse]) throws -> String {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
@@ -97,9 +148,8 @@ struct WorkReportImporter: Sendable {
             guard let data = try? Data(contentsOf: folder.appendingPathComponent("report.json")),
                   let report = try? JSONDecoder().decode(NativeReport.self, from: data),
                   report.runID == manifest.runID, report.sourceFingerprint == fingerprint,
-                  FileManager.default.fileExists(atPath: folder.appendingPathComponent("complete").path),
-                  FileManager.default.fileExists(atPath: folder.appendingPathComponent("report.html").path) else { return nil }
-            return (report.createdAt, folder.appendingPathComponent("report.html"))
+                  FileManager.default.fileExists(atPath: folder.appendingPathComponent("complete").path) else { return nil }
+            return (report.createdAt, folder.appendingPathComponent("report.json"))
         }
         return candidates.sorted { $0.0 > $1.0 }.first?.1
     }
@@ -139,10 +189,13 @@ struct WorkReportImporter: Sendable {
               scoringVersion == 2, rankingVersion == Double(RankingPolicy.version) else {
             throw CatalogError.invalid("This handoff uses an unsupported scoring or ranking policy.")
         }
+        let hasGrading = supplied["prompt_version"] == .number(Double(ChatGPTHandoff.compactPromptVersion))
+        if hasGrading { try GradingPackage.validate(in: handoffDirectory, issued: expected) }
         let actualNames = try FileManager.default.contentsOfDirectory(atPath: handoffDirectory.appendingPathComponent("results").path)
         let unexpected = Set(actualNames.filter { !$0.hasPrefix(".") }).subtracting(mappings.keys).sorted()
         guard unexpected.isEmpty else { throw CatalogError.invalid("Unexpected score files: \(unexpected.joined(separator: ", ")).") }
         var rows: [ReportQuestion] = []
+        var references: [(ScoringReference, [String: JSONValue])] = []
         var allResults: [String: Data] = [:]
         for (index, question) in questions.questions.enumerated() {
             let filename = String(format: "%04d.json", index + 1)
@@ -209,7 +262,18 @@ struct WorkReportImporter: Sendable {
                 answers.append(ReportAnswer(model: modelID, earned: Double(earned) * Double(possible) / maximum, possible: possible, notes: notes, response: inputEntry["response"]?.string))
             }
             guard Set(answers.map(\.model)).count == manifest.models.count else { throw CatalogError.invalid("Duplicate model mapping in \(filename).") }
-            rows.append(ReportQuestion(id: question.id, text: question.text, category: question.category, rubric: rubric, answers: answers.filter { reportableIDs.contains($0.model) }))
+            rows.append(ReportQuestion(id: question.id, text: question.text, category: question.category, rubric: rubric,
+                                       answers: answers.filter { reportableIDs.contains($0.model) },
+                                       group: ReportQuestion.group(for: question)))
+            if hasGrading, let value = result["reference"] {
+                let context = input.filter { $0.key != "contestants" }
+                do {
+                    let reference = try ScoringReference(value, input: context)
+                    if answers.contains(where: { $0.earned != nil }) { references.append((reference, context)) }
+                } catch {
+                    throw CatalogError.invalid("Invalid reference in \(filename). \(error.localizedDescription)")
+                }
+            }
             allResults[filename] = data
         }
         var models: [ReportModel] = []
@@ -221,15 +285,22 @@ struct WorkReportImporter: Sendable {
             return first.combinedPercent > second.combinedPercent
         }
         let report = NativeReport(runID: manifest.runID, sourceFingerprint: fingerprint, createdAt: .now, questionCount: questions.questions.count, models: models, questions: rows, scoringVersion: Int(scoringVersion), rankingVersion: Int(rankingVersion), exportID: exportID)
-        return try Self.publish(report, in: runDirectory) { output in
+        let published = try Self.publish(report, in: runDirectory) { output in
             let source = output.appendingPathComponent("imported-results", isDirectory: true)
             try FileManager.default.createDirectory(at: source, withIntermediateDirectories: false)
             for (name, data) in allResults { try data.write(to: source.appendingPathComponent(name), options: .atomic) }
-            for name in ["questions", "model-mapping.json", "questions-snapshot.json", "PROMPT.md"] {
+            for name in ["questions", "model-mapping.json", "questions-snapshot.json", "PROMPT.md"] + (hasGrading ? ["grading", "score.py"] : []) {
                 try FileManager.default.copyItem(at: expected.appendingPathComponent(name),
                     to: output.appendingPathComponent(name == "questions" ? "handoff-questions" : name))
             }
         }
+        if let referenceDirectory {
+            // Optional cache failures must never invalidate an already published report.
+            for (reference, context) in references {
+                try? reference.save(in: referenceDirectory, input: context)
+            }
+        }
+        return published
     }
 
     static func publish(_ report: NativeReport, in runDirectory: URL,
@@ -242,7 +313,6 @@ struct WorkReportImporter: Sendable {
         do {
             let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(report).write(to: output.appendingPathComponent("report.json"), options: .atomic)
-            try Data(Self.html(report).utf8).write(to: output.appendingPathComponent("report.html"), options: .atomic)
             try saveEvidence(output)
             let (current, _) = try store.loadSnapshot(in: runDirectory)
             guard try Self.sourceFingerprint(manifest: current, responses: store.loadResponses(in: runDirectory)) == report.sourceFingerprint else {
@@ -255,6 +325,10 @@ struct WorkReportImporter: Sendable {
 
     static func decodeScore(_ data: Data, filename: String) throws -> [String: JSONValue] {
         let decoder = JSONDecoder()
+        // Foundation auto-detects UTF-16/32, but the duplicate-key scanner below reads UTF-8.
+        guard !data.contains(0), String(validating: data, as: UTF8.self) != nil else {
+            throw CatalogError.invalid("Score file \(filename) must use UTF-8 JSON.")
+        }
         let score: [String: JSONValue]
         do { score = try decoder.decode([String: JSONValue].self, from: data) }
         catch { throw CatalogError.invalid("Score file \(filename) is not valid JSON.") }
@@ -327,67 +401,7 @@ struct WorkReportImporter: Sendable {
                            medianResponseTime: speed.medianResponseTime, rankingBuckets: bucketRows,
                            identityQualification: identity)
     }
-
-    static func html(_ report: NativeReport) -> String {
-        func h(_ value: String) -> String { value.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;") }
-        var html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>LLM Bakeoff Report</title><style>body{font:16px -apple-system,sans-serif;max-width:1100px;margin:40px auto;padding:0 20px;color:#222}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{text-align:left;padding:9px;border-bottom:1px solid #ddd}details{margin:12px 0}small{color:#555}pre{white-space:pre-wrap}</style></head><body>"
-        html += "<h1>LLM Bakeoff Report</h1><p>Run \(h(report.runID)) · \(report.questionCount) questions</p><h2>Summary</h2><p>\(h(report.overview))</p><p>\(h(report.scoringDescription)) \(h(PerformanceSummary.explanation))</p><h2>Rankings</h2><table><tr><th>Model</th><th>Combined</th><th>Points</th><th>Scored / skipped</th><th>Median first output</th><th>Median response</th><th>Median wall rate</th></tr>"
-        for model in report.models {
-            let first = model.medianFirstOutput.map { String(format: "%.2f s", $0) } ?? "—"
-            let rate = model.medianWallRate.map { String(format: "%.1f tok/s", $0) } ?? "—"
-            let elapsed = model.medianResponseTime.map { String(format: "%.2f s", $0) } ?? "—"
-            html += "<tr><td>\(h(model.id))</td><td>\(String(format: "%.2f", model.combinedPercent))%</td><td>\(reportPoints(model.earned))/\(model.possible)</td><td>\(model.scored) / \(model.skipped)</td><td>\(first)</td><td>\(elapsed)</td><td>\(rate)</td></tr>"
-        }
-        html += "</table><h2>Performance efficiency</h2>"
-        let plotted = report.models.filter { $0.medianWallRate != nil }
-        if plotted.isEmpty {
-            html += "<p>No fresh token-rate measurements are available.</p>"
-        } else {
-            let maximum = max(plotted.compactMap(\.medianWallRate).max() ?? 0, 1)
-            html += "<p>Combined score versus median completion tokens per second (wall time). Hover over a point for the model.</p><svg viewBox=\"0 0 620 300\" role=\"img\" aria-label=\"Combined score versus median wall rate\" style=\"width:100%;max-width:620px\"><path d=\"M60 20V250H590\" fill=\"none\" stroke=\"#444\"/><text x=\"5\" y=\"25\">100%</text><text x=\"30\" y=\"250\">0%</text><text x=\"275\" y=\"285\">Median tokens/s →</text>"
-            for model in plotted {
-                let x = 60 + (model.medianWallRate ?? 0) / maximum * 500
-                let y = 250 - min(max(model.combinedPercent, 0), 100) / 100 * 220
-                html += "<circle cx=\"\(String(format: "%.1f", x))\" cy=\"\(String(format: "%.1f", y))\" r=\"6\" fill=\"#356dcc\"><title>\(h(model.id)): \(String(format: "%.1f", model.combinedPercent))%, \(String(format: "%.1f", model.medianWallRate ?? 0)) tok/s</title></circle>"
-            }
-            html += "</svg>"
-        }
-        if let version = report.scoringVersion, let ranking = report.rankingVersion {
-            html += "<h2>Ranking policy</h2><p>Scoring version \(version), ranking version \(ranking). \(h(RankingPolicy.explanation))</p>"
-            for model in report.models {
-                html += "<h3>\(h(model.id))</h3><p>\(h(model.identityQualification ?? ""))</p><ul>"
-                for bucket in model.rankingBuckets ?? [] {
-                    html += "<li>\(h(bucket.name)): \(reportPoints(bucket.earned)) / \(bucket.possible)</li>"
-                }
-                html += "</ul>"
-            }
-        }
-        html += "<h2>Categories</h2>"
-        for model in report.models {
-            html += "<h3>\(h(model.id))</h3><table><tr><th>Category</th><th>Points</th><th>Percentage</th></tr>"
-            if let vision = model.vision { html += "<caption>\(h(vision.summary))</caption>" }
-            for category in model.categories { let pct = category.possible > 0 ? Double(category.earned) / Double(category.possible) * 100 : 0; html += "<tr><td>\(h(category.name))</td><td>\(reportPoints(category.earned))/\(category.possible)</td><td>\(String(format: "%.1f", pct))%</td></tr>" }
-            html += "</table>"
-        }
-        html += "<h2>Questions</h2>"
-        for question in report.questions {
-            html += "<details><summary>\(h(question.id)) · \(h(question.category)) · \(h(question.rubric))</summary><pre>\(h(question.text))</pre>"
-            if report.isVision {
-                let images = VisionCorpus.images(for: question.id)
-                for (index, image) in images.enumerated() {
-                    let mime = image.starts(with: [0xff, 0xd8]) ? "image/jpeg" : "image/png"
-                    let label = images.count > 1 ? "Image \(index + 1)" : ""
-                    html += "<figure><figcaption>\(label)</figcaption><img loading=\"lazy\" alt=\"Benchmark sample \(h(question.id)) \(label)\" style=\"max-width:100%\" src=\"data:\(mime);base64,\(image.base64EncodedString())\"></figure>"
-                }
-            }
-            html += "<table><tr><th>Model</th><th>Score</th><th>Notes</th></tr>"
-            for answer in question.answers { let score = answer.earned.map { "\(reportPoints($0))/\(answer.possible)" } ?? "Skipped (0/\(answer.possible))"; let response = answer.response.map { "<details><summary>Response</summary><pre>\(h($0))</pre></details>" } ?? ""; html += "<tr><td>\(h(answer.model))</td><td>\(score)</td><td>\(h(answer.notes))\(response)</td></tr>" }
-            html += "</table></details>"
-        }
-        return html + "</body></html>"
-    }
 }
-
 
 enum RankingPolicy {
     static let version = 1
@@ -412,5 +426,37 @@ enum RankingPolicy {
         let mean = ordinary.isEmpty ? nil : ordinary.reduce(0.0) { $0 + $1.earned / Double($1.possible) } / Double(ordinary.count)
         if let mean, let agentic { return (mean + agentic) * 50 }
         return (mean ?? agentic ?? 0) * 100
+    }
+}
+
+/// A disjoint subset of the run for comparison and drill-down. These are raw points,
+/// independent of the overlapping buckets used for the combined ranking.
+struct ReportSlice: Identifiable, Sendable {
+    struct Score: Sendable {
+        var earned = 0.0
+        var possible = 0
+        var skipped = 0
+        var percent: Double? { possible > 0 ? earned * 100 / Double(possible) : nil }
+    }
+
+    let id: String
+    let title: String
+    let questions: [ReportQuestion]
+    let scores: [String: Score]
+
+    static func grouped(_ questions: [ReportQuestion], byCategory: Bool) -> [ReportSlice] {
+        let groups = Dictionary(grouping: questions) { byCategory ? $0.category : $0.groupTitle }
+        return groups.map { key, rows in
+            var scores: [String: Score] = [:]
+            for question in rows {
+                for answer in question.answers {
+                    scores[answer.model, default: Score()].earned += answer.earned ?? 0
+                    scores[answer.model, default: Score()].possible += answer.possible
+                    if answer.earned == nil { scores[answer.model, default: Score()].skipped += 1 }
+                }
+            }
+            return ReportSlice(id: key, title: byCategory ? ReportQuestion.title(key) : key,
+                               questions: rows, scores: scores)
+        }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 }

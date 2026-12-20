@@ -22,8 +22,8 @@ struct RunActions: View {
                     }
                 }
                 if let report = run.reportURL {
-                    Button("Show Report File", systemImage: "doc.richtext") {
-                        NSWorkspace.shared.activateFileViewerSelecting([report])
+                    Button("Show Report Folder", systemImage: "folder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([report.deletingLastPathComponent()])
                     }
                 }
                 Divider()

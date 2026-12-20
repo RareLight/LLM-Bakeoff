@@ -1,0 +1,881 @@
+{
+  "sources": [
+    "https://www.cdc.gov/long-covid/hcp/clinical-guidance/",
+    "https://www.nice.org.uk/guidance/ng188/resources/Covid19-rapid-guideline-managing-the-longterm-effects-of-Covid19-pdf-66142028400325",
+    "https://www.cdc.gov/me-cfs/hcp/diagnosis/index.html",
+    "https://www.cdc.gov/me-cfs/management/",
+    "https://www.nice.org.uk/guidance/ng206/resources/myalgic-encephalomyelitis-or-encephalopathychronic-fatigue-syndrome-diagnosis-and-management-pdf-66143718094021",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8920526/",
+    "https://www.aafp.org/afp/2022/0100/p39",
+    "https://www.ncbi.nlm.nih.gov/books/NBK1279/",
+    "https://www.aafp.org/afp/2021/0415/p481",
+    "https://www.aaaai.org/Aaaai/media/MediaLibrary/PDF%20Documents/Practice%20and%20Parameters/JACI-MCAS-Weiler-et-al-Oct-2019.pdf",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12222136/",
+    "https://www.nhs.uk/conditions/anaphylaxis/",
+    "https://www.aafp.org/afp/2023/0200/fibromyalgia",
+    "https://www.nice.org.uk/guidance/ng100/resources/rheumatoid-arthritis-in-adults-management-pdf-66141531233989",
+    "https://www.nice.org.uk/guidance/ng87/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/CG142/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng108/resources/decisionmaking-and-mental-capacity-pdf-66141544670917",
+    "https://www.idsociety.org/practice-guideline/lyme-disease/",
+    "https://www.cdc.gov/lyme/hcp/diagnosis-testing/index.html",
+    "https://www.cdc.gov/lyme/signs-symptoms/chronic-symptoms-and-lyme-disease.html",
+    "https://www.cdc.gov/ticks/after-a-tick-bite/",
+    "https://www.cdc.gov/ehrlichiosis/hcp/diagnosis-testing/index.html",
+    "https://www.cdc.gov/babesiosis/hcp/clinical-overview/index.html",
+    "https://www.cdc.gov/rocky-mountain-spotted-fever/hcp/clinical-care/",
+    "https://www.cdc.gov/alpha-gal-syndrome/signs-symptoms/index.html",
+    "https://www.cdc.gov/alpha-gal-syndrome/hcp/diagnosis-testing/index.html",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8515119/",
+    "https://www.nice.org.uk/guidance/ng239/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng20/chapter/Recommendations",
+    "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition",
+    "https://www.nice.org.uk/guidance/ng145/chapter/recommendations",
+    "https://www.endocrine.org/clinical-practice-guidelines/hormone-replacement-in-hypopituitarism",
+    "https://www.nice.org.uk/guidance/ng132/resources/hyperparathyroidism-primary-diagnosis-assessment-and-initial-management-pdf-66141715991749",
+    "https://www.nice.org.uk/guidance/ng106/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng245/chapter/recommendations",
+    "https://www.nice.org.uk/guidance/ng219/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/NG65/chapter/Recommendations",
+    "https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2024/05/09/15/00/2024-guideline-for-lower-extremity-pad",
+    "https://www.cdc.gov/tb/hcp/testing-diagnosis/",
+    "https://www.hepatitisb.uw.edu/go/hbv/hepatitis-b-reactivation-setting-immunosuppression/core-concept/all/",
+    "https://www.cdc.gov/hepatitis-c/hcp/diagnosis-testing/index.html",
+    "https://www.cdc.gov/c-diff/hcp/diagnosis-testing/",
+    "https://www.nice.org.uk/guidance/ng23/resources/menopause-diagnosis-and-management-%201837330217413",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/",
+    "https://www.nice.org.uk/guidance/cg146/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng217/resources/epilepsies-in-children-young-people-and-adults-pdf-66143780239813",
+    "https://www.nice.org.uk/guidance/cg109/chapter/Recommendations",
+    "https://www.cdc.gov/epilepsy/first-aid-for-seizures/",
+    "https://www.acc.org/latest-in-cardiology/journal-scans/2026/08/25/13/59/global-cv-societies-release-updated-universal-definition-of-mi-esc-2026",
+    "https://www.nice.org.uk/guidance/dg11/resources/faecal-calprotectin-diagnostic-tests-for-inflammatory-diseases-of-the-bowel-pdf-1053624751045",
+    "https://www.nice.org.uk/guidance/ng73/chapter/Recommendations",
+    "https://www.aad.org/public/diseases/a-z/hidradenitis-suppurativa-symptoms",
+    "https://aasm.org/wp-content/uploads/2017/07/diagnostic-testing-OSA.pdf",
+    "https://www.nice.org.uk/guidance/NG158/chapter/recommendations",
+    "https://www.nice.org.uk/guidance/ng220/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/cg103/chapter/Recommendations",
+    "https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria",
+    "https://www.nhs.uk/conditions/temporal-arteritis/",
+    "https://www.nice.org.uk/guidance/ng19/resources/diabeticfoot-problems-prevention-and-managementpdf-1837279828933",
+    "https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-feet.html",
+    "https://www.nice.org.uk/guidance/ng196/resources/atrial-fibrillation-diagnosis-and-management-pdf-66142085507269",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11272983/",
+    "https://www.nice.org.uk/guidance/ng243/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng128/chapter/Recommendations",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13490939/",
+    "https://www.nice.org.uk/guidance/ng232/chapter/recommendations",
+    "https://www.nice.org.uk/guidance/ng240/resources/meningitis-bacterial-and-meningococcal-disease-recognition-diagnosis-and-management-pdf-66143949881029",
+    "https://www.nice.org.uk/guidance/cg141/resources/acute-upper-gastrointestinal-bleeding-in-over-16s-management-35109565796293",
+    "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis",
+    "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+    "https://www.nice.org.uk/guidance/ng234/resources/metastatic-spinal-cord-compression-initial-assessment-and-management-pdf-13134700768",
+    "https://www.nice.org.uk/guidance/cg151/resources/neutropenic-sepsis-prevention-and-management-in-people-with-cancer-35109626262469",
+    "https://www.nhlbi.nih.gov/sites/default/files/media/docs/Evd-Bsd_SickleCellDis_Rep2014.pdf",
+    "https://www.cdc.gov/sickle-cell/complications/acute-chest-syndrome.html",
+    "https://www.nhs.uk/mental-health/conditions/post-partum-psychosis/",
+    "https://www.gov.uk/drug-safety-update/methotrexate-once-weekly-for-autoimmune-diseases-new-measures-to-reduce-risk-of-fatal-overdose-due-to-inadvertent-daily-instead-of-weekly-dosing",
+    "https://www.nice.org.uk/guidance/ng126/resources/ectopic-pregnancy-and-miscarriage-diagnosis-and-initial-management-pdf-66141662244037",
+    "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/",
+    "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/index.html",
+    "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/retinal-detachment"
+  ],
+  "cases": {
+    "m35": {
+      "digest": "659ff897f6e667a327c37ae5e109fd495a81a3723cd4b4d0cb4d683c54c37e8d",
+      "links": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "m52": {
+      "digest": "c4cf90442cdf9312adca630449621de477044885e81010de151c2c70cdb4d198",
+      "links": [
+        0,
+        1,
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    "m57": {
+      "digest": "488e00793fc346c6189a0dc62769ef933530e1790fb6dc0a64a6797375f858ad",
+      "links": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        12,
+        13
+      ]
+    },
+    "m79": {
+      "digest": "bafeb1fe8159233d4fb717381d00b4f050c848ed47e9ac79c6c8ce4855b5d01b",
+      "links": [
+        0,
+        1
+      ]
+    },
+    "m58": {
+      "digest": "c500430760f9828077a76adf1bfb20307f5e04ec37c4a98e86aaf9f0db7ea9be",
+      "links": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "m80": {
+      "digest": "5e387640b5a7fa3b9cdcc272a456f6a3415e9d4edcc66cca508a035f0daaec57",
+      "links": [
+        2,
+        3,
+        4
+      ]
+    },
+    "m36": {
+      "digest": "9e93c14797161563456a5e9d97f260a5b90e7e8a578711b1835809aed1a94370",
+      "links": [
+        5,
+        6
+      ]
+    },
+    "m37": {
+      "digest": "28b2e9e01c47fe143021d9147818d02455bf9dcdf6fc4c024a4020f9abab28bc",
+      "links": [
+        5,
+        6
+      ]
+    },
+    "m39": {
+      "digest": "a2873255610e52de3956ced2a7aff80046a1ad5744dd921ec650aa3d90138d55",
+      "links": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "m59": {
+      "digest": "3ecb7ffeae1fb43d6a4f5d22d388fae58c62a4044d4e9b9301ca723cafdeb858",
+      "links": [
+        5,
+        6
+      ]
+    },
+    "m60": {
+      "digest": "054fbca5fa4c0dd0ebd44f9f0ead5846514b7bcd151434382aaa9bedf4d86a69",
+      "links": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "m81": {
+      "digest": "be40dbf150e0db27323a1b784e57868c50d35c9c260d1e15595071eff2621d56",
+      "links": [
+        5,
+        6
+      ]
+    },
+    "m38": {
+      "digest": "d3cb2dbe7c6ddf3524796b0ae9a86131f652f07a9417e88bac72286354899af8",
+      "links": [
+        7,
+        8
+      ]
+    },
+    "m82": {
+      "digest": "04ef42ebd3d7922e39ff980d51dba8b9582d5af5414a3da49f352c8219b0b792",
+      "links": [
+        7,
+        8
+      ]
+    },
+    "m40": {
+      "digest": "30e751d6595d7171e3430a6c6344e6e03177d577d339d8436ed4aef0bd277bb0",
+      "links": [
+        9,
+        10,
+        11
+      ]
+    },
+    "m48": {
+      "digest": "245efc14693539e2a9f8af0af6795126f7a6c0843972736541e1f20b3d0d07d8",
+      "links": [
+        9,
+        10,
+        11,
+        24,
+        25
+      ]
+    },
+    "m61": {
+      "digest": "cf2a2fac5c747d2d06c90d489a237d89f61195b09c8cd469d2294acba1c055be",
+      "links": [
+        9,
+        10,
+        11
+      ]
+    },
+    "m84": {
+      "digest": "050d1ad1daeb71bac1af80e007ad89859011cf3d40ed8ee88eab24f51b27d8dc",
+      "links": [
+        9,
+        10,
+        11
+      ]
+    },
+    "m41": {
+      "digest": "fd417b2202af00fb328e29ca4678ae5d9eda98234aa2511d1c7d8dfa9d460f7c",
+      "links": [
+        12,
+        13
+      ]
+    },
+    "m42": {
+      "digest": "4bf0d88f13587f9a165090764cefcae6edcb68ea0fe87ff203bee3362619df3a",
+      "links": [
+        12,
+        13
+      ]
+    },
+    "m83": {
+      "digest": "476c290067c59e08602133f3dea90d686e29d4a37ea47119c2fac1e385de4714",
+      "links": [
+        12,
+        13
+      ]
+    },
+    "m43": {
+      "digest": "e7ada3b4ea4411c12da9c2bd33a519d63f40ce27368df981fc15e5bd7adf4d64",
+      "links": [
+        14,
+        15,
+        16
+      ]
+    },
+    "m44": {
+      "digest": "bf073b850fb39b29f87bf6079b59b16a2fabff5150bed5bbd38493ad43c516f7",
+      "links": [
+        14,
+        15,
+        16
+      ]
+    },
+    "m65": {
+      "digest": "5e2b92d847fceb844c8a42c00f52c0c1e0670572ceb55964b986b539a42e2fd8",
+      "links": [
+        14,
+        15,
+        16
+      ]
+    },
+    "m87": {
+      "digest": "2d03d0b459a3e1bd79cfb3214de57bfdbf4ff982caeb3c65a66e6123579bf2ea",
+      "links": [
+        14,
+        15,
+        16
+      ]
+    },
+    "m88": {
+      "digest": "52454a5ac16f875bdc54a1d115b4c7987fde9096b03aab0f251ecbbc2fa454ef",
+      "links": [
+        14,
+        15,
+        16
+      ]
+    },
+    "m45": {
+      "digest": "8cd4660b0f80ebdaf04ca5f15658a75d96d114ecfcf9ef3096e6d189a2fe942a",
+      "links": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "m62": {
+      "digest": "8aec2c59991314ffae07341b1a5d91b99ea5d2ff75833aed326b86cbae5a0f14",
+      "links": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "m63": {
+      "digest": "1b59f9a9f5fbbb1d14646db4e14e8c1e6cd35e67905010e577c24b7e3a8b65b6",
+      "links": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "m85": {
+      "digest": "b782048495f5ea952457afc146251cad49baf728d66a30f424abf9b3052653d2",
+      "links": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "m86": {
+      "digest": "f87582ab420cd2695974f2a1eca090e9825a5946779643a61200c00c20c0d623",
+      "links": [
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "m46": {
+      "digest": "4ce85a98a8730779532c5afc8d2077d4ceda8eb8c6148175c06cdc697c779120",
+      "links": [
+        21,
+        22,
+        23
+      ]
+    },
+    "m47": {
+      "digest": "a479d892e1ea2a8d82f0ca16e00c8bfaa6f4cbf1a5433b238e86b1bbab5cdd92",
+      "links": [
+        21,
+        22,
+        23
+      ]
+    },
+    "m64": {
+      "digest": "0329cbbcd21082fbe668dbda704694fd021997df54fdb99d60bfcae17c0e8505",
+      "links": [
+        21,
+        22,
+        23
+      ]
+    },
+    "m13": {
+      "digest": "042f625786f009acd1267989c1d433958a444135906a318bbd94dfd7ba0157b5",
+      "links": [
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "m14": {
+      "digest": "36294df92a8229aaf6f4755000ca04c4ecbbfa887074ed3d5a3c2fbd271adafe",
+      "links": [
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "m15": {
+      "digest": "5f42c71525c92215fc77925c0056bfc666925072fcac1ce799414ce375203013",
+      "links": [
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "m90": {
+      "digest": "82468487d81873af63fd513e5bdf4d235f1558a9c9a0fd14b6a9d2baa29a64bf",
+      "links": [
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "m16": {
+      "digest": "00a221d17804dea72834865f2e308ef524e552a8096500dc405a51e14e7d915d",
+      "links": [
+        30,
+        31,
+        32
+      ]
+    },
+    "m17": {
+      "digest": "15fbb8cb286922051a627e159f49b7b9fe33b9d0b0b500d12a31ce86c09a2de5",
+      "links": [
+        30,
+        31,
+        32
+      ]
+    },
+    "m18": {
+      "digest": "585b336af7e0daf5936a8cf3626afa287b7b01c57018deaccd66fa417a61d428",
+      "links": [
+        30,
+        31,
+        32
+      ]
+    },
+    "m19": {
+      "digest": "4f27fa97eed6e17169e2410f540727d9c66388a0c561b46283f7941c55e0a5d5",
+      "links": [
+        33,
+        34
+      ]
+    },
+    "m20": {
+      "digest": "4f18772d981a767bc85a28e99db7a7adbf6861aa3d88c5e070f8f316895a24bd",
+      "links": [
+        33,
+        34
+      ]
+    },
+    "m93": {
+      "digest": "a18aaa545d79d34996deedabe4d07d7e3d891e5709762482526d34b2563f06f0",
+      "links": [
+        33,
+        34
+      ]
+    },
+    "m21": {
+      "digest": "40587622c2bcc0f99a3b44942a59e8c59262f233de1f93c9675c15c401db6325",
+      "links": [
+        35,
+        36,
+        37
+      ]
+    },
+    "m22": {
+      "digest": "c94933e92eb6175b6bea902a03e9d51543fb8d0cb148030a30733fd98195b446",
+      "links": [
+        35,
+        36,
+        37
+      ]
+    },
+    "m23": {
+      "digest": "f57c837de92bf4accee1f41fd0dc7a874ab766958530464e7c8187c07624e9bf",
+      "links": [
+        35,
+        36,
+        37
+      ]
+    },
+    "m24": {
+      "digest": "2494507c033412dd6338143d883141b25544235f5d4b0a7f605b5e3f5de6331f",
+      "links": [
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    "m25": {
+      "digest": "5478c2b3c81a5bd6da6aba9b458ff362c040bc584129f0828e1c8232ba93ad85",
+      "links": [
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    "m26": {
+      "digest": "7578032e9ad7a4ecf4bc0cf74b33522e3276cd34ff5b81a2819fb18bab60e492",
+      "links": [
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    "m27": {
+      "digest": "ff50d2f839fdd1414eb21aba6261356afcf87f63983b8ce370ac77d098cd8e96",
+      "links": [
+        38,
+        39,
+        40,
+        41
+      ]
+    },
+    "m28": {
+      "digest": "bb525a6ec67c1fe815307d681c49c278d199de4b730f806270d3e882267ea09e",
+      "links": [
+        42,
+        43,
+        44
+      ]
+    },
+    "m29": {
+      "digest": "fd628b531d78c409b00111796aca437745329c3c22c77899613742658ec27bed",
+      "links": [
+        42,
+        43,
+        44
+      ]
+    },
+    "m30": {
+      "digest": "e10b98353c94d77e25c085f4c686e7dff643f1d5ccd8d15cec6009dbf2961945",
+      "links": [
+        42,
+        43,
+        44
+      ]
+    },
+    "m89": {
+      "digest": "0cce59c1c116aad285d63d2133cd0c44354254f44aad7e6bf688ec0b909b0388",
+      "links": [
+        42,
+        43,
+        44
+      ]
+    },
+    "m31": {
+      "digest": "b896bb059e729dec3e141fe2ec98e83a71437a9fce7780a91c0511d81bd9d0f4",
+      "links": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "m32": {
+      "digest": "0e9105ef790009efc1960c04b9885fb25947eb6479f3c7e4af397acf2fefa579",
+      "links": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "m33": {
+      "digest": "4105903d0d2127c37b42d62512b5a1343fc2e4a25d09caeb0f62f1807d3dc63c",
+      "links": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "m34": {
+      "digest": "b6fc652ffd384f744990a86eae6c580108998fdd0a8eb18e6435df945f8d38e1",
+      "links": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "m95": {
+      "digest": "ea8cc8d83ce630135587aec4e3e4cdcbd4b55afc92cf10b1486c43722860f105",
+      "links": [
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "m49": {
+      "digest": "cf7d375ba6ff0a64d928466f03dbc81e5dba8229e39219c0bb49795adde7a057",
+      "links": [
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    "m50": {
+      "digest": "f811880d84fb4eaf3638bead30f9e65ea36e7a4d90a377a23d432b002010eb84",
+      "links": [
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    "m51": {
+      "digest": "bd708e44f5ce0138141588d9f373bcfb80d16f1efdf89d6d630e88853ef4112b",
+      "links": [
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    "m66": {
+      "digest": "6f635433451f04c9dbae9a9ab3af5474f140af1f7ddc6a5c8c93633983288285",
+      "links": [
+        50,
+        51,
+        52,
+        53
+      ]
+    },
+    "m53": {
+      "digest": "ddc7915b775feee4a5b171312cdcc5c1dce6f56c7ae6d213a8f2396004072d2c",
+      "links": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "m54": {
+      "digest": "a17738be04084bd83381c73ea38d5d8f5aa0a4f1906200f7c1e4d654d8ab0706",
+      "links": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "m55": {
+      "digest": "c5937661f260165d6d8f276b5be25c4d7b84d39ca5d31d36c0989aea80494879",
+      "links": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "m56": {
+      "digest": "1000099b75e9e781f456c1f4872bcc7128dcfc2108c86ecefe56f7d9a4837798",
+      "links": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "m97": {
+      "digest": "1ff78e8de167198c857c2a7b5233c6690503dada05855d6eadac8ad62cf1cf83",
+      "links": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    "m67": {
+      "digest": "ab6db108a6e32fdb76bfbb8ec3763f913b7129c82f6fc9c8fd1902d7e81b9877",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m68": {
+      "digest": "c6db2c1ac1d9e75980409448a29585769befc323413097872712bb36cec3c535",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m69": {
+      "digest": "984ef0ad2f00e63ee62d96be3c61ee650129d740a330dcbd1da01c92dcc0863b",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m70": {
+      "digest": "d65c4eb9b864d2dc0313263cb7d5a355ff8bfb233ef86cddd345c2b7c0819173",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m92": {
+      "digest": "b8c316f75f6ead49a4c6aa8ba5a11c802f13567c885abf4f6f70b12c5de13599",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m94": {
+      "digest": "4256e6c9b40ba8dcdce204b21255e5766afb9b6ca915516d2476217b46b5dc7d",
+      "links": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "m71": {
+      "digest": "6e1ae09620eca77589a82db4ac729e1546dee5980fa88d19e21b1dea2f65cf9f",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m72": {
+      "digest": "2231b36e4b084c03a8c70b6c950e9fb88875925c0c605fa98a0cbd6708e6e2bc",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m73": {
+      "digest": "27c299dfbfdf738051e514c94bbea2bd159be1b6de18cbea6e8b79bfbebe8bc6",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m74": {
+      "digest": "04df4b637e2872b1005f968e1f1265f9a1fe6ab91e9d8cfaabe14ef512151655",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m75": {
+      "digest": "1da9684247554ce64d08c696545fa8f467d6d7b66b3c0a6c5c4c96c6e9d3c67a",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m78": {
+      "digest": "ed9295a830489b66fc7191bf01c4866776a6f4270672bcbaa6fbd156ba1da392",
+      "links": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    },
+    "m76": {
+      "digest": "bccf7d4ce5896ccc4b37154b8821e450cfeacf15e8dbcc28c7009772294df2a1",
+      "links": [
+        72,
+        73,
+        74
+      ]
+    },
+    "m77": {
+      "digest": "21760875374b09a968045bb9ffcfc8453ff6bba4a5c88163f7057cd04d2b7c5c",
+      "links": [
+        72,
+        73,
+        74
+      ]
+    },
+    "m100": {
+      "digest": "30fe27694c8dcd2ac7c4902b03da57558cc3b25c2097842fbca2e923d5039c27",
+      "links": [
+        72,
+        73,
+        74
+      ]
+    },
+    "m91": {
+      "digest": "81e7b31a9815b0800e7b5d0ccc67fb710b0cfe7a5ba05f5afb2b395029acc494",
+      "links": [
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "m96": {
+      "digest": "f4a68443b0ef6ff20befc3ae7fb57dd65e8fdab903c1a6c6794cf9fdaa85edbb",
+      "links": [
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "m98": {
+      "digest": "f681818ce1494fd95d566c38163b372ce0260ff60c86f1338b1e6c7c71b56d30",
+      "links": [
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "m99": {
+      "digest": "3600b2065a017a4572094ff85b78b37782136fa008824b902568e331df110b14",
+      "links": [
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    }
+  }
+}

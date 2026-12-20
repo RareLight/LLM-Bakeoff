@@ -57,25 +57,81 @@ import CryptoKit
         let title = app.staticTexts["New Test"]
         let body = app.staticTexts["Number of questions"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let window = app.windows.containing(.staticText, identifier: "New Test").firstMatch
+        checkSetupFits(window)
         let list = app.descendants(matching: .any)["models-list"].firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(list.frame.height, 200)
         let titleHeight = title.frame.height
         let bodyHeight = body.frame.height
-        app.typeKey("=", modifierFlags: .command)
-        app.typeKey("=", modifierFlags: .command)
+        app.typeKey("=", modifierFlags: [.command, .shift])
         XCTAssertGreaterThan(title.frame.height, titleHeight)
+        let shifted = title.frame.height
+        app.typeKey("=", modifierFlags: .command)
+        XCTAssertGreaterThan(title.frame.height, shifted)
         XCTAssertGreaterThan(body.frame.height, bodyHeight)
         let enlarged = title.frame.height
+        checkResize(window)
+        let resized = window.frame.size
         app.terminate()
         app.launch()
         ensureMainWindow(app)
+        XCTAssertEqual(window.frame.width, resized.width, accuracy: 1)
+        XCTAssertEqual(window.frame.height, resized.height, accuracy: 1)
         XCTAssertEqual(title.frame.height, enlarged, accuracy: 0.5)
         app.typeKey("-", modifierFlags: .command)
         XCTAssertLessThan(title.frame.height, enlarged)
         app.typeKey("0", modifierFlags: .command)
         XCTAssertEqual(title.frame.height, titleHeight, accuracy: 0.5)
         XCTAssertEqual(body.frame.height, bodyHeight, accuracy: 0.5)
+    }
+
+    private func checkSetupFits(_ window: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let lastControl = window.checkBoxes["Reuse compatible cached responses"]
+        XCTAssertTrue(lastControl.waitForExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(lastControl.isHittable, file: file, line: line)
+        // Include the form's bottom padding and the footer's top inset.
+        XCTAssertLessThanOrEqual(lastControl.frame.maxY + 24 + 12, window.buttons["Start Test"].frame.minY,
+                                 file: file, line: line)
+    }
+
+    private func checkResize(_ window: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(window.waitForExistence(timeout: 5), file: file, line: line)
+        let before = window.frame
+        let corner = window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1))
+            .withOffset(CGVector(dx: -2, dy: -2))
+        corner.click(forDuration: 0.2, thenDragTo: corner.withOffset(CGVector(dx: -64, dy: -48)))
+        XCTAssertLessThan(window.frame.width, before.width, file: file, line: line)
+        XCTAssertLessThan(window.frame.height, before.height, file: file, line: line)
+    }
+
+    func testSettingsResizeAndZoom() {
+        let app = XCUIApplication()
+        launch(app, host: "http://bakeoff-ui.invalid")
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows.containing(.button, identifier: "Choose Folder…").firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        checkResize(settings)
+        let explanation = settings.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@", "The response limit counts")).firstMatch
+        XCTAssertTrue(explanation.exists)
+        let height = explanation.frame.height
+        app.typeKey("=", modifierFlags: [.command, .shift])
+        XCTAssertGreaterThan(explanation.frame.height, height)
+        app.typeKey("0", modifierFlags: .command)
+    }
+
+    func testCustomizeResizeAndZoom() {
+        let app = XCUIApplication()
+        launch(app, host: "http://bakeoff-ui.invalid")
+        app.buttons["Customize…"].click()
+        let sheet = app.sheets.firstMatch
+        checkResize(sheet)
+        let heading = sheet.staticTexts["Customize Question Sets"]
+        let height = heading.frame.height
+        app.typeKey("=", modifierFlags: [.command, .shift])
+        XCTAssertGreaterThan(heading.frame.height, height)
+        app.typeKey("0", modifierFlags: .command)
+        app.buttons["Cancel"].click()
     }
 
     func testVisionCorpusScoresLocallyAndRepeatsImages() throws {
@@ -101,10 +157,20 @@ import CryptoKit
         XCTAssertFalse(app.menuButtons["Scoring"].exists)
         app.buttons["View Report"].click()
         XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 8))
+        let window = app.windows.containing(.staticText, identifier: "Rankings").firstMatch
+        XCTAssertFalse(app.sheets.firstMatch.exists)
+        XCTAssertGreaterThan(window.frame.width, 760)
+        XCTAssertGreaterThan(window.frame.height, 560)
+        checkResize(window)
         let reportTitle = app.staticTexts["LLM Bakeoff Report"]
         let originalHeight = reportTitle.frame.height
         app.typeKey("=", modifierFlags: .command)
         XCTAssertGreaterThan(reportTitle.frame.height, originalHeight)
+        for _ in 0..<5 { app.typeKey("=", modifierFlags: [.command, .shift]) }
+        let last = window.staticTexts["Wall rate"].firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(last.frame.maxX, window.frame.maxX)
+        XCTAssertGreaterThan(last.frame.minY, window.staticTexts["Combined"].firstMatch.frame.minY)
         app.typeKey("0", modifierFlags: .command)
         app.buttons["Done"].click()
         app.menuButtons["Run"].click()
@@ -172,13 +238,22 @@ import CryptoKit
         XCTAssertTrue(picker.waitForExistence(timeout: 5), app.debugDescription)
         picker.click()
         app.menuItems["Runtime default"].firstMatch.click()
+        let timeout = app.textFields["question-timeout"]
+        XCTAssertTrue(timeout.waitForExistence(timeout: 5))
+        XCTAssertEqual(timeout.value as? String, "600")
+        timeout.click()
+        app.typeKey("a", modifierFlags: .command)
+        timeout.typeText("1200")
+        timeout.typeKey(.return, modifierFlags: [])
         app.typeKey("w", modifierFlags: .command)
         XCTAssertTrue(app.staticTexts["Response limit: Runtime default"].waitForExistence(timeout: 5))
         app.buttons["Refresh Models"].click()
         let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
         XCTAssertTrue(model.waitForExistence(timeout: 10))
         model.click()
-        app.buttons["Start Test"].click()
+        let start = app.buttons["Start Test"]
+        XCTAssertTrue(start.isEnabled, app.debugDescription)
+        app.typeKey("r", modifierFlags: .command)
         let warning = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Only 256", "Only 256")).firstMatch
         XCTAssertTrue(warning.waitForExistence(timeout: 10), app.debugDescription)
@@ -187,6 +262,7 @@ import CryptoKit
         let data = try Data(contentsOf: directory.appendingPathComponent("manifest.json"))
         let manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(manifest["generation_max_tokens"] as? Int, 0)
+        XCTAssertEqual(manifest["query_timeout_seconds"] as? Int, 1200)
         let models = try XCTUnwrap(manifest["models"] as? [[String: Any]])
         let params = try XCTUnwrap(models.first?["generation_params"] as? [String: Any])
         XCTAssertNil(params["max_tokens"])
@@ -278,7 +354,9 @@ import CryptoKit
         let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
         XCTAssertTrue(model.waitForExistence(timeout: 10), app.debugDescription)
         model.click()
-        app.buttons["Start Test"].click()
+        let start = app.buttons["Start Test"]
+        XCTAssertTrue(start.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        start.click()
         XCTAssertTrue(app.staticTexts["1 / 20 responses"].waitForExistence(timeout: 10))
         let directory = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]).first)
         let snapshotURL = directory.appendingPathComponent("questions.json")
@@ -302,6 +380,7 @@ import CryptoKit
         app.launch()
         ensureMainWindow(app)
         XCTAssertTrue(app.buttons["Open"].waitForExistence(timeout: 10))
+        checkSetupFits(app.windows.containing(.staticText, identifier: "New Test").firstMatch)
         app.buttons["Open"].click()
         XCTAssertTrue(app.buttons["Resume Test"].waitForExistence(timeout: 8))
         app.buttons["Resume Test"].click()
@@ -354,13 +433,16 @@ import CryptoKit
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("llm-ui-run-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("responses"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let questionSet: [String: Any] = ["version": 1, "categories": [["slug": "fixture"]], "questions": [["id": "q1", "slug": "fixture", "text": "A test question", "category_slug": "fixture"]]]
+        let questionSet: [String: Any] = ["version": 1, "categories": [["slug": "fixture"]], "questions": [["id": "q1", "slug": "fixture", "text": "A test question", "category_slug": "fixture", "is_agentic": true, "is_coding": true]]]
         let snapshot = try JSONSerialization.data(withJSONObject: questionSet, options: [.sortedKeys])
         try snapshot.write(to: directory.appendingPathComponent("questions.json"))
         let fingerprint = SHA256.hash(data: snapshot).map { String(format: "%02x", $0) }.joined()
         let manifest: [String: Any] = [
             "version": 1, "run_id": UUID().uuidString, "started_at": "2026-01-01T00:00:00Z",
-            "questions_file": "questions.json", "question_count": 1, "models": [["id": "fixture", "safe_id": "fixture", "queried": true]],
+            "questions_file": "questions.json", "question_count": 1, "models": [
+                ["id": "fixture", "safe_id": "fixture", "queried": true],
+                ["id": "second", "safe_id": "second", "queried": true]
+            ],
             "by_question_dir": "by_question", "scores_dir": "scores", "reports_dir": "reports",
             "generation_max_tokens": 1024, "query_timeout_seconds": 60, "question_fingerprint": fingerprint,
             "question_selection": ["mode": "imported", "source_names": ["fixture"], "requested_count": 1, "category_allocation": ["fixture": 1]],
@@ -405,11 +487,14 @@ import CryptoKit
         let questionURL = folder.appendingPathComponent("questions/0001.json")
         let input = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: questionURL)) as? [String: Any])
         let contestants = try XCTUnwrap(input["contestants"] as? [[String: Any]])
-        let first = try XCTUnwrap(contestants.first)
-        let label = try XCTUnwrap(first["contestant"] as? String)
-        let reason = try XCTUnwrap(first["skip_reason"] as? String)
+        XCTAssertEqual(contestants.count, 2)
+        var scores: [String: [String: String]] = [:]
+        for entry in contestants {
+            let label = try XCTUnwrap(entry["contestant"] as? String)
+            scores[label] = ["error": try XCTUnwrap(entry["skip_reason"] as? String)]
+        }
         var result = input.filter { ["run_id", "export_id", "question_id", "question_digest", "rubric"].contains($0.key) }
-        result["scores"] = [label: ["error": reason]]
+        result["scores"] = scores
         try JSONSerialization.data(withJSONObject: result).write(to: folder.appendingPathComponent("results/0001.json"))
         app.activate()
         app.menuButtons["Scoring"].click()
@@ -422,7 +507,45 @@ import CryptoKit
         importOpen.click()
         XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(app.staticTexts["Rankings"].exists)
+        XCTAssertFalse(app.sheets.firstMatch.exists)
         XCTAssertTrue(app.buttons["Done"].exists)
+        let report = app.windows.containing(.staticText, identifier: "Rankings").firstMatch
+        let categories = report.radioButtons["Categories"]
+        XCTAssertTrue(categories.waitForExistence(timeout: 5), report.debugDescription)
+        categories.click()
+        let row = app.links["report-row-fixture"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let results = app.windows.containing(.link, identifier: "report-row-fixture").firstMatch
+        XCTAssertLessThan(results.staticTexts["fixture"].frame.minX, results.staticTexts["second"].frame.minX)
+        XCTAssertEqual(results.staticTexts.matching(identifier: "0.0%").count, 2)
+        row.click()
+        XCTAssertTrue(app.staticTexts["Agentic coding"].waitForExistence(timeout: 5))
+        let question = app.descendants(matching: .any)["report-question-q1"].firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 3), app.debugDescription)
+        let search = app.textFields["report-search"]
+        search.click()
+        search.typeText("No such question")
+        XCTAssertFalse(question.exists)
+        app.typeKey("a", modifierFlags: .command)
+        app.typeKey(.delete, modifierFlags: [])
+        XCTAssertTrue(question.waitForExistence(timeout: 3))
+        app.buttons["Export Summary PDF…"].click()
+        let save = app.sheets["save-panel"].buttons["OKButton"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(directory.path)
+        app.typeKey(.return, modifierFlags: [])
+        save.click()
+        let pdf = directory.appendingPathComponent("Bakeoff Summary.pdf")
+        let written = expectation(for: NSPredicate { _, _ in FileManager.default.fileExists(atPath: pdf.path) }, evaluatedWith: nil)
+        wait(for: [written], timeout: 8)
+        XCTAssertTrue(try Data(contentsOf: pdf).starts(with: Data("%PDF".utf8)))
+        XCTAssertGreaterThanOrEqual(question.frame.height, 32)
+        question.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 4, dy: 5)).click()
+        XCTAssertTrue(app.staticTexts["report-skip-fixture"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["report-skip-second"].exists)
+        question.click()
+        XCTAssertTrue(app.staticTexts["report-skip-second"].waitForNonExistence(timeout: 3))
         app.buttons["Done"].click()
         app.terminate()
         app.launch()

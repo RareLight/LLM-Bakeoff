@@ -69,7 +69,7 @@ extension LocalRuntime {
         return key
     }
 
-    func load(model: String, context: Int, isUnsloth: Bool) async throws -> ModelLoad {
+    func load(model: String, context: Int, isUnsloth: Bool, vision: Bool) async throws -> ModelLoad {
         if isUnsloth {
             let parts = model.split(separator: ":", maxSplits: 1)
             guard let repo = parts.first else { throw RuntimeError.wrongModel }
@@ -77,6 +77,8 @@ extension LocalRuntime {
                 "model_path": .string(String(repo)),
                 "use_saved_settings": .bool(true), "require_idle": .bool(true)
             ]
+            // A multimodal GGUF can otherwise reserve image memory even for text-only runs.
+            if !vision { body["disable_vision"] = .bool(true) }
             if context > 0 { body["max_seq_length"] = .number(Double(context)) }
             if parts.count == 2 { body["gguf_variant"] = .string(String(parts[1])) }
             let result = try await postModelRequest("api/inference/load", body)
