@@ -397,7 +397,7 @@ func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict
     #expect(monitor.observe(cutoff)?.contains("context") == true)
 }
 
-@Test func markdownFailurePreservesCompletedResponses() async throws {
+@MainActor @Test func markdownFailurePreservesCompletedResponses() async throws {
     let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
     defer { try? FileManager.default.removeItem(at: store.root) }
     let directory = try store.create(questions: makeSet(sizes: [2]),
@@ -414,10 +414,28 @@ func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict
     }
     let warning = ConfirmationBox()
     try await RunCoordinator().execute(directory: directory, store: store, client: FixtureClient(), defaults: defaults) { event in
-        if case let .markdownWarning(message) = event { await warning.record(message) }
+        if case let .markdownWarning(message) = event {
+            #expect((try? store.loadManifest(in: directory).state) == "running")
+            await warning.record(message)
+        }
     }
     #expect(await warning.message?.contains("by_question") == true)
     #expect(try store.loadManifest(in: directory).state == "inference_complete")
     #expect(try store.loadResponses(in: directory).count == 2)
     #expect(try String(contentsOf: folder, encoding: .utf8) == "occupied")
+    let reopened = RunViewModel(inMemory: true)
+    try await reopened.open(directory: directory)
+    #expect(!reopened.canResume)
+    let manifest = try Data(contentsOf: directory.appending(path: "manifest.json"))
+    await reopened.rebuildMarkdown()
+    #expect(reopened.markdownWarning != nil && !reopened.isBusy)
+    try FileManager.default.removeItem(at: folder)
+    let lock = try RunLock(directory: directory)
+    await reopened.rebuildMarkdown()
+    lock.unlock()
+    #expect(reopened.markdownWarning != nil && !FileManager.default.fileExists(atPath: folder.path))
+    await reopened.rebuildMarkdown()
+    #expect(reopened.markdownWarning == nil && !reopened.isBusy)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
+    #expect(try Data(contentsOf: directory.appending(path: "manifest.json")) == manifest)
 }

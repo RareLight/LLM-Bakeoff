@@ -373,6 +373,31 @@ final class RunViewModel {
         }
     }
 
+    func rebuildMarkdown() async {
+        guard canReset, let directory = runDirectory, let runID = savedManifest?.runID else { return }
+        do {
+            let id = try reserveOperation()
+            defer { releaseOperation(id) }
+            try await Task.detached {
+                let scoped = directory.startAccessingSecurityScopedResource()
+                defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+                let lock = try RunLock(directory: directory)
+                defer { lock.unlock() }
+                let store = RunStore(root: directory.deletingLastPathComponent())
+                let (manifest, set) = try store.loadSnapshot(in: directory)
+                guard manifest.runID == runID else {
+                    throw CatalogError.invalid("The saved run has changed. Reopen the run folder.")
+                }
+                let index = try RunStore.indexedResponses(store.loadResponses(in: directory))
+                try store.refreshMarkdown(questions: set, manifest: manifest, responses: index, in: directory)
+            }.value
+            markdownWarning = nil
+            message = "Markdown summaries rebuilt in by_question."
+        } catch {
+            markdownWarning = "Could not rebuild Markdown summaries. \(error.localizedDescription)"
+        }
+    }
+
     func stop() {
         guard canStop else { return }
         state = .stopping

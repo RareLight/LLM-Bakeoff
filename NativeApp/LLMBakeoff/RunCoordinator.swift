@@ -85,12 +85,16 @@ actor RunCoordinator {
             generation: defaults.generation, modelOverrides: defaults.modelOverrides)
         var responses = try RunStore.indexedResponses(store.loadResponses(in: directory))
         // JSON is durable per answer. Rebuild the summaries once, under the run lock.
-        func refreshMarkdown() async {
+        var attemptedRefresh = false
+        func refreshMarkdown() -> RunEvent? {
+            guard !attemptedRefresh else { return nil }
+            attemptedRefresh = true
             do {
                 try store.refreshMarkdown(questions: questions, manifest: manifest,
                                           responses: responses, in: directory)
+                return nil
             } catch {
-                await onEvent(.markdownWarning("Markdown summaries may be missing or outdated. Check the by_question folder and free disk space. \(error.localizedDescription)"))
+                return .markdownWarning("Markdown summaries may be missing or outdated. Check the by_question folder and available space, then choose Run → Rebuild Markdown Summaries. \(error.localizedDescription)")
             }
         }
         try Task.checkCancellation()
@@ -242,6 +246,7 @@ actor RunCoordinator {
                     set: questions, responses: Array(responses.values))
                 await onEvent(.report(report, folder.appending(path: "report.json")))
             }
+            if let warning = refreshMarkdown() { await onEvent(warning) }
             manifest.state = "inference_complete"
             manifest.completedAt = ISO8601DateFormatter().string(from: Date())
             try store.saveManifest(manifest, in: directory)
@@ -252,10 +257,9 @@ actor RunCoordinator {
             }
             manifest.state = "interrupted"
             try? store.saveManifest(manifest, in: directory)
-            await refreshMarkdown()
+            if let warning = refreshMarkdown() { await onEvent(warning) }
             throw error
         }
-        await refreshMarkdown()
     }
 
     private func warmUp(

@@ -472,7 +472,9 @@ import CryptoKit
 
     private func selectScoringFolder(_ app: XCUIApplication, action: String, destination: URL) {
         app.menuButtons["Scoring"].click()
-        app.menuItems[action].click()
+        let item = app.menuItems[action]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.click()
         app.typeKey("g", modifierFlags: [.command, .shift])
         app.typeText(destination.path)
         app.typeKey(.return, modifierFlags: [])
@@ -522,6 +524,17 @@ import CryptoKit
         XCTAssertFalse(app.menuItems["Show Exported Handoff"].exists)
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertTrue(FileManager.default.fileExists(atPath: previous.appending(path: "PROMPT.md").path))
+        let runs = try FileManager.default.contentsOfDirectory(at: root.appending(path: "Runs"),
+            includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        let summaries = try XCTUnwrap(runs.first).appending(path: "by_question")
+        let previousFiles = try FileManager.default.contentsOfDirectory(at: summaries, includingPropertiesForKeys: nil)
+        let missing = try XCTUnwrap(previousFiles.first { $0.pathExtension == "md" })
+        let original = try Data(contentsOf: missing)
+        try FileManager.default.removeItem(at: missing)
+        app.menuButtons["Run"].click()
+        app.menuItems["Rebuild Markdown Summaries"].click()
+        XCTAssertTrue(app.staticTexts["Markdown summaries rebuilt in by_question."].waitForExistence(timeout: 5))
+        XCTAssertEqual(try Data(contentsOf: missing), original)
         let replacement = try exportHandoff(app, in: root)
         XCTAssertNotEqual(previous.lastPathComponent, replacement.lastPathComponent)
         XCTAssertTrue(app.buttons["Import Scores…"].waitForExistence(timeout: 5))
@@ -576,6 +589,8 @@ import CryptoKit
         let ok = app.buttons["OK"].firstMatch
         XCTAssertTrue(ok.waitForExistence(timeout: 10))
         ok.click()
+        XCTAssertTrue(ok.waitForNonExistence(timeout: 5))
+        app.activate()
         XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         try FileManager.default.removeItem(at: blocked)
         let folder = try exportHandoff(app, in: directory)
@@ -583,6 +598,8 @@ import CryptoKit
         selectScoringFolder(app, action: "Import Scored Handoff and Generate Report…", destination: folder)
         XCTAssertTrue(ok.waitForExistence(timeout: 10))
         ok.click()
+        XCTAssertTrue(ok.waitForNonExistence(timeout: 5))
+        app.activate()
         XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         XCTAssertFalse(app.staticTexts["LLM Bakeoff Report"].exists)
         let questionURL = folder.appendingPathComponent("questions/0001.json")
