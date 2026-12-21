@@ -184,23 +184,45 @@ import CryptoKit
         XCTAssertEqual(snapshots.first, snapshots.last)
     }
 
-    func testMyPhotosUsesSeparateVerifiedQuestionsAndReplays() throws {
-        let app = XCUIApplication()
-        let root = launch(app, host: "http://bakeoff-ui.invalid")
-        let folder = root.deletingLastPathComponent().appending(path: "My Photos")
+    private func preparePhotoCollection(in root: URL, comparison: Bool) throws {
+        let folder = root.appending(path: "My Photos")
         try FileManager.default.createDirectory(at: folder.appending(path: "images"), withIntermediateDirectories: true)
         let sample = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appending(path: "vision/images/c3c0082f9ab37f4b.jpg")
         let image = try Data(contentsOf: sample)
         try image.write(to: folder.appending(path: "images/001.jpg"))
-        let item: [String: Any] = [
+        var item: [String: Any] = [
             "id": "photo-001", "category_slug": "recognition", "image": "001.jpg",
             "sha256": SHA256.hash(data: image).map { String(format: "%02x", $0) }.joined(),
             "text": "Is this a dog? Reply yes or no.", "answer": "yes",
             "evidence": ["human_verified": true, "facts": ["A dog is visible."]] as [String: Any]
         ]
+        if comparison {
+            let other = try Data(contentsOf: sample.deletingLastPathComponent().appending(path: "03a860a903b04a3b.jpg"))
+            try other.write(to: folder.appending(path: "images/002.jpg"))
+            item["category_slug"] = "comparison"
+            item["text"] = "Are these two images different?"
+            item["second_image"] = "002.jpg"
+            item["second_sha256"] = SHA256.hash(data: other).map { String(format: "%02x", $0) }.joined()
+        }
         let metadata: [String: Any] = ["format": "bakeoff-my-photos-v1", "items": [item]]
         try JSONSerialization.data(withJSONObject: metadata).write(to: folder.appending(path: "metadata.json"))
+    }
+
+    private func chooseDataFolder(_ app: XCUIApplication, _ destination: URL) {
+        app.typeKey(",", modifierFlags: .command)
+        XCTAssertTrue(app.buttons["Choose Folder…"].waitForExistence(timeout: 5))
+        app.buttons["Choose Folder…"].click()
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(destination.path)
+        app.typeKey(.return, modifierFlags: [])
+        let open = app.buttons["OKButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.click()
+        app.typeKey("w", modifierFlags: .command)
+    }
+
+    private func runPersonalPhotos(_ app: XCUIApplication) {
         let vision = app.radioButtons["Vision"]
         XCTAssertTrue(vision.wait(for: \.isEnabled, toEqual: true, timeout: 10))
         vision.click()
@@ -215,6 +237,34 @@ import CryptoKit
         XCTAssertTrue(app.buttons["Start Test"].wait(for: \.isEnabled, toEqual: true, timeout: 5), app.debugDescription)
         app.buttons["Start Test"].click()
         XCTAssertTrue(app.buttons["View Report"].waitForExistence(timeout: 15))
+    }
+
+    func testOpenVisionReportKeepsOriginalPhotosAcrossFolderChanges() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid").deletingLastPathComponent()
+        let other = root.appending(path: "Second collection")
+        try preparePhotoCollection(in: root, comparison: true)
+        try preparePhotoCollection(in: other, comparison: false)
+        runPersonalPhotos(app)
+        app.buttons["View Report"].click()
+        XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 8))
+        app.buttons["New Test"].click()
+        chooseDataFolder(app, other)
+        app.typeKey("`", modifierFlags: .command)
+        app.radioButtons["Answers"].click()
+        let question = app.descendants(matching: .any)["report-question-photo-001"].firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 5), app.debugDescription)
+        question.click()
+        XCTAssertTrue(app.staticTexts["Image 2"].waitForExistence(timeout: 5))
+        question.click()
+        XCTAssertTrue(app.staticTexts["Image 2"].waitForNonExistence(timeout: 3))
+    }
+
+    func testMyPhotosUsesSeparateVerifiedQuestionsAndReplays() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid")
+        try preparePhotoCollection(in: root.deletingLastPathComponent(), comparison: false)
+        runPersonalPhotos(app)
         app.menuButtons["Run"].click()
         app.menuItems["Run This Question Set Again"].click()
         XCTAssertTrue(app.staticTexts["Saved question set"].waitForExistence(timeout: 8))
@@ -274,16 +324,7 @@ import CryptoKit
         let root = launch(app, host: "http://bakeoff-ui.invalid")
         let destination = root.deletingLastPathComponent().appending(path: "Benchmarks")
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
-        app.typeKey(",", modifierFlags: .command)
-        XCTAssertTrue(app.buttons["Choose Folder…"].waitForExistence(timeout: 5))
-        app.buttons["Choose Folder…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(destination.path)
-        app.typeKey(.return, modifierFlags: [])
-        let open = app.buttons["OKButton"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10))
-        open.click()
-        app.typeKey("w", modifierFlags: .command)
+        chooseDataFolder(app, destination)
         app.buttons["Refresh Models"].click()
         let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
         XCTAssertTrue(model.waitForExistence(timeout: 10))
@@ -429,6 +470,76 @@ import CryptoKit
         XCTAssertTrue(window.waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    private func selectScoringFolder(_ app: XCUIApplication, action: String, destination: URL) {
+        app.menuButtons["Scoring"].click()
+        let item = app.menuItems[action]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.click()
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        app.typeText(destination.path)
+        app.typeKey(.return, modifierFlags: [])
+        let open = app.buttons["OKButton"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.click()
+    }
+
+    private func exportHandoff(_ app: XCUIApplication, in directory: URL) throws -> URL {
+        let destination = directory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
+        selectScoringFolder(app, action: "Export ChatGPT Work Handoff…", destination: destination)
+        let exported = expectation(description: "Handoff folder is written")
+        let deadline = Date().addingTimeInterval(10)
+        var handoff: URL?
+        while handoff == nil && Date() < deadline {
+            handoff = try FileManager.default.contentsOfDirectory(at: destination, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+                .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("PROMPT.md").path) }
+            if handoff == nil { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+        }
+        if handoff != nil { exported.fulfill() }
+        wait(for: [exported], timeout: 1)
+        app.activate()
+        return try XCTUnwrap(handoff)
+    }
+
+    func testRetryInvalidatesExportedHandoff() throws {
+        let app = XCUIApplication()
+        let root = launch(app, host: "http://bakeoff-ui.invalid").deletingLastPathComponent()
+        // Start at the fixture's transient failure, skipping its hanging request.
+        try "3".write(to: root.appending(path: ".fixture-requests"), atomically: true, encoding: .utf8)
+        app.buttons["Refresh Models"].click()
+        let model = app.descendants(matching: .any)["runtime-model-fixture-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 10))
+        model.click()
+        app.buttons["Start Test"].click()
+        let retry = app.buttons["Retry Failed Responses"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 25))
+        let previous = try exportHandoff(app, in: root)
+        app.menuButtons["Run"].click()
+        XCTAssertTrue(app.menuItems["Show Exported Handoff"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        retry.click()
+        XCTAssertTrue(app.staticTexts["20 responses · 0 errors"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Export Handoff…"].waitForExistence(timeout: 5))
+        app.menuButtons["Run"].click()
+        XCTAssertFalse(app.menuItems["Show Exported Handoff"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: previous.appending(path: "PROMPT.md").path))
+        let runs = try FileManager.default.contentsOfDirectory(at: root.appending(path: "Runs"),
+            includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+        let summaries = try XCTUnwrap(runs.first).appending(path: "by_question")
+        let previousFiles = try FileManager.default.contentsOfDirectory(at: summaries, includingPropertiesForKeys: nil)
+        let missing = try XCTUnwrap(previousFiles.first { $0.pathExtension == "md" })
+        let original = try Data(contentsOf: missing)
+        try FileManager.default.removeItem(at: missing)
+        app.menuButtons["Run"].click()
+        app.menuItems["Rebuild Markdown Summaries"].click()
+        XCTAssertTrue(app.staticTexts["Markdown summaries rebuilt in by_question."].waitForExistence(timeout: 5))
+        XCTAssertEqual(try Data(contentsOf: missing), original)
+        let replacement = try exportHandoff(app, in: root)
+        XCTAssertNotEqual(previous.lastPathComponent, replacement.lastPathComponent)
+        XCTAssertTrue(app.buttons["Import Scores…"].waitForExistence(timeout: 5))
+    }
+
     func testSavedRunOffersHandoffAndNativeReport() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("llm-ui-run-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("responses"), withIntermediateDirectories: true)
@@ -463,27 +574,34 @@ import CryptoKit
         XCTAssertTrue(app.menuButtons["Scoring"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Try PCC Directly"].exists)
 
-        let destination = directory.appendingPathComponent("handoff-destination")
-        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: false)
-        app.menuButtons["Scoring"].click()
+        let scoring = app.menuButtons["Scoring"]
+        scoring.click()
         app.menuItems["Export ChatGPT Work Handoff…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(destination.path)
-        app.typeKey(.return, modifierFlags: [])
-        let exportOpen = app.buttons["OKButton"]
-        XCTAssertTrue(exportOpen.waitForExistence(timeout: 10))
-        exportOpen.click()
-        let exported = expectation(description: "Handoff folder is written")
-        let deadline = Date().addingTimeInterval(10)
-        var handoff: URL?
-        while handoff == nil && Date() < deadline {
-            handoff = try FileManager.default.contentsOfDirectory(at: destination, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-                .first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("PROMPT.md").path) }
-            if handoff == nil { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
-        }
-        if handoff != nil { exported.fulfill() }
-        wait(for: [exported], timeout: 1)
-        let folder = try XCTUnwrap(handoff)
+        XCTAssertTrue(app.buttons["OKButton"].waitForExistence(timeout: 5))
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(app.buttons["OKButton"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(scoring.isEnabled)
+
+        // A file in place of the issued directory forces a failure after staging.
+        let blocked = directory.appending(path: "issued-handoffs")
+        try Data().write(to: blocked)
+        selectScoringFolder(app, action: "Export ChatGPT Work Handoff…", destination: directory)
+        let ok = app.buttons["OK"].firstMatch
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
+        ok.click()
+        XCTAssertTrue(ok.waitForNonExistence(timeout: 5))
+        app.activate()
+        XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        try FileManager.default.removeItem(at: blocked)
+        let folder = try exportHandoff(app, in: directory)
+        // No results exist yet. A rejected import must release the run for retry.
+        selectScoringFolder(app, action: "Import Scored Handoff and Generate Report…", destination: folder)
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
+        ok.click()
+        XCTAssertTrue(ok.waitForNonExistence(timeout: 5))
+        app.activate()
+        XCTAssertTrue(scoring.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertFalse(app.staticTexts["LLM Bakeoff Report"].exists)
         let questionURL = folder.appendingPathComponent("questions/0001.json")
         let input = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: questionURL)) as? [String: Any])
         let contestants = try XCTUnwrap(input["contestants"] as? [[String: Any]])
@@ -497,14 +615,7 @@ import CryptoKit
         result["scores"] = scores
         try JSONSerialization.data(withJSONObject: result).write(to: folder.appendingPathComponent("results/0001.json"))
         app.activate()
-        app.menuButtons["Scoring"].click()
-        app.menuItems["Import Scored Handoff and Generate Report…"].click()
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(folder.path)
-        app.typeKey(.return, modifierFlags: [])
-        let importOpen = app.buttons["OKButton"]
-        XCTAssertTrue(importOpen.waitForExistence(timeout: 10))
-        importOpen.click()
+        selectScoringFolder(app, action: "Import Scored Handoff and Generate Report…", destination: folder)
         XCTAssertTrue(app.staticTexts["LLM Bakeoff Report"].waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(app.staticTexts["Rankings"].exists)
         XCTAssertFalse(app.sheets.firstMatch.exists)

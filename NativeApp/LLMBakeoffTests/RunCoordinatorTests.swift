@@ -124,15 +124,28 @@ private struct EmptyTruncatedClient: CompletionClient {
     let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
     let coordinator = RunCoordinator()
     await #expect(throws: CancellationError.self) {
-        try await coordinator.execute(directory: dir, store: store, client: InterruptedClient(), defaults: defaults) { _ in }
+        try await coordinator.execute(directory: dir, store: store, client: InterruptedClient(), defaults: defaults) { event in
+            if case .started(_, _, 2, _) = event {
+                #expect((try? store.loadResponses(in: dir).count) == 1)
+                #expect((try? FileManager.default.contentsOfDirectory(atPath: dir.appending(path: "by_question").path)) == [])
+            }
+        }
     }
     let (manifest, restored) = try store.loadSnapshot(in: dir)
     #expect(manifest.state == "interrupted")
     #expect(restored.questions == questions.questions)
     #expect(try store.loadResponses(in: dir).count == 1)
+    let folder = dir.appending(path: "by_question")
+    let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+    #expect(files.count == 1)
+    let partial = try String(contentsOf: #require(files.first), encoding: .utf8)
+    #expect(partial.contains("A response saved before an interruption"))
+    // Simulate a crash that left no derived summaries.
+    try FileManager.default.removeItem(at: folder)
     let client = FixtureClient()
     try await coordinator.execute(directory: dir, store: store, client: client, defaults: defaults) { _ in }
     #expect(await client.calls == 1)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
 }
 
 @Test(.timeLimit(.minutes(1))) func coordinatorRecordsQuestionTimeout() async throws {
@@ -229,7 +242,7 @@ private actor LimitedContextClient: CompletionClient {
     #expect(saved.models.first?.loadedContextTokens == 256)
     #expect(saved.models.first?.truncationWarning?.contains("Three answers") == true)
     let responses = try store.loadResponses(in: dir)
-    #expect(PerformanceSummary(responses: responses).truncated == 3)
+    #expect(PerformanceSummary(responses: responses, maxTokens: 0).truncated == 3)
     #expect(responses.allSatisfy { $0.completionTokens == 66 && $0.finishReason == "length" })
 }
 
@@ -382,4 +395,47 @@ func loadConflictInterruptsOnceWithoutRecordingSkippedQuestionsAsErrors(conflict
         outputTokens: 0, error: nil, cached: false, outputTokenizer: AnswerTokenizer.name)
     for _ in 0..<2 { #expect(monitor.observe(cutoff) == nil) }
     #expect(monitor.observe(cutoff)?.contains("context") == true)
+}
+
+@MainActor @Test func markdownFailurePreservesCompletedResponses() async throws {
+    let store = RunStore(root: URL.temporaryDirectory.appending(path: UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    let directory = try store.create(questions: makeSet(sizes: [2]),
+        models: [RunModel(id: "m", safeID: "m", queried: false)], maxTokens: 512,
+        provenance: QuestionSelectionProvenance(mode: "imported", sourceNames: [], requestedCount: 2,
+                                                categoryAllocation: ["c0": 2], samplingSeed: nil, samplingVersion: nil))
+    let folder = directory.appending(path: "by_question")
+    try FileManager.default.removeItem(at: folder)
+    try Data("occupied".utf8).write(to: folder)
+    let defaults: GenerationDefaults = try decodeFixture("generation-defaults")
+    actor ConfirmationBox {
+        var message: String?
+        func record(_ value: String) { message = value }
+    }
+    let warning = ConfirmationBox()
+    try await RunCoordinator().execute(directory: directory, store: store, client: FixtureClient(), defaults: defaults) { event in
+        if case let .markdownWarning(message) = event {
+            #expect((try? store.loadManifest(in: directory).state) == "running")
+            await warning.record(message)
+        }
+    }
+    #expect(await warning.message?.contains("by_question") == true)
+    #expect(try store.loadManifest(in: directory).state == "inference_complete")
+    #expect(try store.loadResponses(in: directory).count == 2)
+    #expect(try String(contentsOf: folder, encoding: .utf8) == "occupied")
+    let reopened = RunViewModel(inMemory: true)
+    try await reopened.open(directory: directory)
+    #expect(!reopened.canResume)
+    let manifest = try Data(contentsOf: directory.appending(path: "manifest.json"))
+    await reopened.rebuildMarkdown()
+    #expect(reopened.markdownWarning != nil && !reopened.isBusy)
+    try FileManager.default.removeItem(at: folder)
+    let lock = try RunLock(directory: directory)
+    await reopened.rebuildMarkdown()
+    lock.unlock()
+    #expect(reopened.markdownWarning != nil && !FileManager.default.fileExists(atPath: folder.path))
+    await reopened.rebuildMarkdown()
+    #expect(reopened.markdownWarning == nil && !reopened.isBusy)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
+    #expect(try Data(contentsOf: directory.appending(path: "manifest.json")) == manifest)
 }

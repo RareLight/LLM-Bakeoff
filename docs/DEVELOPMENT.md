@@ -12,6 +12,8 @@ The app target and shared scheme are in `NativeApp/LLMBakeoff.xcodeproj`. `Nativ
 
 ## Checks
 
+The coordinator writes response JSON before publishing each saved event. It refreshes Markdown once under the run lock after unloading the last model, including on orderly interruption. A Markdown write failure should surface a warning while leaving the inference result intact. For persistence changes, test interrupted runs, cache hits, stale summaries and an unwritable `by_question` path.
+
 Run `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --package-path NativeApp` for the core suite. Command Line Tools alone may lack SwiftData macros. Run `python3 script/test_scorer.py` for isolated scoring helper tests. The Xcode scheme also includes hosted and UI tests. The test command in the README ad hoc signs the UI test runner. Unlock the desktop and grant macOS automation access when requested. The UI suite uses isolated test data and a fixture runtime; it does not replace testing against an actual LM Studio or Unsloth server. For runtime changes, verify model discovery, a small run and saved-set replay with a locally configured server.
 
 `./script/build_and_run.sh` builds and launches the Debug app. It accepts `--verify`, `--debug`, `--logs` and `--telemetry`. Use `DEVELOPER_DIR` when the desired Xcode is not `/Applications/Xcode.app`. Build products are written under the temporary directory.

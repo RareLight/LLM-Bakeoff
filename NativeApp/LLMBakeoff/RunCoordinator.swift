@@ -6,6 +6,7 @@ enum RunEvent: Sendable {
     case modelUpdated(RunModel)
     case saved(StoredResponse)
     case warning(String)
+    case markdownWarning(String)
     case report(NativeReport, URL)
 }
 
@@ -83,14 +84,20 @@ actor RunCoordinator {
         let runDefaults = GenerationDefaults(systemPrompts: manifest.systemPrompts ?? defaults.systemPrompts,
             generation: defaults.generation, modelOverrides: defaults.modelOverrides)
         var responses = try RunStore.indexedResponses(store.loadResponses(in: directory))
-        func writeMarkdown(for question: Question, manifest: RunManifest, responses: [ResponseKey: StoredResponse]) throws {
-            let related = manifest.models.compactMap { responses[ResponseKey(question: question.id, model: $0.id)] }
-            try store.writeScoringInput(question: question, manifest: manifest, responses: related, in: directory)
+        // JSON is durable per answer. Rebuild the summaries once, under the run lock.
+        var attemptedRefresh = false
+        func refreshMarkdown() -> RunEvent? {
+            guard !attemptedRefresh else { return nil }
+            attemptedRefresh = true
+            do {
+                try store.refreshMarkdown(questions: questions, manifest: manifest,
+                                          responses: responses, in: directory)
+                return nil
+            } catch {
+                return .markdownWarning("Markdown summaries may be missing or outdated. Check the by_question folder and available space, then choose Run → Rebuild Markdown Summaries. \(error.localizedDescription)")
+            }
         }
-        for question in questions.questions {
-            try Task.checkCancellation()
-            try writeMarkdown(for: question, manifest: manifest, responses: responses)
-        }
+        try Task.checkCancellation()
         manifest.state = "running"
         try store.saveManifest(manifest, in: directory)
         let total = manifest.models.count * questions.questions.count
@@ -138,7 +145,6 @@ actor RunCoordinator {
                             try store.saveResponse(cached, in: directory)
                             responses[cached.key] = cached
                             await onEvent(.saved(cached))
-                            try writeMarkdown(for: question, manifest: manifest, responses: responses)
                         }
                     }
                 }
@@ -214,7 +220,6 @@ actor RunCoordinator {
                     try store.saveResponse(stored, in: directory)
                     responses[stored.key] = stored
                     await onEvent(.saved(stored))
-                    try writeMarkdown(for: question, manifest: manifest, responses: responses)
                     if let warning = monitor.observe(stored) {
                         manifest.models[modelIndex].truncationWarning = warning
                         try store.saveManifest(manifest, in: directory)
@@ -241,6 +246,7 @@ actor RunCoordinator {
                     set: questions, responses: Array(responses.values))
                 await onEvent(.report(report, folder.appending(path: "report.json")))
             }
+            if let warning = refreshMarkdown() { await onEvent(warning) }
             manifest.state = "inference_complete"
             manifest.completedAt = ISO8601DateFormatter().string(from: Date())
             try store.saveManifest(manifest, in: directory)
@@ -251,6 +257,7 @@ actor RunCoordinator {
             }
             manifest.state = "interrupted"
             try? store.saveManifest(manifest, in: directory)
+            if let warning = refreshMarkdown() { await onEvent(warning) }
             throw error
         }
     }

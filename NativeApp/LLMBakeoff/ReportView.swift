@@ -6,6 +6,7 @@ struct ReportWindow: View {
     let url: URL
     // Keep this report visible when the main window switches to a different run.
     @State var report: NativeReport?
+    @State var previewQuestions: [String: Question]
     @State private var exporting = false
     @State private var document: SummaryDocument?
     @State private var exportError: String?
@@ -14,7 +15,7 @@ struct ReportWindow: View {
     var body: some View {
         Group {
             if let report {
-                NativeReportView(report: report)
+                NativeReportView(report: report, previewQuestions: previewQuestions)
             } else if url.pathExtension == "json" {
                 ContentUnavailableView("Report unavailable", systemImage: "doc.questionmark")
             } else {

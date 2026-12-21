@@ -54,7 +54,6 @@ struct ContentView: View {
     @Environment(\.textZoom) private var zoom
     @State private var showingHandoffDestination = false
     @State private var showingScoredHandoff = false
-    @State private var handoffURL: URL?
     @State private var processingHandoff = false
 
     private var activeCatalog: QuestionCatalog? { visionMode ? visionCatalog : catalog }
@@ -225,6 +224,10 @@ struct ContentView: View {
                 GroupBox("Test Progress") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(run.message)
+                        if let warning = run.markdownWarning {
+                            Label(warning, systemImage: "exclamationmark.triangle")
+                                .foregroundStyle(.orange).textSelection(.enabled)
+                        }
                         if let limit = run.responseLimit {
                             Text("Response limit: \(GenerationDefaults.responseLimitLabel(limit))")
                                 .foregroundStyle(.secondary)
@@ -259,7 +262,7 @@ struct ContentView: View {
                             Text("\(run.currentModel) · \(run.currentQuestion)").foregroundStyle(.secondary)
                         }
                         if run.isVision, run.state == .running, !run.currentQuestion.isEmpty {
-                            VisionPreview(id: run.currentQuestion, height: 160)
+                            VisionPreview(question: run.previewQuestions[run.currentQuestion], height: 160)
                         }
                         if let report = run.nativeReport, report.isVision {
                             ForEach(report.models, id: \.id) { model in
@@ -323,7 +326,7 @@ struct ContentView: View {
                             if !run.isVision, run.reportURL == nil {
                                 Divider()
                                 Label("Text scoring", systemImage: "checklist").zoomFont(.headline)
-                                Text(handoffURL == nil
+                                Text(run.handoffURL == nil
                                      ? "Export the handoff for scoring. Use Scoring to import an existing handoff and generate the report."
                                      : "Share PROMPT.md, score.py and grading with the scorer. Put returned JSON files in results, then import the original handoff folder.")
                                     .foregroundStyle(.secondary)
@@ -359,7 +362,7 @@ struct ContentView: View {
                             .disabled(!run.canStop)
                     }
                 } else {
-                    RunActions(run: run, handoffURL: handoffURL, processing: processingHandoff,
+                    RunActions(run: run, processing: processingHandoff,
                                resume: resumeRun, export: { showingHandoffDestination = true },
                                importScores: { showingScoredHandoff = true },
                                viewReport: { if let url = run.reportURL { openWindow(id: "report", value: url) } }, repeatSet: repeatQuestionSet)
@@ -416,7 +419,6 @@ struct ContentView: View {
         .onChange(of: run.state) {
             if run.state == .ready { Task { await run.findInterruptedRuns() } }
         }
-        .onChange(of: run.runDirectory) { handoffURL = nil }
         .sheet(isPresented: $showingCustomize) {
             if let activeCatalog {
                 CustomizeView(catalog: activeCatalog, selected: visionMode ? $visionSelected : $selected)
@@ -439,57 +441,10 @@ struct ContentView: View {
                 }
             } catch { errorMessage = error.localizedDescription }
         }
-        .fileImporter(isPresented: $showingHandoffDestination, allowedContentTypes: [.folder]) { result in
-            do {
-                guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
-                let destination = try result.get()
-                let exporter = try ChatGPTHandoff.bundled(referenceDirectory: referenceDirectory)
-                let operation = try run.reserveOperation()
-                let accessed = destination.startAccessingSecurityScopedResource()
-                processingHandoff = true
-                Task {
-                    defer { if accessed { destination.stopAccessingSecurityScopedResource() }; processingHandoff = false; run.releaseOperation(operation) }
-                    do {
-                        let exported = try await Task.detached {
-                            let scoped = runDirectory.startAccessingSecurityScopedResource()
-                            defer { if scoped { runDirectory.stopAccessingSecurityScopedResource() } }
-                            return try exporter.export(runDirectory: runDirectory, to: destination)
-                        }.value
-                        if run.operation == operation, run.runDirectory == runDirectory {
-                            handoffURL = exported
-                            NSWorkspace.shared.activateFileViewerSelecting([exported])
-                        }
-                    } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }
-                }
-            } catch { errorMessage = error.localizedDescription }
-        }
-        .fileImporter(isPresented: $showingScoredHandoff, allowedContentTypes: [.folder]) { result in
-            do {
-                guard run.canHandoff, let runDirectory = run.runDirectory else { throw CatalogError.invalid("Open a saved run first.") }
-                let folder = try result.get()
-                let importer = WorkReportImporter(referenceDirectory: referenceDirectory)
-                let operation = try run.reserveOperation()
-                let accessed = folder.startAccessingSecurityScopedResource()
-                processingHandoff = true
-                Task {
-                    defer { if accessed { folder.stopAccessingSecurityScopedResource() }; processingHandoff = false; run.releaseOperation(operation) }
-                    do {
-                        let (report, reportFolder) = try await Task.detached {
-                            let scoped = runDirectory.startAccessingSecurityScopedResource()
-                            defer { if scoped { runDirectory.stopAccessingSecurityScopedResource() } }
-                            return try importer.importResults(handoffDirectory: folder, runDirectory: runDirectory)
-                        }.value
-                        if run.operation == operation, run.runDirectory == runDirectory {
-                            run.nativeReport = report
-                            let url = reportFolder.appendingPathComponent("report.json")
-                            run.reportURL = url
-                            run.message = "Report generated from the scored handoff."
-                            openWindow(id: "report", value: url)
-                        }
-                    } catch { if run.operation == operation, run.runDirectory == runDirectory { errorMessage = error.localizedDescription } }
-                }
-            } catch { errorMessage = error.localizedDescription }
-        }
+        .modifier(ScoringHandoffModifier(run: run, referenceDirectory: referenceDirectory,
+                                         showingDestination: $showingHandoffDestination,
+                                         showingScores: $showingScoredHandoff,
+                                         processing: $processingHandoff, errorMessage: $errorMessage))
         .alert("Unable to continue", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }

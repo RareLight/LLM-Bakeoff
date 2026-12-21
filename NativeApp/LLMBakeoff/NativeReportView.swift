@@ -3,6 +3,7 @@ import Charts
 
 struct NativeReportView: View {
     let report: NativeReport
+    let previewQuestions: [String: Question]
     @Environment(\.textZoom) private var zoom
     private enum RankingSort: String, CaseIterable {
         case combined = "Combined score", points = "Total points", model = "Model name", speed = "Wall rate", latency = "First output"
@@ -36,7 +37,8 @@ struct NativeReportView: View {
     private let categories: [ReportSlice]
     private let groups: [ReportSlice]
 
-    init(report: NativeReport) {
+    init(report: NativeReport, previewQuestions: [String: Question]) {
+        self.previewQuestions = previewQuestions
         self.report = report
         categories = ReportSlice.grouped(report.questions, byCategory: true)
         groups = ReportSlice.grouped(report.questions, byCategory: false)
@@ -84,7 +86,8 @@ struct NativeReportView: View {
                     page = .answers
                 }
             case .answers:
-                ReportAnswers(report: report, groups: groups, categories: categories, filter: $filter, search: $search)
+                ReportAnswers(report: report, previewQuestions: previewQuestions,
+                              groups: groups, categories: categories, filter: $filter, search: $search)
             case .method:
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -204,26 +207,33 @@ private struct ReportRankings: View {
 }
 
 struct VisionPreview: View {
-    let id: String
+    let question: Question?
     let height: CGFloat
     @State private var images: [NSImage] = []
+    @State private var unavailable = false
 
     var body: some View {
         HStack(alignment: .top) {
+            if unavailable { Label("Image unavailable", systemImage: "photo") }
             ForEach(images.indices, id: \.self) { index in
                 VStack {
                     if images.count > 1 { Text("Image \(index + 1)").zoomFont(.caption) }
                     Image(nsImage: images[index])
                         .resizable().scaledToFit()
                         .frame(maxHeight: height)
-                        .accessibilityLabel("Vision sample \(id), image \(index + 1)")
+                        .accessibilityLabel("Vision sample \(question?.id ?? ""), image \(index + 1)")
                 }
             }
         }
-        .task(id: id) {
+        .task(id: question?.id) {
             images = []
-            let data = await Task.detached { VisionCorpus.images(for: id) }.value
-            if !Task.isCancelled { images = data.compactMap { NSImage(data: $0) } }
+            unavailable = false
+            let data = await Task.detached { [question] in question?.images ?? [] }.value
+            guard !Task.isCancelled else { return }
+            let decoded = data.compactMap { NSImage(data: $0) }
+            let expected = question?.fields["second_vision_data"] == nil ? 1 : 2
+            if decoded.count == expected { images = decoded }
+            else { unavailable = true }
         }
     }
 }
@@ -307,6 +317,7 @@ private enum AnswerFilter: Hashable {
 
 private struct ReportAnswers: View {
     let report: NativeReport
+    let previewQuestions: [String: Question]
     let groups: [ReportSlice]
     let categories: [ReportSlice]
     @Binding var filter: AnswerFilter
@@ -340,7 +351,8 @@ private struct ReportAnswers: View {
                         ForEach(sections, id: \.group) { section in
                             Section {
                                 ForEach(section.questions, id: \.id) { question in
-                                    ReportQuestionDetail(question: question, models: report.models, vision: report.isVision)
+                                    ReportQuestionDetail(question: question, models: report.models,
+                                                         vision: report.isVision, preview: previewQuestions[question.id])
                                     Divider()
                                 }
                             } header: {
@@ -382,12 +394,13 @@ private struct ReportQuestionDetail: View {
     let question: ReportQuestion
     let models: [ReportModel]
     let vision: Bool
+    let preview: Question?
     var body: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 10) {
                 Text(question.text).textSelection(.enabled)
                 Text("Rubric · \(ReportQuestion.title(question.rubric))").foregroundStyle(.secondary)
-                if vision { VisionPreview(id: question.id, height: 420) }
+                if vision { VisionPreview(question: preview, height: 420) }
                 ForEach(models, id: \.id) { model in
                     if let answer = question.answers.first(where: { $0.model == model.id }) {
                         Divider()

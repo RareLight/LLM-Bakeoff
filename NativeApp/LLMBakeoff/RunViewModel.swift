@@ -42,7 +42,15 @@ final class RunViewModel {
     var canOpen: Bool { canStart }
     var canReset: Bool { state != .ready && !isBusy }
     var canStop: Bool { state == .running && task != nil }
-    private(set) var isVision = false
+    private(set) var previewQuestions: [String: Question] = [:]
+    var isVision: Bool { !previewQuestions.isEmpty }
+    private(set) var handoffURL: URL?
+
+    func recordHandoff(_ url: URL, directory: URL, operation id: UUID) {
+        guard operation == id, runDirectory == directory else { return }
+        handoffURL = url
+    }
+
     var canHandoff: Bool { canReset && runDirectory != nil && !isVision }
     var canResume: Bool {
         guard canReset, runDirectory != nil else { return false }
@@ -88,6 +96,7 @@ final class RunViewModel {
     var warmupFailures = Set<String>()
     var reportURL: URL?
     var nativeReport: NativeReport?
+    private(set) var markdownWarning: String?
     var cacheMessage: String?
     var resumeIdentityWarning: String?
     var recoverableRuns: [RecoverableRun] = []
@@ -133,7 +142,13 @@ final class RunViewModel {
     }
 
     var summaries: [ModelMetrics] {
-        Dictionary(grouping: responses, by: \.modelID).map { ModelMetrics(id: $0.key, responses: $0.value) }
+        guard let manifest = savedManifest else { return [] }
+        let grouped = Dictionary(grouping: responses, by: \.modelID)
+        return manifest.models.compactMap { model -> ModelMetrics? in
+            guard let samples = grouped[model.id] else { return nil }
+            return ModelMetrics(id: model.id, responses: samples,
+                                maxTokens: ResponseEligibility.maxTokens(for: model, manifest: manifest))
+        }
             .sorted { $0.id < $1.id }
     }
 
@@ -210,7 +225,7 @@ final class RunViewModel {
             ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
             : nil
         savedManifest = try store.loadManifest(in: directory)
-        isVision = questionSet.isVision
+        previewQuestions = questionSet.previewQuestions
         beginExecution(directory: directory, store: store, runtime: runtime, defaults: defaults,
                        total: questionSet.questions.count * models.count, reuseCache: reuseCache, operation: id)
     }
@@ -260,6 +275,7 @@ final class RunViewModel {
         }
         savedManifest = manifest
         responseIndex = responses
+        previewQuestions = questions.previewQuestions
         beginExecution(directory: directory, store: store, runtime: runtime, defaults: try GenerationDefaults.load(),
                        total: questions.questions.count * manifest.models.count, reuseCache: reuseCache, operation: id)
     }
@@ -290,7 +306,7 @@ final class RunViewModel {
             ? "LM Studio does not provide a verified model file identity. Make sure the same model files are loaded before resuming."
             : nil
         runDirectory = directory
-        isVision = questions.isVision
+        previewQuestions = questions.previewQuestions
         responseIndex = index
         savedManifest = manifest
         total = questions.questions.count * manifest.models.count
@@ -325,6 +341,8 @@ final class RunViewModel {
         latestResponse = nil
         currentModel = ""
         currentQuestion = ""
+        markdownWarning = nil
+        handoffURL = nil
         reportURL = nil
         nativeReport = nil
         state = .running
@@ -355,6 +373,31 @@ final class RunViewModel {
         }
     }
 
+    func rebuildMarkdown() async {
+        guard canReset, let directory = runDirectory, let runID = savedManifest?.runID else { return }
+        do {
+            let id = try reserveOperation()
+            defer { releaseOperation(id) }
+            try await Task.detached {
+                let scoped = directory.startAccessingSecurityScopedResource()
+                defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+                let lock = try RunLock(directory: directory)
+                defer { lock.unlock() }
+                let store = RunStore(root: directory.deletingLastPathComponent())
+                let (manifest, set) = try store.loadSnapshot(in: directory)
+                guard manifest.runID == runID else {
+                    throw CatalogError.invalid("The saved run has changed. Reopen the run folder.")
+                }
+                let index = try RunStore.indexedResponses(store.loadResponses(in: directory))
+                try store.refreshMarkdown(questions: set, manifest: manifest, responses: index, in: directory)
+            }.value
+            markdownWarning = nil
+            message = "Markdown summaries rebuilt in by_question."
+        } catch {
+            markdownWarning = "Could not rebuild Markdown summaries. \(error.localizedDescription)"
+        }
+    }
+
     func stop() {
         guard canStop else { return }
         state = .stopping
@@ -364,12 +407,14 @@ final class RunViewModel {
     func reset() {
         guard canReset else { return }
         state = .ready
-        isVision = false
+        previewQuestions = [:]
         message = ""
         currentModel = ""
         currentQuestion = ""
         total = 0
         runDirectory = nil
+        markdownWarning = nil
+        handoffURL = nil
         reportURL = nil
         nativeReport = nil
         responseIndex = [:]
@@ -405,6 +450,8 @@ final class RunViewModel {
             if let error = response.error {
                 message = ResponseFailure(modelID: response.modelID, detail: error).summary ?? error
             }
+        case let .markdownWarning(warning):
+            markdownWarning = warning
         case let .warning(warning):
             message = warning
         case let .report(report, url):

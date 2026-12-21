@@ -15,6 +15,14 @@ enum ResponseDisposition: String, Sendable {
 }
 
 enum ResponseEligibility {
+    // Earlier builds sometimes saved "stop" at the exact visible answer limit.
+    static func isVisibleCutoff(_ response: StoredResponse, maxTokens: Int) -> Bool {
+        if response.finishReason == "length" { return true }
+        guard response.finishReason == "stop", response.error == nil, response.outputTokenizer != nil,
+              maxTokens > 0, let count = response.outputTokens else { return false }
+        return count >= maxTokens
+    }
+
     static func classify(_ response: StoredResponse?, validation: [String: JSONValue]?,
                          maxTokens: Int, requireCurrentProcessing: Bool = false) -> ResponseDisposition {
         guard let response else { return .missing }
@@ -34,9 +42,10 @@ enum ResponseEligibility {
         }
         let minimum = integer("min_response_chars", fallback: 50)
         if text.unicodeScalars.count < minimum { return .short }
-        // Earlier builds could save a "stop" at the exact visible limit.
-        // Only records without a visible tokenizer need the legacy buffer.
-        let buffer = response.outputTokenizer == nil ? integer("cutoff_token_buffer", fallback: 10) : 0
+        if response.outputTokenizer != nil {
+            return isVisibleCutoff(response, maxTokens: maxTokens) ? .cutoff : .usable
+        }
+        let buffer = integer("cutoff_token_buffer", fallback: 10)
         if maxTokens > 0, let output = response.outputTokens, output >= max(1, maxTokens - buffer) { return .cutoff }
         return .usable
     }
